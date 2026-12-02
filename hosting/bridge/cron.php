@@ -263,22 +263,37 @@ $results = [
     'syncs' => [],
 ];
 
-// ── 4. DISPATCH PENDING ORDERS (IDEMPOTENT & MULTI-LAYER GUARDED) ──
-$dispatchLockFp = @fopen(sys_get_temp_dir() . '/la_cron_dispatch.lock', 'c+');
+// ── 4. DISPATCH PENDING ORDERS (SINGLE-AUTHORITY, IMMUTABLE LEDGER & SHARED MUTEX) ──
+$dispatchLockFile = __DIR__ . '/.la_cron_dispatch.lock';
+$ledgerFile = __DIR__ . '/.la_sent_orders_ledger.json';
+$dispatchLockFp = @fopen($dispatchLockFile, 'c+');
 $hasDispatchLock = ($dispatchLockFp && @flock($dispatchLockFp, LOCK_EX | LOCK_NB));
 
+$laLoadLedger = static function (string $file): array {
+    if (!is_file($file)) return [];
+    $raw = @file_get_contents($file);
+    $dec = is_string($raw) ? json_decode($raw, true) : null;
+    return is_array($dec) ? $dec : [];
+};
+$laSaveLedger = static function (string $file, array $data): void {
+    @file_put_contents($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
+};
+
 if ($hasDispatchLock) {
-    // Auto-recover any order stuck in 'SENDING' for > 5 minutes
+    $ledger = $laLoadLedger($ledgerFile);
+
+    // Auto-recover any order stuck in 'SENDING' for > 5 minutes (only if NOT in ledger as sent/timeout)
     @$db->exec("UPDATE orders SET api_orderid = NULL, api_error = 'sending_timeout_recovered' WHERE api_orderid = 'SENDING' AND (created_at <= datetime('now', '-5 minutes'))");
 
-    // Query pending orders with a 2-minute grace period to prevent race conditions with Render
+    // Query pending orders created within the last 24 hours ONLY (prevents ancient orders from ever re-firing)
+    // Visperhost is the SOLE dispatcher so new orders dispatch immediately without delay.
     $pendingSql = "
         SELECT o.*, s.api_service, s.platform, s.name as svc_name, s.rate as svc_rate, s.category, s.cost_rate
         FROM orders o
         LEFT JOIN services s ON o.service_id = s.id
         WHERE (o.api_orderid IS NULL OR o.api_orderid = '' OR o.api_orderid = '-')
           AND o.status NOT IN ('completed', 'canceled', 'refunded')
-          AND (o.created_at IS NULL OR o.created_at <= datetime('now', '-2 minutes'))
+          AND (o.created_at IS NOT NULL AND o.created_at >= datetime('now', '-24 hours'))
         ORDER BY o.id ASC
     ";
     $pendRes = $db->query($pendingSql);
@@ -289,10 +304,28 @@ if ($hasDispatchLock) {
 
     foreach ($pendingOrders as $ord) {
         $oid = (int)$ord['id'];
+        $oidKey = (string)$oid;
         $apiSvcId = trim((string)($ord['api_service'] ?? ''));
         $qty = (int)$ord['quantity'];
         $link = (string)($ord['link'] ?? '');
         $serviceId = (int)($ord['service_id'] ?? 0);
+
+        // Layer 0 (IMMUTABLE LEDGER): If this order ID was EVER dispatched before, NEVER call JAP again!
+        if (isset($ledger[$oidKey]) && is_array($ledger[$oidKey])) {
+            $ledApi = trim((string)($ledger[$oidKey]['api_orderid'] ?? ''));
+            $ledSt = (string)($ledger[$oidKey]['status'] ?? '');
+            $ledTs = (int)($ledger[$oidKey]['ts'] ?? 0);
+            if ($ledApi !== '' && !in_array($ledApi, ['-', 'SENDING', 'TIMEOUT'], true)) {
+                $stmtRest = $db->prepare("UPDATE orders SET status = CASE WHEN status='pending' THEN 'processing' ELSE status END, api_orderid = :aoid, api_status = COALESCE(NULLIF(api_status,''), 'Pending'), api_error = '-' WHERE id = :oid");
+                $stmtRest->bindValue(':aoid', $ledApi, SQLITE3_TEXT);
+                $stmtRest->bindValue(':oid', $oid, SQLITE3_INTEGER);
+                $stmtRest->execute();
+                continue;
+            }
+            if ($ledSt === 'TIMEOUT' || ($ledSt === 'SENDING' && (time() - $ledTs) < 300)) {
+                continue; // In-flight or timed-out; never blindly double-send
+            }
+        }
 
         // Layer 1: Atomic Row Claim Token
         $stmtClaim = $db->prepare("UPDATE orders SET api_orderid = 'SENDING', api_status = 'Pending' WHERE id = :oid AND (api_orderid IS NULL OR api_orderid = '' OR api_orderid = '-')");
@@ -302,39 +335,87 @@ if ($hasDispatchLock) {
             continue; // Claimed or sent by another worker/thread
         }
 
-        // Layer 2: 10-Minute Identical Order Deduplication Guard
+        // Layer 2: 10-Minute Identical Order Deduplication Guard (both SQLite AND Immutable Ledger)
         if (!empty($link) && $serviceId > 0 && $qty > 0) {
-            $stmtDup = $db->prepare("
-                SELECT id, api_orderid FROM orders
-                WHERE service_id = :sid AND quantity = :qty AND link = :link
-                  AND id != :oid
-                  AND api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid NOT IN ('-', 'SENDING')
-                  AND created_at >= datetime('now', '-10 minutes')
-                ORDER BY id DESC LIMIT 1
-            ");
-            $stmtDup->bindValue(':sid', $serviceId, SQLITE3_INTEGER);
-            $stmtDup->bindValue(':qty', $qty, SQLITE3_INTEGER);
-            $stmtDup->bindValue(':link', $link, SQLITE3_TEXT);
-            $stmtDup->bindValue(':oid', $oid, SQLITE3_INTEGER);
-            $dupRes = $stmtDup->execute();
-            if ($dupRow = $dupRes->fetchArray(SQLITE3_ASSOC)) {
-                $dupApiOid = (string)$dupRow['api_orderid'];
+            $dupFoundApi = null;
+            $dupFoundOid = null;
+
+            // Check ledger first
+            $nowTs = time();
+            foreach ($ledger as $kId => $kEntry) {
+                if ((int)$kId === $oid || !is_array($kEntry)) continue;
+                $kApi = trim((string)($kEntry['api_orderid'] ?? ''));
+                if ($kApi === '' || in_array($kApi, ['-', 'SENDING', 'TIMEOUT'], true)) continue;
+                if (($nowTs - (int)($kEntry['ts'] ?? 0)) <= 600
+                    && (int)($kEntry['service_id'] ?? 0) === $serviceId
+                    && (int)($kEntry['qty'] ?? 0) === $qty
+                    && (string)($kEntry['link'] ?? '') === $link) {
+                    $dupFoundApi = $kApi;
+                    $dupFoundOid = (int)$kId;
+                    break;
+                }
+            }
+
+            // Also check SQLite
+            if ($dupFoundApi === null) {
+                $stmtDup = $db->prepare("
+                    SELECT id, api_orderid FROM orders
+                    WHERE service_id = :sid AND quantity = :qty AND link = :link
+                      AND id != :oid
+                      AND api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid NOT IN ('-', 'SENDING', 'TIMEOUT')
+                      AND created_at >= datetime('now', '-10 minutes')
+                    ORDER BY id DESC LIMIT 1
+                ");
+                $stmtDup->bindValue(':sid', $serviceId, SQLITE3_INTEGER);
+                $stmtDup->bindValue(':qty', $qty, SQLITE3_INTEGER);
+                $stmtDup->bindValue(':link', $link, SQLITE3_TEXT);
+                $stmtDup->bindValue(':oid', $oid, SQLITE3_INTEGER);
+                $dupRes = $stmtDup->execute();
+                if ($dupRow = $dupRes->fetchArray(SQLITE3_ASSOC)) {
+                    $dupFoundApi = (string)$dupRow['api_orderid'];
+                    $dupFoundOid = (int)$dupRow['id'];
+                }
+            }
+
+            if ($dupFoundApi !== null) {
                 $stmtUp = $db->prepare("UPDATE orders SET status = 'processing', api_orderid = :aoid, api_status = 'Pending', api_error = :err WHERE id = :oid");
-                $stmtUp->bindValue(':aoid', $dupApiOid, SQLITE3_TEXT);
-                $stmtUp->bindValue(':err', 'duplicate_prevented_linked_to_order_' . $dupRow['id'], SQLITE3_TEXT);
+                $stmtUp->bindValue(':aoid', $dupFoundApi, SQLITE3_TEXT);
+                $stmtUp->bindValue(':err', 'duplicate_prevented_linked_to_order_' . $dupFoundOid, SQLITE3_TEXT);
                 $stmtUp->bindValue(':oid', $oid, SQLITE3_INTEGER);
                 $stmtUp->execute();
+
+                $ledger[$oidKey] = [
+                    'api_orderid' => $dupFoundApi,
+                    'status' => 'processing',
+                    'link' => $link,
+                    'qty' => $qty,
+                    'service_id' => $serviceId,
+                    'ts' => time(),
+                    'duplicate_of' => $dupFoundOid,
+                ];
+                $laSaveLedger($ledgerFile, $ledger);
 
                 $results['orders_sent']++;
                 $results['dispatches'][] = [
                     'order_id' => $oid,
-                    'api_orderid' => $dupApiOid,
+                    'api_orderid' => $dupFoundApi,
                     'status' => 'processing',
                     'duplicate_prevented' => true
                 ];
                 continue;
             }
         }
+
+        // Record in-flight token in ledger BEFORE making external HTTP call
+        $ledger[$oidKey] = [
+            'api_orderid' => '',
+            'status' => 'SENDING',
+            'link' => $link,
+            'qty' => $qty,
+            'service_id' => $serviceId,
+            'ts' => time(),
+        ];
+        $laSaveLedger($ledgerFile, $ledger);
         
         $payload = [
             'key' => $provider['api_key'],
@@ -355,6 +436,16 @@ if ($hasDispatchLock) {
 
         // If successful directly
         if (!empty($apiOrderId)) {
+            $ledger[$oidKey] = [
+                'api_orderid' => (string)$apiOrderId,
+                'status' => 'processing',
+                'link' => $link,
+                'qty' => $qty,
+                'service_id' => $serviceId,
+                'ts' => time(),
+            ];
+            $laSaveLedger($ledgerFile, $ledger);
+
             $stmtUp = $db->prepare("UPDATE orders SET status = 'processing', api_orderid = :aoid, api_status = 'Pending', api_error = '-' WHERE id = :oid");
             $stmtUp->bindValue(':aoid', (string)$apiOrderId, SQLITE3_TEXT);
             $stmtUp->bindValue(':oid', $oid, SQLITE3_INTEGER);
@@ -386,6 +477,16 @@ if ($hasDispatchLock) {
             if ($fallback && !empty($fallback['order_id'])) {
                 $fbOid = $fallback['order_id'];
                 $fbSid = $fallback['fallback_service_id'];
+
+                $ledger[$oidKey] = [
+                    'api_orderid' => (string)$fbOid,
+                    'status' => 'processing',
+                    'link' => $link,
+                    'qty' => $qty,
+                    'service_id' => $serviceId,
+                    'ts' => time(),
+                ];
+                $laSaveLedger($ledgerFile, $ledger);
                 
                 $stmtUp = $db->prepare("UPDATE orders SET status = 'processing', api_orderid = :aoid, api_status = 'Pending', api_error = '-' WHERE id = :oid");
                 $stmtUp->bindValue(':aoid', (string)$fbOid, SQLITE3_TEXT);
@@ -413,9 +514,17 @@ if ($hasDispatchLock) {
             }
         }
 
-        // Record error on order and unlock row (reset api_orderid = NULL)
+        // Record error on order: if curl timed out, mark TIMEOUT in ledger so it won't blindly double-charge
         $cleanErr = substr($errStr ?: 'dispatch_failed', 0, 300);
-        $stmtErr = $db->prepare("UPDATE orders SET api_orderid = NULL, api_error = :err, status = 'pending' WHERE id = :oid");
+        if (strpos($cleanErr, 'curl_error') !== false) {
+            $ledger[$oidKey]['status'] = 'TIMEOUT';
+            $laSaveLedger($ledgerFile, $ledger);
+            $stmtErr = $db->prepare("UPDATE orders SET api_orderid = 'TIMEOUT', api_error = :err, status = 'pending' WHERE id = :oid");
+        } else {
+            unset($ledger[$oidKey]);
+            $laSaveLedger($ledgerFile, $ledger);
+            $stmtErr = $db->prepare("UPDATE orders SET api_orderid = NULL, api_error = :err, status = 'pending' WHERE id = :oid");
+        }
         $stmtErr->bindValue(':err', $cleanErr, SQLITE3_TEXT);
         $stmtErr->bindValue(':oid', $oid, SQLITE3_INTEGER);
         $stmtErr->execute();
@@ -436,7 +545,7 @@ if ($hasDispatchLock) {
 $syncSql = "
     SELECT id, api_orderid, client, charge, quantity, status, refunded
     FROM orders
-    WHERE api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid != '-'
+    WHERE api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid NOT IN ('-', 'SENDING', 'TIMEOUT')
       AND (
         status IN ('processing', 'pending', 'inprogress', 'partial')
         OR (status = 'completed' AND (remains IS NULL OR remains = '' OR remains > 0))

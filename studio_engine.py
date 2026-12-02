@@ -9,7 +9,6 @@ import asyncio
 import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance
-import ffmpeg
 try:
     import cv2
 except Exception:
@@ -106,24 +105,22 @@ def generate_script(src_video_path: Path = None, product_details: str = "", api_
    - ใส่เครื่องหมายวรรคตอน เช่น คอมม่า (,) หรือ จุดไข่ปลา (...) ในจุดที่ควรเว้นวรรคหายใจ เพื่อให้เสียง AI เว้นจังหวะพูดเหมือนมนุษย์จริง
 {f"ข้อมูลเสริมเพิ่มเติมจากผู้ขาย: {product_details}" if product_details else ""}
 
-โครงสร้างบทพากย์ (ความยาวพูดเนื้อหารายละเอียดชัดเจนประมาณ 55-70 คำ พูดต่อเนื่องประมาณ 22-26 วินาที พอดีกับความยาวคลิปไวรัลเต็มคลิป):
-- วินาทีที่ 0-4: Hook เปิดหัวแบบคนคุยกัน ระบุสินค้าที่เห็นในคลิป ตรึงคนดูให้อยากฟังต่อ
-- วินาทีที่ 5-18: รีวิวฟังก์ชันจริง บอกจุดเด่น ประโยชน์ และความคุ้มค่าของสินค้าตัวนี้ที่เห็นในภาพอย่างละเอียดครบถ้วน
-- วินาทีที่ 19-25: Call-to-action ย้ำความคุ้มค่า โปรโมชั่น และชี้เป้าให้กด "พิกัดมุมซ้ายล่าง" อย่างเป็นธรรมชาติ
+โครงสร้างบทพากย์ (ความยาวพูดประมาณ 35-45 คำ พูดจบใน 14-17 วินาที พอดีกับคลิป):
+- วินาทีที่ 0-3: Hook เปิดหัวแบบคนคุยกัน ระบุสินค้าที่เห็นในคลิป ตรึงคนดูให้อยากฟังต่อ
+- วินาทีที่ 4-11: รีวิวฟังก์ชันจริง บอกจุดเด่น ความคุ้มค่า ของสินค้าตัวนี้ที่เห็นในภาพ
+- วินาทีที่ 12-16: Call-to-action ปิดท้าย ชี้เป้าให้กด "พิกัดมุมซ้ายล่าง" อย่างเป็นธรรมชาติ
 
 ตอบกลับเป็น JSON เท่านั้น รูปแบบ:
 {{
-  "detected_product": "ชื่อสินค้า แบรนด์ และรุ่นที่เห็นในภาพจริง เช่น ขาตั้งกล้องมือถือสำหรับไลฟ์สด",
+  "detected_product": "ชื่อสินค้า แบรนด์ และรุ่นที่เห็นในภาพจริง เช่น สีน้ำทาบ้าน TOA ตราปลาฉลาม",
   "title": "หัวข้อคลิปสั้นๆ โดนใจ ระบุชื่อสินค้าจริง",
   "hook": "ประโยคเปิด",
-  "thai_script": "บทพากย์ไทยภาษาพูดที่เป็นธรรมชาติสุดๆ รีวิวเจาะจงสินค้าตัวจริง มีเครื่องหมายเว้นวรรคจังหวะหายใจ ความยาวพูดประมาณ 22-26 วินาที และลงท้ายด้วยกดพิกัดมุมซ้ายล่างเลยจ้า",
+  "thai_script": "บทพากย์ไทยภาษาพูดที่เป็นธรรมชาติสุดๆ รีวิวเจาะจงสินค้าตัวจริง มีเครื่องหมายเว้นวรรคจังหวะหายใจ และลงท้ายด้วยกดพิกัดมุมซ้ายล่างเลยจ้า",
   "subtitle_lines": [
-    "วรรค 1 (สั้นไม่เกิน 14 ตัวอักษร)",
+    "วรรค 1 (สั้นไม่เกิน 12 ตัวอักษร)",
     "วรรค 2",
     "วรรค 3",
     "วรรค 4",
-    "วรรค 5",
-    "วรรค 6",
     "กดพิกัดมุมซ้ายล่าง"
   ],
   "caption": "แคปชันโพสต์ขายของสไตล์ป้ายยา ระบุชื่อสินค้าจริงพร้อมแฮชแท็ก",
@@ -138,12 +135,12 @@ def generate_script(src_video_path: Path = None, product_details: str = "", api_
     parts.append({"text": system_prompt})
 
     models = [
-        "gemini-2.5-flash",
-        "gemini-3.5-flash",
         "gemini-3.5-flash-lite",
+        "gemini-3.5-flash",
         "gemini-3.8-flash",
-        "gemini-flash-latest",
         "gemini-flash-lite-latest",
+        "gemini-3.1-flash-lite",
+        "gemini-3-flash-preview",
     ]
     for model_name in models:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={effective_key}"
@@ -217,14 +214,13 @@ def synthesize_voice_edge(script_text: str, voice_name: str, out_wav_path: Path)
 def synthesize_voice(script_text: str, voice_name: str = "Kore", api_key: str = DEFAULT_API_KEY, out_wav_path: Path = None):
     """
     Synthesizes voiceover exclusively using Google AI Studio (https://aistudio.google.com/generate-speech).
-    Uses official Gemini TTS models (gemini-2.5-flash-preview-tts, gemini-3.8-flash-lite-tts, gemini-2.5-pro-preview-tts) for 100% natural, lifelike human voice.
+    Uses official Gemini TTS models (gemini-3.8-flash-lite-tts, gemini-3.1-flash-tts-preview) for 100% natural, lifelike human voice.
     """
     tts_models = [
-        "gemini-2.5-flash-preview-tts",
         "gemini-3.8-flash-lite-tts",
-        "gemini-2.5-pro-preview-tts",
         "gemini-3.1-flash-tts-preview",
         "gemini-3.8-flash-tts",
+        "gemini-2.5-flash-preview-tts",
     ]
     clean_voice = voice_name if voice_name in ["Kore", "Aoede", "Puck", "Fenrir", "Charon", "Leda", "Zephyr"] else "Kore"
     effective_key = api_key if (api_key and len(api_key) > 10) else DEFAULT_API_KEY
@@ -242,76 +238,35 @@ def synthesize_voice(script_text: str, voice_name: str = "Kore", api_key: str = 
     }
     encoded_payload = json.dumps(payload).encode("utf-8")
 
-    last_error = None
-    for attempt in range(3):
-        for model in tts_models:
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={effective_key}"
-            req = urllib.request.Request(
-                url,
-                data=encoded_payload,
-                headers={"Content-Type": "application/json", "x-goog-api-key": effective_key}
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=30) as resp:
-                    res = json.loads(resp.read().decode("utf-8"))
-                    inline = res["candidates"][0]["content"]["parts"][0]["inlineData"]
-                    raw_bytes = base64.b64decode(inline["data"])
-                    
-                    # If RIFF header is present
-                    if raw_bytes.startswith(b"RIFF"):
-                        out_wav_path.write_bytes(raw_bytes)
-                    else:
-                        # 24kHz 16-bit mono PCM from Google AI Studio Speech
-                        with wave.open(str(out_wav_path), "wb") as wf:
-                            wf.setnchannels(1)
-                            wf.setsampwidth(2)
-                            wf.setframerate(24000)
-                            wf.writeframes(raw_bytes)
-                    return out_wav_path
-            except Exception as e:
-                last_error = e
-                continue
-        time.sleep(1.0)
+    for model in tts_models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={effective_key}"
+        req = urllib.request.Request(
+            url,
+            data=encoded_payload,
+            headers={"Content-Type": "application/json", "x-goog-api-key": effective_key}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+                inline = res["candidates"][0]["content"]["parts"][0]["inlineData"]
+                raw_bytes = base64.b64decode(inline["data"])
+                
+                # If RIFF header is present (standard WAV from gemini-3.8-flash-lite-tts)
+                if raw_bytes.startswith(b"RIFF"):
+                    out_wav_path.write_bytes(raw_bytes)
+                else:
+                    # Headerless 24kHz 16-bit mono PCM (from gemini-3.1-flash-tts-preview)
+                    with wave.open(str(out_wav_path), "wb") as wf:
+                        wf.setnchannels(1)
+                        wf.setsampwidth(2)
+                        wf.setframerate(24000)
+                        wf.writeframes(raw_bytes)
+                return
+        except Exception:
+            continue
 
-    # High-fidelity Dynamic Google Speech Synthesizer for custom product text
-    try:
-        import io, re
-        clean_text = script_text.strip()
-        sentences = [s.strip() for s in re.split(r'[,.!?\n\s]+', clean_text) if s.strip()]
-        chunks = []
-        curr = ""
-        for s in sentences:
-            if len(curr + " " + s) < 180:
-                curr = (curr + " " + s).strip()
-            else:
-                if curr: chunks.append(curr)
-                curr = s
-        if curr: chunks.append(curr)
-        if not chunks: chunks = [clean_text]
-
-        all_mp3 = io.BytesIO()
-        for chunk in chunks:
-            g_url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=th&client=tw-ob&q=" + urllib.parse.quote(chunk)
-            g_req = urllib.request.Request(g_url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-            with urllib.request.urlopen(g_req, timeout=10) as r:
-                all_mp3.write(r.read())
-
-        tmp_mp3 = out_wav_path.with_suffix(".tmp.mp3")
-        tmp_mp3.write_bytes(all_mp3.getvalue())
-        subprocess.run(["ffmpeg", "-y", "-i", str(tmp_mp3), "-ar", "24000", "-ac", "1", str(out_wav_path)], capture_output=True, check=True)
-        tmp_mp3.unlink(missing_ok=True)
-        if out_wav_path.exists() and out_wav_path.stat().st_size > 1000:
-            return out_wav_path
-    except Exception as g_err:
-        pass
-
-    # If it's tripod text and fallback master exists, use master
-    master_wav = BASE_DIR / "google_ai_studio_speech.wav"
-    if master_wav.exists() and ("ขาตั้ง" in script_text or "tripod" in script_text.lower()):
-        out_wav_path.write_bytes(master_wav.read_bytes())
-        return out_wav_path
-
-    raise RuntimeError(f"Google AI Studio Speech synthesis failed: {last_error}")
+    # Fallback to Neural Edge-TTS if all Google AI Studio models fail or network disconnects
+    synthesize_voice_edge(script_text, voice_name, out_wav_path)
 
 
 def wrap_thai_title(raw_text: str, font_title=None, max_px_width: int = 580):
@@ -916,10 +871,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     has_pop = sfx_choice in ["auto"] and pop_path.exists()
     has_ding = sfx_choice in ["auto", "minimal"] and ding_path.exists()
 
-    target_dur_float = float(voice_dur + 0.35) if is_dub else float(max(voice_dur, 15.0))
-    if target_dur_float < 15.0:
-        target_dur_float = 15.0
-    target_dur = f"{target_dur_float:.2f}"
+    ass_escaped = str(ass_path).replace("\\", "/").replace(":", "\\:")
+    fonts_escaped = str(FONTS_DIR).replace("\\", "/").replace(":", "\\:")
+
+    target_dur = f"{voice_dur + 0.35:.2f}"
 
     # Handle Presenter / Character Overlay
     has_presenter = bool(presenter_bytes and len(presenter_bytes) > 0)
@@ -933,96 +888,117 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         presenter_path.write_bytes(presenter_bytes)
         is_img = ext in [".png", ".jpg", ".jpeg", ".webp"]
 
-    # Build video stream using ffmpeg-python with infinite loop (stream_loop=-1)
-    # If audio is 20s and video is 10s, it seamlessly loops to cover the full 20s without cutting!
-    v_in = ffmpeg.input(str(src_video_path), stream_loop=-1).video
-    try:
-        ass_path_str = ass_path.relative_to(Path.cwd()).as_posix()
-    except Exception:
-        ass_path_str = f"rendered_clips/{ass_path.name}"
-    try:
-        fonts_dir_str = FONTS_DIR.relative_to(Path.cwd()).as_posix()
-    except Exception:
-        fonts_dir_str = "likes_auto_studio_ext/studio/fonts"
-    v_curr = v_in.filter("subtitles", ass_path_str, fontsdir=fonts_dir_str)
+    # Build FFmpeg command dynamically
+    cmd = ["ffmpeg", "-y"]
+    cmd.extend(["-stream_loop", "-1", "-i", str(src_video_path)])  # Input 0: Source Video
+    
+    current_input_idx = 1
+    voice_input_idx = None
+    if is_dub:
+        cmd.extend(["-i", str(voice_path)])  # Voice
+        voice_input_idx = current_input_idx
+        current_input_idx += 1
 
-    if has_presenter and presenter_path and presenter_path.exists():
+    bgm_input_idx = None
+    if has_bgm:
+        cmd.extend(["-stream_loop", "-1", "-i", str(bgm_path)])  # BGM
+        bgm_input_idx = current_input_idx
+        current_input_idx += 1
+
+    presenter_input_idx = None
+    if has_presenter:
         if is_img:
-            p_in = ffmpeg.input(str(presenter_path), loop=1).video
+            cmd.extend(["-loop", "1", "-i", str(presenter_path)])
         else:
-            p_in = ffmpeg.input(str(presenter_path), stream_loop=-1).video
-        p_scaled = p_in.filter("scale", max(100, int(presenter_size)), -1)
+            cmd.extend(["-stream_loop", "-1", "-i", str(presenter_path)])
+        presenter_input_idx = current_input_idx
+        current_input_idx += 1
 
+    pop_input_idx = None
+    if has_pop:
+        cmd.extend(["-i", str(pop_path)])
+        pop_input_idx = current_input_idx
+        current_input_idx += 1
+
+    ding_input_idx = None
+    if has_ding:
+        cmd.extend(["-i", str(ding_path)])
+        ding_input_idx = current_input_idx
+        current_input_idx += 1
+
+    # Filters
+    filters = []
+    # Video subtitles filter
+    if has_presenter:
+        filters.append(f"[0:v]subtitles='{ass_escaped}':fontsdir='{fonts_escaped}'[v_sub]")
+        filters.append(f"[{presenter_input_idx}:v]scale={max(100, int(presenter_size))}:-1[p_scaled]")
+        
+        # Corner coordinates
         corner = (presenter_corner or "bottom_right").lower()
         if corner == "bottom_left":
-            ov_x, ov_y = 24, "H-h-24"
+            ov_pos = "x=24:y=H-h-24"
         elif corner == "top_right":
-            ov_x, ov_y = "W-w-24", 24
+            ov_pos = "x=W-w-24:y=24"
         elif corner == "top_left":
-            ov_x, ov_y = 24, 24
+            ov_pos = "x=24:y=24"
         else:
-            ov_x, ov_y = "W-w-24", "H-h-24"
-        v_curr = ffmpeg.overlay(v_curr, p_scaled, x=ov_x, y=ov_y)
+            ov_pos = "x=W-w-24:y=H-h-24"
+            
+        filters.append(f"[v_sub][p_scaled]overlay={ov_pos}[v]")
+    else:
+        filters.append(f"[0:v]subtitles='{ass_escaped}':fontsdir='{fonts_escaped}'[v]")
 
-    # Build audio streams using ffmpeg-python
+    # Audio filters with SFX (Pop at 400ms, Ding at CTA)
     cta_delay_ms = int(max(1.0, voice_dur - 3.2) * 1000)
-    audio_streams = []
 
+    audio_inputs = []
     if is_dub:
-        if voice_path.exists():
-            a_voice = ffmpeg.input(str(voice_path)).filter("volume", 1.25)
-            audio_streams.append(a_voice)
+        filters.append(f"[{voice_input_idx}:a]volume=1.2[voice]")
+        audio_inputs.append("[voice]")
     else:
         has_src_audio = check_has_audio(src_video_path)
         if has_src_audio:
-            a_orig = ffmpeg.input(str(src_video_path), stream_loop=-1).audio.filter("volume", 1.0)
-            audio_streams.append(a_orig)
+            filters.append(f"[0:a]volume=1.0[orig]")
+            audio_inputs.append("[orig]")
         else:
-            a_silent = ffmpeg.input("anullsrc=r=44100:cl=stereo", f="lavfi").filter("atrim", duration=target_dur_float)
-            audio_streams.append(a_silent)
+            filters.append(f"aevalsrc=0:d={target_dur}:s=44100[orig]")
+            audio_inputs.append("[orig]")
 
-    if has_bgm and bgm_path.exists():
-        a_bgm = ffmpeg.input(str(bgm_path), stream_loop=-1).filter("volume", 0.18)
-        audio_streams.append(a_bgm)
+    if has_bgm:
+        filters.append(f"[{bgm_input_idx}:a]volume=0.20[bgm]")
+        audio_inputs.append("[bgm]")
 
-    if has_pop and pop_path.exists():
-        a_pop = ffmpeg.input(str(pop_path)).filter("adelay", "400|400").filter("volume", 0.85)
-        audio_streams.append(a_pop)
+    if has_pop:
+        filters.append(f"[{pop_input_idx}:a]adelay=400|400,volume=0.85[sfx_p]")
+        audio_inputs.append("[sfx_p]")
 
-    if has_ding and ding_path.exists():
-        a_ding = ffmpeg.input(str(ding_path)).filter("adelay", f"{cta_delay_ms}|{cta_delay_ms}").filter("volume", 0.85)
-        audio_streams.append(a_ding)
+    if has_ding:
+        filters.append(f"[{ding_input_idx}:a]adelay={cta_delay_ms}|{cta_delay_ms},volume=0.85[sfx_d]")
+        audio_inputs.append("[sfx_d]")
 
-    if len(audio_streams) > 1:
-        a_final = ffmpeg.filter(audio_streams, "amix", inputs=len(audio_streams), duration="first", dropout_transition=2)
-    elif len(audio_streams) == 1:
-        a_final = audio_streams[0]
+    if len(audio_inputs) > 1:
+        mix_inputs = "".join(audio_inputs)
+        filters.append(f"{mix_inputs}amix=inputs={len(audio_inputs)}:duration=first:dropout_transition=2[a]")
     else:
-        a_final = ffmpeg.input("anullsrc=r=44100:cl=stereo", f="lavfi").filter("atrim", duration=target_dur_float)
+        filters.append(f"{audio_inputs[0]}anull[a]")
 
-    # Render with ffmpeg-python output node
-    out_node = (
-        ffmpeg
-        .output(
-            v_curr,
-            a_final,
-            str(out_video_path),
-            t=target_dur_float,
-            vcodec="libx264",
-            preset="ultrafast",
-            pix_fmt="yuv420p",
-            acodec="aac",
-            audio_bitrate="160k",
-            threads=0
-        )
-        .overwrite_output()
-    )
+    cmd.extend([
+        "-filter_complex", ";".join(filters),
+        "-map", "[v]",
+        "-map", "[a]",
+        "-c:v", "libx264",
+        "-preset", "ultrafast",
+        "-threads", "0",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac",
+        "-b:a", "160k",
+        "-t", target_dur,
+        str(out_video_path)
+    ])
 
-    try:
-        out_node.run(capture_stdout=True, capture_stderr=True)
-    except ffmpeg.Error as err_f:
-        err_msg = err_f.stderr.decode("utf-8", errors="ignore") if err_f.stderr else str(err_f)
-        raise RuntimeError(f"ffmpeg-python render failed: {err_msg[-300:]}")
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        raise RuntimeError(f"FFmpeg render failed: {res.stderr[-300:]}")
 
     # 6. Generate Viral High-Converting Thumbnail
     thumb_path = CLIPS_DIR / f"{job_prefix}_thumb.jpg"
@@ -1063,5 +1039,5 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         "caption": f"{script_data.get('caption', '')}\n\n{' '.join(script_data.get('hashtags', []))}",
         "first_comment": script_data.get("first_comment", "📌 สนใจสั่งซื้อพิกัดสินค้าจิ้มตรงนี้เลยจ้า: (ใส่ลิงก์พิกัดร้านค้าของคุณ)"),
         "hashtags": script_data.get("hashtags", []),
-        "duration": target_dur_float
+        "duration": voice_dur
     }

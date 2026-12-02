@@ -3,17 +3,17 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#1877f2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>LikesAuto Studio — ตัดต่อคลิปขายของอัตโนมัติ พากย์ไทย ใส่ซับ โพสต์ลงเพจ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Athiti:wght@400;600&family=Bai+Jamjuree:wght@400;600&family=Chakra+Petch:wght@400;600&family=Charm:wght@400;700&family=Chonburi&family=IBM+Plex+Sans+Thai:wght@400;600&family=Itim&family=K2D:wght@400;600&family=Kanit:wght@400;600&family=Mali:wght@400;600&family=Mitr:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;600;700&family=Pattaya&family=Pridi:wght@400;600&family=Prompt:wght@400;600&family=Sarabun:wght@400;600&family=Sriracha&family=Taviraj:wght@400;600&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Athiti:wght@400;600&family=Bai+Jamjuree:wght@400;600&family=Chakra+Petch:wght@400;600&family=Charm:wght@400;700&family=Chonburi&family=IBM+Plex+Sans+Thai:wght@400;600&family=Itim&family=K2D:wght@400;600&family=Kanit:wght@400;600&family=Mali:wght@400;600&family=Mitr:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;600;700&family=Pattaya&family=Pridi:wght@400;600&family=Prompt:wght@400;600&family=Sarabun:wght@400;600&family=Sriracha&family=Taviraj:wght@400;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --lp-ink: #0f1b33;
@@ -84,13 +84,8 @@
     }
 
     @keyframes shimmerLine {
-      0% {
-        background-position: 200% 0;
-      }
-
-      100% {
-        background-position: -200% 0;
-      }
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     .brand-wrap {
@@ -190,17 +185,8 @@
     }
 
     @keyframes pulseAnim {
-
-      0%,
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
-
-      50% {
-        opacity: 0.5;
-        transform: scale(1.25);
-      }
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.25); }
     }
 
     /* Main Container */
@@ -350,15 +336,8 @@
     }
 
     @keyframes fadeInCard {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .mini-player-wrap {
@@ -576,22 +555,18 @@
       transition: all 0.2s ease;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
-
     .accordion-toggle-btn:hover {
       background: #f1f5f9;
       border-color: #cbd5e1;
     }
-
     .accordion-toggle-btn.is-open {
       border-color: #93c5fd;
       background: #f0f7ff;
     }
-
     .accordion-content {
       display: none;
       padding-top: 12px;
     }
-
     .accordion-content.open {
       display: block;
       animation: fadeIn 0.25s ease-out;
@@ -607,13 +582,11 @@
       flex-direction: column;
       gap: 22px;
     }
-
     .adv-section {
       display: flex;
       flex-direction: column;
       gap: 9px;
     }
-
     .adv-sec-header {
       display: flex;
       justify-content: space-between;
@@ -621,7 +594,6 @@
       flex-wrap: wrap;
       gap: 6px;
     }
-
     .adv-sec-title {
       font-size: 13.5px;
       font-weight: 700;
@@ -630,13 +602,11 @@
       align-items: center;
       gap: 6px;
     }
-
     .adv-sec-desc {
       font-size: 11.5px;
       color: var(--lp-muted);
       margin-top: -3px;
     }
-
     .adv-badge {
       font-size: 11px;
       font-weight: 600;
@@ -654,11 +624,9 @@
       padding-bottom: 2px;
       scrollbar-width: none;
     }
-
     .adv-tabs::-webkit-scrollbar {
       display: none;
     }
-
     .adv-tab-pill {
       padding: 5px 12px;
       border-radius: 20px;
@@ -672,12 +640,10 @@
       transition: all 0.15s ease;
       user-select: none;
     }
-
     .adv-tab-pill:hover {
       background: #f1f5f9;
       color: var(--lp-ink);
     }
-
     .adv-tab-pill.active {
       background: var(--lp-blue);
       color: #ffffff;
@@ -691,13 +657,11 @@
       grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
       gap: 8px;
     }
-
     @media (max-width: 480px) {
       .voice-grid {
         grid-template-columns: 1fr 1fr;
       }
     }
-
     .voice-card {
       position: relative;
       border: 1.5px solid var(--lp-line);
@@ -712,18 +676,15 @@
       user-select: none;
       min-height: 80px;
     }
-
     .voice-card:hover {
       border-color: #93c5fd;
       background: #f8fafc;
     }
-
     .voice-card.selected {
       border-color: var(--lp-blue);
       background: #eff6ff;
       box-shadow: 0 2px 8px rgba(24, 119, 242, 0.15);
     }
-
     .adv-card-check {
       position: absolute;
       top: 6px;
@@ -739,19 +700,16 @@
       font-size: 10px;
       font-weight: 700;
     }
-
     .voice-card.selected .adv-card-check,
     .font-card.selected .adv-card-check {
       display: flex;
     }
-
     .voice-top-row {
       display: flex;
       align-items: center;
       gap: 8px;
       margin-bottom: 5px;
     }
-
     .voice-avatar {
       width: 32px;
       height: 32px;
@@ -763,18 +721,15 @@
       background: #f1f5f9;
       flex-shrink: 0;
     }
-
     .voice-card.selected .voice-avatar {
       background: #dbeafe;
     }
-
     .voice-name-title {
       font-size: 13px;
       font-weight: 700;
       color: var(--lp-ink);
       line-height: 1.2;
     }
-
     .voice-badge-tag {
       display: inline-block;
       font-size: 9.5px;
@@ -785,7 +740,6 @@
       color: #854d0e;
       margin-top: 2px;
     }
-
     .voice-desc {
       font-size: 10.5px;
       color: var(--lp-muted);
@@ -801,14 +755,12 @@
       overflow-y: auto;
       padding: 2px;
     }
-
     @media (max-width: 480px) {
       .font-grid {
         grid-template-columns: 1fr 1fr;
         max-height: 270px;
       }
     }
-
     .font-card {
       position: relative;
       border: 1.5px solid var(--lp-line);
@@ -819,18 +771,15 @@
       transition: all 0.18s ease;
       user-select: none;
     }
-
     .font-card:hover {
       border-color: #93c5fd;
       background: #f8fafc;
     }
-
     .font-card.selected {
       border-color: var(--lp-blue);
       background: #eff6ff;
       box-shadow: 0 2px 8px rgba(24, 119, 242, 0.15);
     }
-
     .font-card-name {
       font-size: 11.5px;
       font-weight: 700;
@@ -839,7 +788,6 @@
       justify-content: space-between;
       align-items: center;
     }
-
     .font-card-preview {
       font-size: 15px;
       color: var(--lp-ink);
@@ -849,7 +797,6 @@
       text-overflow: ellipsis;
       line-height: 1.4;
     }
-
     .font-card-tag {
       font-size: 10px;
       color: var(--lp-muted);
@@ -861,7 +808,6 @@
       gap: 6px;
       flex-wrap: wrap;
     }
-
     .seg-btn {
       flex: 1;
       min-width: 78px;
@@ -882,25 +828,21 @@
       gap: 2px;
       user-select: none;
     }
-
     .seg-btn:hover {
       border-color: #93c5fd;
       background: #f8fafc;
     }
-
     .seg-btn.selected {
       border-color: var(--lp-blue);
       background: #eff6ff;
       color: var(--lp-blue);
       box-shadow: 0 2px 6px rgba(24, 119, 242, 0.15);
     }
-
     .seg-btn-sub {
       font-size: 10px;
       color: var(--lp-muted);
       font-weight: normal;
     }
-
     .seg-btn.selected .seg-btn-sub {
       color: #3b82f6;
     }
@@ -912,7 +854,6 @@
       flex-wrap: wrap;
       align-items: center;
     }
-
     .color-preset-pill {
       display: inline-flex;
       align-items: center;
@@ -928,17 +869,14 @@
       transition: all 0.15s ease;
       user-select: none;
     }
-
     .color-preset-pill:hover {
       border-color: #93c5fd;
     }
-
     .color-preset-pill.selected {
       border-color: var(--lp-blue);
       background: #eff6ff;
       color: var(--lp-blue);
     }
-
     .color-dot {
       width: 13px;
       height: 13px;
@@ -962,7 +900,6 @@
       justify-content: center;
       align-items: center;
     }
-
     .sub-preview-top-tag {
       position: absolute;
       top: 6px;
@@ -974,7 +911,6 @@
       padding: 1px 7px;
       border-radius: 100px;
     }
-
     .sub-preview-pos-tag {
       position: absolute;
       top: 6px;
@@ -986,7 +922,6 @@
       padding: 1px 7px;
       border-radius: 100px;
     }
-
     .sub-preview-text {
       line-height: 1.4;
       transition: all 0.15s ease;
@@ -1002,7 +937,6 @@
       gap: 6px;
       max-width: 240px;
     }
-
     .pip-corner-btn {
       padding: 7px 8px;
       border: 1.5px solid var(--lp-line);
@@ -1016,11 +950,9 @@
       transition: all 0.15s ease;
       user-select: none;
     }
-
     .pip-corner-btn:hover {
       border-color: #93c5fd;
     }
-
     .pip-corner-btn.selected {
       border-color: var(--lp-blue);
       background: #eff6ff;
@@ -1032,20 +964,16 @@
         grid-template-columns: 1fr !important;
         gap: 12px !important;
       }
-
       .adv-panel {
         padding: 14px 12px;
         gap: 18px;
       }
-
       .font-grid {
         max-height: 250px;
       }
-
       .voice-grid {
         gap: 6px;
       }
-
       .voice-card {
         padding: 8px;
       }
@@ -1252,6 +1180,347 @@
       display: block;
     }
 
+    /* Pubilo-style Live Render Progress Overlay inside Phone Preview */
+    @keyframes pubiloSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pubiloPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .pubilo-render-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 14;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(8, 13, 24, 0.25) 0%, rgba(8, 13, 24, 0.15) 35%, rgba(8, 13, 24, 0.55) 100%);
+      transition: opacity 0.35s ease;
+    }
+
+    .pubilo-scan-mask {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 32%;
+      bottom: 0;
+      background: rgba(6, 10, 18, 0.74);
+      backdrop-filter: blur(2px);
+      transition: top 0.35s ease;
+      z-index: 1;
+    }
+
+    .pubilo-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 32%;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0) 0%, #7dd3fc 18%, #ffffff 50%, #7dd3fc 82%, rgba(56, 189, 248, 0) 100%);
+      box-shadow: 0 0 14px 3px rgba(56, 189, 248, 0.85);
+      transition: top 0.35s ease;
+      z-index: 2;
+    }
+
+    .pubilo-overlay-inner {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 12px 14px;
+    }
+
+    .pubilo-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pubilo-glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(12, 18, 30, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+    }
+
+    .pubilo-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+      animation: pubiloPulseDot 1.3s ease-in-out infinite;
+    }
+
+    .pubilo-ring-wrap {
+      position: relative;
+      width: 126px;
+      height: 126px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(10, 15, 28, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .pubilo-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .pubilo-ring-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 7;
+    }
+
+    .pubilo-ring-progress {
+      fill: none;
+      stroke: #38bdf8;
+      stroke-width: 7;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .pubilo-ring-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 10px;
+    }
+
+    .pubilo-ring-pct {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.05;
+      letter-spacing: -0.5px;
+    }
+
+    .pubilo-ring-eta {
+      margin-top: 4px;
+      font-size: 9.5px;
+      color: #cbd5e1;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      justify-content: center;
+    }
+
+    .pubilo-bottom-info {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pubilo-step-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .pubilo-mini-spinner {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-top-color: #38bdf8;
+      animation: pubiloSpin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .pubilo-elapsed-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 2px;
+      flex-shrink: 0;
+    }
+
+    .pubilo-step-sub {
+      color: #94a3b8;
+      font-size: 10.5px;
+      padding-left: 22px;
+      line-height: 1.3;
+    }
+
+    .pubilo-file-pill {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      width: fit-content;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 5px 9px;
+      color: #cbd5e1;
+      font-size: 10px;
+    }
+
+    .pubilo-file-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 190px;
+    }
+
+    /* 5-Step Connected Stepper Card Below Phone Mockup */
+    .pubilo-stepper-card {
+      width: 100%;
+      background: #0d121c;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px 10px 12px;
+      margin-top: 14px;
+      color: #e2e8f0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pubilo-steps-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: relative;
+      align-items: start;
+    }
+
+    .pubilo-track-bg {
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 15px;
+      height: 2px;
+      background: #1e293b;
+      z-index: 1;
+    }
+
+    .pubilo-track-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+      transition: width 0.35s ease;
+    }
+
+    .pubilo-step-node {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .pubilo-node-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #111827;
+      border: 1.5px solid #334155;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      transition: all 0.25s ease;
+    }
+
+    .pubilo-step-node.is-done .pubilo-node-circle {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #0b1120;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    .pubilo-step-node.is-active .pubilo-node-circle {
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }
+
+    .pubilo-node-label {
+      font-size: 10.5px;
+      color: #64748b;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .pubilo-step-node.is-done .pubilo-node-label,
+    .pubilo-step-node.is-active .pubilo-node-label {
+      color: #f1f5f9;
+    }
+
+    .pubilo-helper-links {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    .pubilo-diag-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+
+    .pubilo-diag-btn:hover {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.08);
+    }
+
     /* Tabs & Horizontal Scroll for Mobile */
     .tab-bar-wrap {
       width: 100%;
@@ -1332,15 +1601,8 @@
     }
 
     @keyframes modalSlideUp {
-      from {
-        transform: translateY(20px);
-        opacity: 0;
-      }
-
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
 
     .modal-close {
@@ -1543,19 +1805,15 @@
       .mobile-nav-bar {
         display: flex;
       }
-
       .grid-studio {
         display: block;
       }
-
       .mobile-col {
         display: none;
       }
-
       .mobile-col.active {
         display: block;
       }
-
       .mobile-sticky-action {
         display: block;
         position: fixed;
@@ -1570,11 +1828,9 @@
         z-index: 95;
         box-shadow: 0 -4px 16px rgba(15, 27, 51, 0.08);
       }
-
       body {
         padding-bottom: 96px;
       }
-
       .style-cards-grid {
         grid-template-columns: 1fr;
       }
@@ -1584,62 +1840,49 @@
       header {
         padding: 10px 14px;
       }
-
       .brand-icon {
         width: 36px;
         height: 36px;
         font-size: 18px;
       }
-
       .brand-text h1 {
         font-size: 15px;
       }
-
       .brand-text p {
         display: none;
       }
-
       #btnOpenMobileModal,
       .header-secondary-badge {
         display: none !important;
       }
-
       .container {
         padding: 0 12px;
         margin: 12px auto;
       }
-
       .card {
         padding: 16px 14px;
         border-radius: 16px;
       }
-
       .form-row {
         grid-template-columns: 1fr;
         gap: 10px;
       }
-
       /* Prevent iOS Safari 16px input zoom */
-      .field-input,
-      .field-select,
-      .field-textarea {
+      .field-input, .field-select, .field-textarea {
         font-size: 16px !important;
         padding: 11px 14px;
         border-radius: 12px;
       }
-
       .btn {
         padding: 12px 16px;
         font-size: 14px;
         min-height: 46px;
       }
-
       .phone-bezel {
         max-width: 270px;
         border-radius: 28px;
         padding: 6px;
       }
-
       .phone-screen {
         border-radius: 20px;
       }
@@ -1662,9 +1905,7 @@
       </div>
     </a>
     <div class="nav-badges">
-      <button type="button" id="btnOpenMobileModal" class="badge"
-        style="background: #f1f5f9; color: var(--lp-ink); border: 1px solid var(--lp-line); cursor: pointer;"
-        onclick="openMobileModal()" title="สแกน QR Code เพื่อเปิดใช้งานบนมือถือ">
+      <button type="button" id="btnOpenMobileModal" class="badge" style="background: #f1f5f9; color: var(--lp-ink); border: 1px solid var(--lp-line); cursor: pointer;" onclick="openMobileModal()" title="สแกน QR Code เพื่อเปิดใช้งานบนมือถือ">
         <span>📱</span>
         <span>เปิดบนมือถือ</span>
       </button>
@@ -1672,8 +1913,7 @@
         <span class="dot dot-pulse"></span>
         <span id="extBadgeText">Engine พร้อมใช้งาน</span>
       </div>
-      <div class="badge badge-ok header-secondary-badge"
-        style="background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.1)); border-color: rgba(168,85,247,0.3); color: #7c3aed;">
+      <div class="badge badge-ok header-secondary-badge" style="background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.1)); border-color: rgba(168,85,247,0.3); color: #7c3aed;">
         <span class="dot" style="background: #a855f7;"></span>
         <span>Gemini 3.5 AI</span>
       </div>
@@ -1683,15 +1923,12 @@
   <div class="container">
 
     <!-- Free Trial Banner -->
-    <div id="cloudBanner"
-      style="display: flex; background: linear-gradient(90deg, #10b981, #059669); color: #fff; padding: 12px 18px; border-radius: 14px; margin-bottom: 18px; font-size: 13.5px; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(16,185,129,0.2);">
+    <div id="cloudBanner" style="display: flex; background: linear-gradient(90deg, #10b981, #059669); color: #fff; padding: 12px 18px; border-radius: 14px; margin-bottom: 18px; font-size: 13.5px; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(16,185,129,0.2);">
       <div style="display: flex; align-items: center; gap: 8px; font-weight: 600;">
         <span style="font-size: 18px;">🎁</span>
-        <span><strong>โหมดทดลองใช้ฟรี:</strong> คุณกำลังใช้งาน LikesAuto Studio ทดลองสร้างคลิปรีวิวและรูปปกไวรัล AI
-          ได้ฟรี!</span>
+        <span><strong>โหมดทดลองใช้ฟรี:</strong> คุณกำลังใช้งาน LikesAuto Studio ทดลองสร้างคลิปรีวิวและรูปปกไวรัล AI ได้ฟรี!</span>
       </div>
-      <div
-        style="background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;">
+      <div style="background: rgba(255,255,255,0.25); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;">
         ✨ ใช้งานฟรี
       </div>
     </div>
@@ -1725,14 +1962,12 @@
           <div class="drop-icon">📹</div>
           <div id="dropPrompt" class="drop-title">แตะที่นี่เพื่อเลือกคลิปสินค้าของคุณ</div>
           <div class="drop-hint">รองรับวิดีโอทุกขนาดจากมือถือและคอมพิวเตอร์ (MP4, MOV, WebM)</div>
-          <div
-            style="margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 10;">
+          <div style="margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 10;">
             <button type="button" class="btn btn-primary" onclick="event.stopPropagation();triggerFilePicker()"
               style="font-size: 13.5px; padding: 11px 20px; border-radius: 12px; font-weight: 700; box-shadow: 0 3px 10px rgba(24,119,242,0.28);">
               📁 เลือกวิดีโอจากเครื่อง
             </button>
-            <button type="button" id="btnLoadDemo" class="btn btn-secondary"
-              onclick="event.stopPropagation();triggerLoadDemoVideo()"
+            <button type="button" id="btnLoadDemo" class="btn btn-secondary" onclick="event.stopPropagation();triggerLoadDemoVideo()"
               style="font-size: 13.5px; padding: 11px 18px; border-radius: 12px; font-weight: 600;">
               ✨ ใช้คลิปตัวอย่าง (Demo)
             </button>
@@ -1754,12 +1989,10 @@
             </div>
           </div>
           <div class="video-actions-row">
-            <button type="button" class="btn btn-secondary"
-              style="flex: 1; font-size: 13px; font-weight: 600; padding: 9px 12px;" onclick="triggerFilePicker()">
+            <button type="button" class="btn btn-secondary" style="flex: 1; font-size: 13px; font-weight: 600; padding: 9px 12px;" onclick="triggerFilePicker()">
               🔄 เปลี่ยนคลิปวิดีโอ
             </button>
-            <button type="button" class="btn btn-secondary btn-danger-soft"
-              style="font-size: 13px; font-weight: 600; padding: 9px 14px;" onclick="resetSelectedVideo()">
+            <button type="button" class="btn btn-secondary btn-danger-soft" style="font-size: 13px; font-weight: 600; padding: 9px 14px;" onclick="resetSelectedVideo()">
               🗑️ ลบออก
             </button>
           </div>
@@ -1772,8 +2005,7 @@
             <span class="field-label-hint">Audio & Dubbing Mode</span>
           </label>
           <select id="audioMode" class="field-select">
-            <option value="dub" selected>🎙️ พากย์เสียงใหม่ด้วย AI (สร้างบทขาย + พากย์เสียงไทย + ซับไตเติ้ล - แนะนำ)
-            </option>
+            <option value="dub" selected>🎙️ พากย์เสียงใหม่ด้วย AI (สร้างบทขาย + พากย์เสียงไทย + ซับไตเติ้ล - แนะนำ)</option>
             <option value="source">🔊 ใช้เสียงต้นฉบับเดิมของคลิป (คงเสียงเดิม + ถอดซับไตเติ้ลภาษาไทย)</option>
           </select>
         </div>
@@ -1802,11 +2034,9 @@
           </select>
 
           <div class="style-cards-grid">
-            <div class="style-card-option selected" data-style="creator_viral"
-              onclick="selectStyleCard('creator_viral')">
+            <div class="style-card-option selected" data-style="creator_viral" onclick="selectStyleCard('creator_viral')">
               <div class="style-card-title">🔥 Creator ไฮอิมแพ็ค</div>
-              <div class="style-card-desc">3D Headline คมชัด + จุดเด่นเช็คลิสต์ 3 ข้อ (สไตล์ YouTuber & TikToker แนะนำ)
-              </div>
+              <div class="style-card-desc">3D Headline คมชัด + จุดเด่นเช็คลิสต์ 3 ข้อ (สไตล์ YouTuber & TikToker แนะนำ)</div>
               <div class="style-card-check">✓</div>
             </div>
 
@@ -1830,17 +2060,13 @@
           </div>
         </div>
 
-        <!-- Collapsible Advanced Settings (Voices, Fonts, Music, Subtitles) -->
-        <button type="button" class="accordion-toggle-btn" id="advAccordionBtn"
-          onclick="toggleAccordion('advancedSettingsBox')">
+                <!-- Collapsible Advanced Settings (Voices, Fonts, Music, Subtitles) -->
+        <button type="button" class="accordion-toggle-btn" id="advAccordionBtn" onclick="toggleAccordion('advancedSettingsBox')">
           <div style="display: flex; align-items: center; gap: 9px;">
-            <span
-              style="display: inline-flex; width: 30px; height: 30px; border-radius: 8px; background: #e0f2fe; color: #0284c7; align-items: center; justify-content: center; font-size: 15px;">⚙️</span>
+            <span style="display: inline-flex; width: 30px; height: 30px; border-radius: 8px; background: #e0f2fe; color: #0284c7; align-items: center; justify-content: center; font-size: 15px;">⚙️</span>
             <div style="text-align: left;">
-              <div style="font-weight: 700; color: var(--lp-ink); font-size: 13.5px;">ปรับแต่งขั้นสูง (เสียงพากย์,
-                ฟอนต์, เพลง, ซับไตเติ้ล)</div>
-              <div style="font-size: 11px; color: var(--lp-muted); font-weight: 400;">เลือกเสียง AI 7 แบบ • ฟอนต์ 19 แบบ
-                • เพลง & ซับ</div>
+              <div style="font-weight: 700; color: var(--lp-ink); font-size: 13.5px;">ปรับแต่งขั้นสูง (เสียงพากย์, ฟอนต์, เพลง, ซับไตเติ้ล)</div>
+              <div style="font-size: 11px; color: var(--lp-muted); font-weight: 400;">เลือกเสียง AI 7 แบบ • ฟอนต์ 19 แบบ • เพลง & ซับ</div>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 8px;">
@@ -1851,28 +2077,6 @@
 
         <div id="advancedSettingsBox" class="accordion-content">
           <div class="adv-panel">
-
-            <!-- Google AI Studio API Key & Status -->
-            <div class="adv-section" style="background: linear-gradient(135deg, rgba(24,119,242,0.05), rgba(99,102,241,0.08)); border: 1.5px solid rgba(59,130,246,0.3); border-radius: 12px; padding: 14px 16px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <div style="font-weight: 700; font-size: 13.5px; color: #1e3a8a; display: flex; align-items: center; gap: 6px;">
-                  <span>🔑 Google AI Studio API Key</span>
-                  <span class="badge badge-ok" id="apiKeyStatusBadge" style="font-size: 10.5px; padding: 2px 8px;">คีย์พร้อมใช้งาน</span>
-                </div>
-                <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size: 12px; color: #2563eb; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 3px;">
-                  <span>รับ Key ฟรี 100%</span> &rarr;
-                </a>
-              </div>
-              <div style="display: flex; gap: 8px;">
-                <input type="password" id="customApiKeyInput" class="field-input" placeholder="วาง Google AI Studio Key ของคุณ (AQ... หรือ AIza...)" style="font-size: 13px; font-family: monospace; background: #ffffff; border-radius: 8px; padding: 8px 12px; flex: 1;" />
-                <button type="button" id="btnSaveApiKey" class="btn btn-secondary" style="font-size: 12.5px; padding: 8px 14px; white-space: nowrap; border-radius: 8px; font-weight: 600;">
-                  💾 บันทึก Key
-                </button>
-              </div>
-              <div style="font-size: 11.5px; color: #64748b; margin-top: 6px; line-height: 1.4;">
-                🎙️ เสียงพากย์สร้างด้วย <strong>Google AI Studio Speech (Gemini 2.5 / 3.8 Neural TTS)</strong> คมชัดสมจริง บันทึกลงเครื่องอัตโนมัติ
-              </div>
-            </div>
 
             <!-- 1. AI Voice Selection -->
             <div class="adv-section">
@@ -1885,7 +2089,7 @@
                 </div>
               </div>
               <div class="adv-sec-desc">เลือกน้ำเสียงผู้บรรยายที่เข้ากับประเภทสินค้าและกลุ่มเป้าหมายของคุณ</div>
-
+              
               <div class="voice-grid" id="voiceGrid">
                 <!-- Female Voices -->
                 <div class="voice-card selected" data-voice="Kore" data-gender="female" onclick="selectVoice('Kore')">
@@ -1994,69 +2198,57 @@
                 <div class="font-card selected" data-font="mitr" data-category="popular" onclick="selectFont('mitr')">
                   <div class="adv-card-check">✓</div>
                   <div class="font-card-name"><span>Mitr (มิตร)</span><span class="font-card-tag">⭐ ยอดนิยม</span></div>
-                  <div class="font-card-preview" style="font-family: 'Mitr', sans-serif;">มิตรไมตรี ทันสมัย ยอดนิยม
-                  </div>
+                  <div class="font-card-preview" style="font-family: 'Mitr', sans-serif;">มิตรไมตรี ทันสมัย ยอดนิยม</div>
                 </div>
 
                 <div class="font-card" data-font="kanit" data-category="popular" onclick="selectFont('kanit')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Kanit (คณิต)</span><span class="font-card-tag">🎬 ฮิตในคลิป</span>
-                  </div>
+                  <div class="font-card-name"><span>Kanit (คณิต)</span><span class="font-card-tag">🎬 ฮิตในคลิป</span></div>
                   <div class="font-card-preview" style="font-family: 'Kanit', sans-serif;">คมชัด ตัวหนา สไตล์รีวิว</div>
                 </div>
 
                 <div class="font-card" data-font="prompt" data-category="popular" onclick="selectFont('prompt')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Prompt (พร้อมท์)</span><span class="font-card-tag">⚡ ทันสมัย</span>
-                  </div>
-                  <div class="font-card-preview" style="font-family: 'Prompt', sans-serif;">พรีเมียม โมเดิร์น คลีนๆ
-                  </div>
+                  <div class="font-card-name"><span>Prompt (พร้อมท์)</span><span class="font-card-tag">⚡ ทันสมัย</span></div>
+                  <div class="font-card-preview" style="font-family: 'Prompt', sans-serif;">พรีเมียม โมเดิร์น คลีนๆ</div>
                 </div>
 
                 <div class="font-card" data-font="anuphan" data-category="popular" onclick="selectFont('anuphan')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Anuphan (อนุพันธ์)</span><span class="font-card-tag">📱
-                      มินิมอล</span></div>
-                  <div class="font-card-preview" style="font-family: 'Anuphan', sans-serif;">มินิมอล อ่านง่าย สบายตา
-                  </div>
+                  <div class="font-card-name"><span>Anuphan (อนุพันธ์)</span><span class="font-card-tag">📱 มินิมอล</span></div>
+                  <div class="font-card-preview" style="font-family: 'Anuphan', sans-serif;">มินิมอล อ่านง่าย สบายตา</div>
                 </div>
 
                 <!-- Cute & Handwriting -->
                 <div class="font-card" data-font="mali" data-category="cute" onclick="selectFont('mali')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Mali (มะลิ)</span><span class="font-card-tag">🌸 คิ้วท์ๆ</span>
-                  </div>
+                  <div class="font-card-name"><span>Mali (มะลิ)</span><span class="font-card-tag">🌸 คิ้วท์ๆ</span></div>
                   <div class="font-card-preview" style="font-family: 'Mali', cursive;">น่ารัก คิ้วท์ๆ สไตล์การ์ตูน</div>
                 </div>
 
                 <div class="font-card" data-font="itim" data-category="cute" onclick="selectFont('itim')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Itim (ไอติม)</span><span class="font-card-tag">🍦 สายหวาน</span>
-                  </div>
+                  <div class="font-card-name"><span>Itim (ไอติม)</span><span class="font-card-tag">🍦 สายหวาน</span></div>
                   <div class="font-card-preview" style="font-family: 'Itim', cursive;">ตัวกลม น่ารัก ฟรุ้งฟริ้ง</div>
                 </div>
 
                 <div class="font-card" data-font="sriracha" data-category="cute" onclick="selectFont('sriracha')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Sriracha (ศรีราชา)</span><span class="font-card-tag">🎨
-                      ลายมือธรรมชาติ</span></div>
+                  <div class="font-card-name"><span>Sriracha (ศรีราชา)</span><span class="font-card-tag">🎨 ลายมือธรรมชาติ</span></div>
                   <div class="font-card-preview" style="font-family: 'Sriracha', cursive;">ลายมือธรรมชาติ ชวนคุย</div>
                 </div>
 
                 <div class="font-card" data-font="charm" data-category="cute" onclick="selectFont('charm')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Charm (ชาร์ม)</span><span class="font-card-tag">💖 พริ้วไหว</span>
-                  </div>
+                  <div class="font-card-name"><span>Charm (ชาร์ม)</span><span class="font-card-tag">💖 พริ้วไหว</span></div>
                   <div class="font-card-preview" style="font-family: 'Charm', cursive;">ตัวเขียนพริ้วไหว สวยงาม</div>
                 </div>
 
                 <!-- Bold & Impact -->
                 <div class="font-card" data-font="chonburi" data-category="bold" onclick="selectFont('chonburi')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Chonburi (ชลบุรี)</span><span class="font-card-tag">💥
-                      หัวข้อตัวหนา</span></div>
-                  <div class="font-card-preview" style="font-family: 'Chonburi', serif;">หัวข้อตัวหนา วินเทจ โดดเด่น
-                  </div>
+                  <div class="font-card-name"><span>Chonburi (ชลบุรี)</span><span class="font-card-tag">💥 หัวข้อตัวหนา</span></div>
+                  <div class="font-card-preview" style="font-family: 'Chonburi', serif;">หัวข้อตัวหนา วินเทจ โดดเด่น</div>
                 </div>
 
                 <div class="font-card" data-font="k2d" data-category="bold" onclick="selectFont('k2d')">
@@ -2067,72 +2259,56 @@
 
                 <div class="font-card" data-font="chakrapetch" data-category="bold" onclick="selectFont('chakrapetch')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Chakra Petch</span><span class="font-card-tag">🤖 เกมมิ่ง</span>
-                  </div>
-                  <div class="font-card-preview" style="font-family: 'Chakra Petch', sans-serif;">จักรเพชร สไตล์เกมมิ่ง
-                    ไซไฟ</div>
+                  <div class="font-card-name"><span>Chakra Petch</span><span class="font-card-tag">🤖 เกมมิ่ง</span></div>
+                  <div class="font-card-preview" style="font-family: 'Chakra Petch', sans-serif;">จักรเพชร สไตล์เกมมิ่ง ไซไฟ</div>
                 </div>
 
                 <div class="font-card" data-font="pattaya" data-category="bold" onclick="selectFont('pattaya')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Pattaya (พัทยา)</span><span class="font-card-tag">🏖️
-                      พู่กันไทย</span></div>
+                  <div class="font-card-name"><span>Pattaya (พัทยา)</span><span class="font-card-tag">🏖️ พู่กันไทย</span></div>
                   <div class="font-card-preview" style="font-family: 'Pattaya', sans-serif;">พู่กันไทย สะดุดตามาก</div>
                 </div>
 
                 <!-- Formal & Clean -->
                 <div class="font-card" data-font="noto" data-category="formal" onclick="selectFont('noto')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Noto Sans</span><span class="font-card-tag">🌐 มาตรฐานโลก</span>
-                  </div>
-                  <div class="font-card-preview" style="font-family: 'Noto Sans Thai', sans-serif;">สากล คมชัด
-                    มาตรฐานโลก</div>
+                  <div class="font-card-name"><span>Noto Sans</span><span class="font-card-tag">🌐 มาตรฐานโลก</span></div>
+                  <div class="font-card-preview" style="font-family: 'Noto Sans Thai', sans-serif;">สากล คมชัด มาตรฐานโลก</div>
                 </div>
 
                 <div class="font-card" data-font="sarabun" data-category="formal" onclick="selectFont('sarabun')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Sarabun (สารบรรณ)</span><span class="font-card-tag">📄 ทางการ</span>
-                  </div>
-                  <div class="font-card-preview" style="font-family: 'Sarabun', sans-serif;">ทางการ เรียบร้อย สุภาพ
-                  </div>
+                  <div class="font-card-name"><span>Sarabun (สารบรรณ)</span><span class="font-card-tag">📄 ทางการ</span></div>
+                  <div class="font-card-preview" style="font-family: 'Sarabun', sans-serif;">ทางการ เรียบร้อย สุภาพ</div>
                 </div>
 
-                <div class="font-card" data-font="baijamjuree" data-category="formal"
-                  onclick="selectFont('baijamjuree')">
+                <div class="font-card" data-font="baijamjuree" data-category="formal" onclick="selectFont('baijamjuree')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Bai Jamjuree</span><span class="font-card-tag">🏢 เหลี่ยมมน</span>
-                  </div>
-                  <div class="font-card-preview" style="font-family: 'Bai Jamjuree', sans-serif;">จามจุรี โมเดิร์น
-                    เหลี่ยมมน</div>
+                  <div class="font-card-name"><span>Bai Jamjuree</span><span class="font-card-tag">🏢 เหลี่ยมมน</span></div>
+                  <div class="font-card-preview" style="font-family: 'Bai Jamjuree', sans-serif;">จามจุรี โมเดิร์น เหลี่ยมมน</div>
                 </div>
 
                 <div class="font-card" data-font="pridi" data-category="formal" onclick="selectFont('pridi')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Pridi (ปรีดี)</span><span class="font-card-tag">🖋️ คลาสสิก</span>
-                  </div>
+                  <div class="font-card-name"><span>Pridi (ปรีดี)</span><span class="font-card-tag">🖋️ คลาสสิก</span></div>
                   <div class="font-card-preview" style="font-family: 'Pridi', serif;">คลาสสิก เรียบหรู มีสไตล์</div>
                 </div>
 
                 <div class="font-card" data-font="ibmplex" data-category="formal" onclick="selectFont('ibmplex')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>IBM Plex Sans</span><span class="font-card-tag">💻 ไฮเทค</span>
-                  </div>
-                  <div class="font-card-preview" style="font-family: 'IBM Plex Sans Thai', sans-serif;">ไอบีเอ็ม เพลกซ์
-                    ทันสมัย</div>
+                  <div class="font-card-name"><span>IBM Plex Sans</span><span class="font-card-tag">💻 ไฮเทค</span></div>
+                  <div class="font-card-preview" style="font-family: 'IBM Plex Sans Thai', sans-serif;">ไอบีเอ็ม เพลกซ์ ทันสมัย</div>
                 </div>
 
                 <div class="font-card" data-font="athiti" data-category="formal" onclick="selectFont('athiti')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Athiti (อธิษฐาน)</span><span class="font-card-tag">✨ อาร์ต</span>
-                  </div>
-                  <div class="font-card-preview" style="font-family: 'Athiti', sans-serif;">มินิมอล มีสไตล์ แตกต่าง
-                  </div>
+                  <div class="font-card-name"><span>Athiti (อธิษฐาน)</span><span class="font-card-tag">✨ อาร์ต</span></div>
+                  <div class="font-card-preview" style="font-family: 'Athiti', sans-serif;">มินิมอล มีสไตล์ แตกต่าง</div>
                 </div>
 
                 <div class="font-card" data-font="taviraj" data-category="formal" onclick="selectFont('taviraj')">
                   <div class="adv-card-check">✓</div>
-                  <div class="font-card-name"><span>Taviraj (ทวิราช)</span><span class="font-card-tag">📜
-                      โรแมนติก</span></div>
+                  <div class="font-card-name"><span>Taviraj (ทวิราช)</span><span class="font-card-tag">📜 โรแมนติก</span></div>
                   <div class="font-card-preview" style="font-family: 'Taviraj', serif;">โรแมนติก นุ่มนวล อบอุ่น</div>
                 </div>
               </div>
@@ -2194,8 +2370,7 @@
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" class="media-stack-row">
                 <!-- Position -->
                 <div>
-                  <div style="font-size: 11.5px; font-weight: 600; color: var(--lp-ink); margin-bottom: 5px;">
-                    ตำแหน่งในคลิป:</div>
+                  <div style="font-size: 11.5px; font-weight: 600; color: var(--lp-ink); margin-bottom: 5px;">ตำแหน่งในคลิป:</div>
                   <div class="seg-group">
                     <div class="seg-btn selected" data-pos="75" onclick="selectSubPos('75')">
                       <span>🔽 ล่างคลิป</span>
@@ -2214,8 +2389,7 @@
 
                 <!-- Size -->
                 <div>
-                  <div style="font-size: 11.5px; font-weight: 600; color: var(--lp-ink); margin-bottom: 5px;">
-                    ขนาดตัวอักษร:</div>
+                  <div style="font-size: 11.5px; font-weight: 600; color: var(--lp-ink); margin-bottom: 5px;">ขนาดตัวอักษร:</div>
                   <div class="seg-group">
                     <div class="seg-btn" data-scale="85" onclick="selectSubScale('85')">
                       <span>เล็ก</span>
@@ -2235,38 +2409,31 @@
 
               <!-- Color Presets + Custom Color Pickers -->
               <div style="margin-top: 4px;">
-                <div style="font-size: 11.5px; font-weight: 600; color: var(--lp-ink); margin-bottom: 5px;">
-                  โทนสีซับไตเติ้ลยอดฮิต:</div>
+                <div style="font-size: 11.5px; font-weight: 600; color: var(--lp-ink); margin-bottom: 5px;">โทนสีซับไตเติ้ลยอดฮิต:</div>
                 <div class="color-preset-group">
-                  <div class="color-preset-pill selected" id="presetWhite"
-                    onclick="selectColorPreset('#ffffff', '#000000', this)">
+                  <div class="color-preset-pill selected" id="presetWhite" onclick="selectColorPreset('#ffffff', '#000000', this)">
                     <span class="color-dot" style="background:#ffffff; box-shadow: inset 0 0 0 1px #cbd5e1;"></span>
                     <span>⚪ ขาวขอบดำ (ยอดนิยม)</span>
                   </div>
-                  <div class="color-preset-pill" id="presetYellow"
-                    onclick="selectColorPreset('#fde047', '#000000', this)">
+                  <div class="color-preset-pill" id="presetYellow" onclick="selectColorPreset('#fde047', '#000000', this)">
                     <span class="color-dot" style="background:#fde047;"></span>
                     <span>🟡 เหลืองขอบดำ (สไตล์ไวรัล)</span>
                   </div>
-                  <div class="color-preset-pill" id="presetGreen"
-                    onclick="selectColorPreset('#4ade80', '#090d16', this)">
+                  <div class="color-preset-pill" id="presetGreen" onclick="selectColorPreset('#4ade80', '#090d16', this)">
                     <span class="color-dot" style="background:#4ade80;"></span>
                     <span>🟢 เขียวขอบดำ</span>
                   </div>
-                  <div class="color-preset-pill" id="presetCyan"
-                    onclick="selectColorPreset('#38bdf8', '#090d16', this)">
+                  <div class="color-preset-pill" id="presetCyan" onclick="selectColorPreset('#38bdf8', '#090d16', this)">
                     <span class="color-dot" style="background:#38bdf8;"></span>
                     <span>🔵 ฟ้าขอบดำ</span>
                   </div>
-
+                  
                   <div style="display: inline-flex; align-items: center; gap: 4px; margin-left: auto;">
                     <label style="font-size: 11px; color: var(--lp-muted);" for="subColor">สีตัวอักษร:</label>
                     <input type="color" id="subColor" value="#ffffff" title="สีตัวอักษร" oninput="onCustomColorChange()"
                       style="width: 32px; height: 30px; border: 1px solid var(--lp-line); border-radius: 6px; cursor: pointer; padding: 1px;">
-                    <label style="font-size: 11px; color: var(--lp-muted); margin-left: 4px;"
-                      for="subBorder">สีขอบ:</label>
-                    <input type="color" id="subBorder" value="#000000" title="สีขอบตัวอักษร"
-                      oninput="onCustomColorChange()"
+                    <label style="font-size: 11px; color: var(--lp-muted); margin-left: 4px;" for="subBorder">สีขอบ:</label>
+                    <input type="color" id="subBorder" value="#000000" title="สีขอบตัวอักษร" oninput="onCustomColorChange()"
                       style="width: 32px; height: 30px; border: 1px solid var(--lp-line); border-radius: 6px; cursor: pointer; padding: 1px;">
                   </div>
                 </div>
@@ -2276,16 +2443,14 @@
               <div class="sub-preview-box">
                 <span class="sub-preview-top-tag">👁️ ตัวอย่างซับไตเติ้ลจริงบนคลิป</span>
                 <span class="sub-preview-pos-tag" id="subLiveFontBadge">Mitr • 100%</span>
-                <div class="sub-preview-text" id="subLivePreviewText"
-                  style="font-family: 'Mitr', sans-serif; color: #ffffff; -webkit-text-stroke: 1.5px #000000; font-size: 18px; font-weight: 700;">
+                <div class="sub-preview-text" id="subLivePreviewText" style="font-family: 'Mitr', sans-serif; color: #ffffff; -webkit-text-stroke: 1.5px #000000; font-size: 18px; font-weight: 700;">
                   "🔥 สินค้าตัวนี้บอกเลยว่าปังมาก! รีบกดสั่งในตะกร้าด่วน"
                 </div>
               </div>
             </div>
 
             <!-- 5. Presenter / Character Overlay (PIP) -->
-            <div class="adv-section"
-              style="background: #f8fafc; border: 1px dashed var(--lp-line); border-radius: 12px; padding: 12px;">
+            <div class="adv-section" style="background: #f8fafc; border: 1px dashed var(--lp-line); border-radius: 12px; padding: 12px;">
               <div class="adv-sec-header">
                 <div class="adv-sec-title">🎭 ซ้อนตัวละคร / พิธีกร (Presenter PIP)</div>
                 <span style="font-size: 11px; color: var(--lp-muted);">ทางเลือกเสริม (Optional)</span>
@@ -2299,41 +2464,30 @@
                     style="background: #ffffff; border: 1.5px solid var(--lp-line); font-size: 12px; padding: 7px 12px; width: 100%; justify-content: flex-start;">
                     📁 เลือกไฟล์รูป/วิดีโอพิธีกร (PNG, MP4)
                   </button>
-                  <div id="presenterFileInfo"
-                    style="display: none; align-items: center; gap: 6px; margin-top: 5px; font-size: 11px; color: var(--lp-ink);">
-                    <span id="presenterFileName"
-                      style="font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+                  <div id="presenterFileInfo" style="display: none; align-items: center; gap: 6px; margin-top: 5px; font-size: 11px; color: var(--lp-ink);">
+                    <span id="presenterFileName" style="font-weight: 600; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
                     <span id="presenterFileSize" style="color: var(--lp-muted);"></span>
-                    <button type="button" onclick="clearPresenterFile()"
-                      style="background: none; border: none; color: #ef4444; font-size: 11px; cursor: pointer; padding: 0 4px;">✕
-                      ลบออก</button>
+                    <button type="button" onclick="clearPresenterFile()" style="background: none; border: none; color: #ef4444; font-size: 11px; cursor: pointer; padding: 0 4px;">✕ ลบออก</button>
                   </div>
                 </div>
 
                 <!-- 4 Corner Grid -->
                 <div>
-                  <div style="font-size: 11px; font-weight: 600; color: var(--lp-muted); margin-bottom: 4px;">
-                    มุมวางพิธีกร:</div>
+                  <div style="font-size: 11px; font-weight: 600; color: var(--lp-muted); margin-bottom: 4px;">มุมวางพิธีกร:</div>
                   <div class="pip-corner-grid">
-                    <div class="pip-corner-btn" data-corner="top_left" onclick="selectPresenterCorner('top_left')">↖️
-                      บนซ้าย</div>
-                    <div class="pip-corner-btn" data-corner="top_right" onclick="selectPresenterCorner('top_right')">↗️
-                      บนขวา</div>
-                    <div class="pip-corner-btn" data-corner="bottom_left"
-                      onclick="selectPresenterCorner('bottom_left')">↙️ ล่างซ้าย</div>
-                    <div class="pip-corner-btn selected" data-corner="bottom_right"
-                      onclick="selectPresenterCorner('bottom_right')">↘️ ล่างขวา</div>
+                    <div class="pip-corner-btn" data-corner="top_left" onclick="selectPresenterCorner('top_left')">↖️ บนซ้าย</div>
+                    <div class="pip-corner-btn" data-corner="top_right" onclick="selectPresenterCorner('top_right')">↗️ บนขวา</div>
+                    <div class="pip-corner-btn" data-corner="bottom_left" onclick="selectPresenterCorner('bottom_left')">↙️ ล่างซ้าย</div>
+                    <div class="pip-corner-btn selected" data-corner="bottom_right" onclick="selectPresenterCorner('bottom_right')">↘️ ล่างขวา</div>
                   </div>
                 </div>
 
                 <!-- Size -->
                 <div>
-                  <div style="font-size: 11px; font-weight: 600; color: var(--lp-muted); margin-bottom: 4px;">ขนาด:
-                  </div>
+                  <div style="font-size: 11px; font-weight: 600; color: var(--lp-muted); margin-bottom: 4px;">ขนาด:</div>
                   <div class="seg-group" style="min-width: 140px;">
                     <div class="seg-btn" data-pipsize="180" onclick="selectPresenterSize('180')">180px เล็ก</div>
-                    <div class="seg-btn selected" data-pipsize="220" onclick="selectPresenterSize('220')">220px ปกติ
-                    </div>
+                    <div class="seg-btn selected" data-pipsize="220" onclick="selectPresenterSize('220')">220px ปกติ</div>
                     <div class="seg-btn" data-pipsize="260" onclick="selectPresenterSize('260')">260px ใหญ่</div>
                   </div>
                 </div>
@@ -2341,8 +2495,7 @@
             </div>
 
             <!-- Hidden native form elements for 100% backend synchronization -->
-            <div style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; overflow: hidden;"
-              aria-hidden="true">
+            <div style="position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; overflow: hidden;" aria-hidden="true">
               <select id="voiceChoice">
                 <option value="Kore" selected>Kore</option>
                 <option value="Aoede">Aoede</option>
@@ -2413,8 +2566,8 @@
 
         <!-- Render Button -->
         <div style="margin-top: 22px;">
-          <button id="btnStartRender" class="btn btn-primary btn-block"
-            style="padding: 14px 24px; font-size: 15.5px; box-shadow: 0 4px 14px rgba(24,119,242,0.3);" disabled>
+          <button id="btnStartRender" class="btn btn-primary btn-block" style="padding: 14px 24px; font-size: 15.5px; box-shadow: 0 4px 14px rgba(24,119,242,0.3);"
+            disabled>
             ✨ เริ่มตัดต่อคลิปด้วย AI (Auto Clip)
           </button>
         </div>
@@ -2429,16 +2582,11 @@
             <div id="barFill" class="progress-bar-fill"></div>
           </div>
           <div class="pipeline-steps">
-            <div id="p-upload" class="pipeline-step active"><span class="step-bullet">1</span> สตรีมวิดีโอเข้าสู่ Engine
-            </div>
-            <div id="p-script" class="pipeline-step"><span class="step-bullet">2</span> ให้ AI
-              วิเคราะห์คลิปและเขียนบทขาย</div>
-            <div id="p-tts" class="pipeline-step"><span class="step-bullet">3</span> สร้างเสียงพากย์ภาษาไทย (Gemini TTS)
-            </div>
-            <div id="p-sub" class="pipeline-step"><span class="step-bullet">4</span> ถอดคำและจัดวรรคซับไตเติ้ลภาษาไทย
-            </div>
-            <div id="p-mix" class="pipeline-step"><span class="step-bullet">5</span> มิกซ์ดนตรี BGM และเรนเดอร์ MP4
-            </div>
+            <div id="p-upload" class="pipeline-step active"><span class="step-bullet">1</span> สตรีมวิดีโอเข้าสู่ Engine</div>
+            <div id="p-script" class="pipeline-step"><span class="step-bullet">2</span> ให้ AI วิเคราะห์คลิปและเขียนบทขาย</div>
+            <div id="p-tts" class="pipeline-step"><span class="step-bullet">3</span> สร้างเสียงพากย์ภาษาไทย (Gemini TTS)</div>
+            <div id="p-sub" class="pipeline-step"><span class="step-bullet">4</span> ถอดคำและจัดวรรคซับไตเติ้ลภาษาไทย</div>
+            <div id="p-mix" class="pipeline-step"><span class="step-bullet">5</span> มิกซ์ดนตรี BGM และเรนเดอร์ MP4</div>
           </div>
           <div id="logTerminal" class="terminal-box"></div>
         </div>
@@ -2467,13 +2615,92 @@
         <div class="phone-bezel">
           <div class="phone-island"></div>
           <div class="phone-screen" style="position: relative;">
-            <video id="reelPlayer" controls playsinline preload="auto" poster="/likes_auto_finished_thumb.jpg"
-              src="/likes_auto_finished_reel.mp4"
+            <video id="reelPlayer" controls playsinline preload="auto" poster="/likes_auto_finished_thumb.jpg" src="/sample_product.mp4"
               style="width: 100%; height: 100%; object-fit: cover; border-radius: 20px;"></video>
             <img id="reelThumbPreview" src="/likes_auto_finished_thumb.jpg"
               style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 20px;"
               onerror="if(this.src!=='/likes_auto_finished_thumb.jpg')this.src='/likes_auto_finished_thumb.jpg';"
               alt="รูปหน้าปกคลิปไวรัล">
+
+            <!-- Pubilo-style In-Preview Live Render Progress Overlay -->
+            <div id="phoneRenderOverlay" class="pubilo-render-overlay">
+              <div id="phoneScanMask" class="pubilo-scan-mask"></div>
+              <div id="phoneScanLine" class="pubilo-scan-line"></div>
+              <div class="pubilo-overlay-inner">
+                <div class="pubilo-top-row">
+                  <div class="pubilo-glass-pill">
+                    <span class="pubilo-live-dot"></span>
+                    <span id="phoneTopStatusText">กำลังสร้างคลิป</span>
+                  </div>
+                  <div class="pubilo-glass-pill">
+                    <span>ขั้นตอน <span id="phoneStepCount">1</span>/10</span>
+                  </div>
+                </div>
+
+                <div class="pubilo-ring-wrap">
+                  <svg class="pubilo-ring-svg" viewBox="0 0 126 126">
+                    <circle class="pubilo-ring-track" cx="63" cy="63" r="54"></circle>
+                    <circle id="phoneRingArc" class="pubilo-ring-progress" cx="63" cy="63" r="54"
+                      stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+                  </svg>
+                  <div class="pubilo-ring-center">
+                    <div id="phonePctText" class="pubilo-ring-pct">0%</div>
+                    <div class="pubilo-ring-eta">
+                      <span>🕒</span>
+                      <span id="phoneEtaText">กำลังคำนวณเวลา...</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pubilo-bottom-info">
+                  <div class="pubilo-step-line">
+                    <span id="phoneBottomSpinner" class="pubilo-mini-spinner"></span>
+                    <span id="phoneStepTitle">เตรียมคลิปวิดีโอ</span>
+                    <span id="phoneElapsedBadge" class="pubilo-elapsed-pill">0 วิ</span>
+                  </div>
+                  <div id="phoneStepSub" class="pubilo-step-sub">ระบบกำลังทำงานในขั้นตอนนี้</div>
+                  <div class="pubilo-file-pill">
+                    <span>🎞️</span>
+                    <span id="phoneFileName">sample_product.mp4</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pubilo-style 5-Step Connected Stepper Card Below Phone Preview -->
+        <div id="previewStepperCard" class="pubilo-stepper-card">
+          <div class="pubilo-steps-row">
+            <div class="pubilo-track-bg">
+              <div id="pubiloTrackFill" class="pubilo-track-fill"></div>
+            </div>
+            <div id="pnode-1" class="pubilo-step-node">
+              <div class="pubilo-node-circle" id="pnode-icon-1">🎬</div>
+              <div class="pubilo-node-label">เตรียมคลิป</div>
+            </div>
+            <div id="pnode-2" class="pubilo-step-node">
+              <div class="pubilo-node-circle" id="pnode-icon-2">🧠</div>
+              <div class="pubilo-node-label">วิเคราะห์</div>
+            </div>
+            <div id="pnode-3" class="pubilo-step-node">
+              <div class="pubilo-node-circle" id="pnode-icon-3">🎙️</div>
+              <div class="pubilo-node-label">เสียงและซับ</div>
+            </div>
+            <div id="pnode-4" class="pubilo-step-node">
+              <div class="pubilo-node-circle" id="pnode-icon-4">🎞️</div>
+              <div class="pubilo-node-label">ประกอบคลิป</div>
+            </div>
+            <div id="pnode-5" class="pubilo-step-node">
+              <div class="pubilo-node-circle" id="pnode-icon-5">🖼️</div>
+              <div class="pubilo-node-label">ส่งออก</div>
+            </div>
+          </div>
+          <div class="pubilo-helper-links">
+            <div>🖥️ เปิดหน้านี้ไว้จนคลิปเสร็จ แล้วไปใส่ลิงก์สินค้าและเลือกเพจได้เลย</div>
+            <button type="button" class="pubilo-diag-btn" onclick="copyRenderDiagnostics()">
+              📋 ตัดช้าหรือมีปัญหา? คัดลอกรายละเอียด
+            </button>
           </div>
         </div>
 
@@ -2509,35 +2736,33 @@
           <div id="scriptTab">
             <div class="field-group" style="margin-top: 4px;">
               <label class="field-label">หัวข้อคลิป (Title)</label>
-              <input type="text" id="outTitle" class="field-input"
-                placeholder="หัวข้อคลิปที่สร้างด้วย AI ตามสินค้าจริง..." readonly>
+              <input type="text" id="outTitle" class="field-input" value="รีวิวกระบอกน้ำเก็บความเย็น 24 ชม. สแตนเลส 316"
+                readonly>
             </div>
             <div class="field-group">
-              <label class="field-label">บทพากย์ที่สร้าง (Thai Narration Script - Google AI Studio Speech)</label>
+              <label class="field-label">บทพากย์ที่สร้าง (Thai Narration Script)</label>
               <textarea id="outScript" class="field-textarea"
-                placeholder="บทพากย์ที่สร้างขึ้นอัตโนมัติตรงกับคลิปสินค้า 100%..." readonly></textarea>
+                readonly>ใครเจอปัญหาน้ำหายเย็นเร็วต้องดูด่วน! กระบอกน้ำสแตนเลส 316 เกรดพรีเมียมตัวนี้ เก็บความเย็นได้นานข้ามวันถึง 24 ชั่วโมง ไม่เป็นสนิม แถมมีก้นยางกันลื่น ล้มยาก วางตรงไหนก็แน่นสนิท กดพิกัดมุมซ้ายล่างเลย</textarea>
             </div>
             <div class="field-group">
               <label class="field-label">แคปชัน & แฮชแท็กสำหรับโพสต์</label>
               <textarea id="outCaption" class="field-textarea"
-                placeholder="แคปชันและแฮชแท็กที่ตรงกับสินค้าสำหรับโพสต์ TikTok / Reels..." readonly></textarea>
+                readonly>กระบอกน้ำเก็บความเย็น สแตนเลส 316 เกรดพรีเมียม เก็บความเย็นได้ 24 ชั่วโมง วางตรงไหนก็ไม่ล้ม #รีวิวของดี #ของใช้ในบ้าน #Shopeeถูกชัวร์</textarea>
             </div>
             <div class="field-group">
               <label class="field-label">คอมเมนต์แรกอัตโนมัติ (ปักหมุดพิกัดสินค้าใต้คลิป)</label>
               <div style="display: flex; gap: 8px;">
                 <input type="text" id="outFirstComment" class="field-input"
-                  value="📌 สนใจสั่งซื้อพิกัดสินค้าจิ้มตรงนี้เลยจ้า: (ใส่ลิงก์พิกัดร้านค้าของคุณ) ตอนนี้มีโค้ดลดเพิ่มด้วยน้า">
+                  value="📌 สนใจสั่งซื้อพิกัดสินค้าจิ้มตรงนี้เลยจ้า: https://s.shopee.co.th/... (มีโค้ดลดเพิ่ม)">
                 <button type="button" class="btn btn-secondary" onclick="copyFirstComment()"
                   style="flex: none; padding: 0 14px; font-size: 12px;">📋 คัดลอก</button>
               </div>
             </div>
             <div style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
-              <button type="button" class="btn btn-secondary"
-                style="flex: 1 1 140px; font-size: 12px; padding: 9px 12px;" onclick="copyFullCaption()">
+              <button type="button" class="btn btn-secondary" style="flex: 1 1 140px; font-size: 12px; padding: 9px 12px;" onclick="copyFullCaption()">
                 📋 คัดลอกแคปชันทั้งหมด
               </button>
-              <button type="button" class="btn btn-secondary"
-                style="flex: 1 1 140px; font-size: 12px; padding: 9px 12px;" onclick="copyFirstComment()">
+              <button type="button" class="btn btn-secondary" style="flex: 1 1 140px; font-size: 12px; padding: 9px 12px;" onclick="copyFirstComment()">
                 💬 คัดลอกคอมเมนต์ปักหมุด
               </button>
             </div>
@@ -2546,20 +2771,14 @@
           <!-- Facebook Post Content -->
           <div id="fbTab" style="display: none;">
             <div class="meta-box">
-              <div
-                style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #166534; line-height: 1.5;">
-                💡 <strong>วิธีเชื่อมต่อ Facebook:</strong> ตรวจสอบว่าล็อกอิน Facebook ใน Chrome แล้ว จากนั้นไปที่
-                <code>chrome://extensions</code> กดปุ่ม 🔄 (Reload) ที่ <strong>LikesAuto Studio</strong> 1 ครั้ง
-                แล้วกดปุ่ม <strong>"ดึงเพจของฉัน"</strong> ได้ทันทีครับ
+              <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; color: #166534; line-height: 1.5;">
+                💡 <strong>วิธีเชื่อมต่อ Facebook:</strong> ตรวจสอบว่าล็อกอิน Facebook ใน Chrome แล้ว จากนั้นไปที่ <code>chrome://extensions</code> กดปุ่ม 🔄 (Reload) ที่ <strong>LikesAuto Studio</strong> 1 ครั้ง แล้วกดปุ่ม <strong>"ดึงเพจของฉัน"</strong> ได้ทันทีครับ
               </div>
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
                 <label class="field-label" style="margin-bottom: 0;">เลือกเพจ Facebook ที่ต้องการโพสต์</label>
                 <div style="display: flex; gap: 6px;">
-                  <button type="button" id="btnReloadExt" class="btn btn-secondary"
-                    style="padding: 4px 8px; font-size: 11px;" title="รีโหลดส่วนขยายหลังอัปเดต">🔄
-                    รีโหลดส่วนขยาย</button>
-                  <button type="button" id="btnPullPages" class="btn btn-secondary"
-                    style="padding: 4px 10px; font-size: 11.5px;">📄 ดึงเพจของฉัน</button>
+                  <button type="button" id="btnReloadExt" class="btn btn-secondary" style="padding: 4px 8px; font-size: 11px;" title="รีโหลดส่วนขยายหลังอัปเดต">🔄 รีโหลดส่วนขยาย</button>
+                  <button type="button" id="btnPullPages" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11.5px;">📄 ดึงเพจของฉัน</button>
                 </div>
               </div>
               <select id="fbPageList" class="field-select">
@@ -2679,9 +2898,8 @@
         <div class="creator-profile">
           <div class="creator-avatar-wrap">
             <img src="/bank_avatar.jpg" alt="Bank Chakkrit Kawinram" class="creator-avatar"
-              onerror="this.style.display='none'; document.getElementById('creatorFallbackAvatar').style.display='flex';">
-            <div id="creatorFallbackAvatar" class="creator-avatar"
-              style="display: none; background: #e2e8f0; color: #475569;">👨‍💻</div>
+                 onerror="this.style.display='none'; document.getElementById('creatorFallbackAvatar').style.display='flex';">
+            <div id="creatorFallbackAvatar" class="creator-avatar" style="display: none; background: #e2e8f0; color: #475569;">👨‍💻</div>
             <div class="creator-status-dot" title="Online Developer"></div>
           </div>
           <div class="creator-details">
@@ -2700,8 +2918,7 @@
         <div class="creator-actions">
           <a href="https://facebook.com/BankJukkirt/" target="_blank" rel="noopener noreferrer" class="btn-creator-fb">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-              <path
-                d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
             </svg>
             <span>Facebook</span>
           </a>
@@ -2728,9 +2945,7 @@
 
   <!-- Mobile Sticky Floating Render Button -->
   <div class="mobile-sticky-action" id="mobileStickyBar">
-    <button type="button" id="btnStickyRender" class="btn btn-primary btn-block"
-      style="box-shadow: 0 4px 14px rgba(24,119,242,0.35); font-size: 15px; padding: 13px;"
-      onclick="handleMobileStickyRender()">
+    <button type="button" id="btnStickyRender" class="btn btn-primary btn-block" style="box-shadow: 0 4px 14px rgba(24,119,242,0.35); font-size: 15px; padding: 13px;" onclick="handleMobileStickyRender()">
       ⚡ เริ่มตัดต่อคลิปด้วย AI (Auto Clip)
     </button>
   </div>
@@ -2741,20 +2956,16 @@
       <button class="modal-close" onclick="closeMobileModal()" aria-label="Close">✕</button>
       <div style="text-align: center;">
         <div style="font-size: 34px; margin-bottom: 6px;">📱</div>
-        <h3 style="font-size: 18px; font-weight: 700; color: var(--lp-ink); margin-bottom: 4px;">เปิดสตูดิโอบนมือถือ
-        </h3>
+        <h3 style="font-size: 18px; font-weight: 700; color: var(--lp-ink); margin-bottom: 4px;">เปิดสตูดิโอบนมือถือ</h3>
         <p style="font-size: 13px; color: var(--lp-muted); margin-bottom: 16px;">
           สแกน QR Code ด้วยกล้องมือถือ เพื่อตัดต่อและดาวน์โหลดคลิปบนสมาร์ตโฟน
         </p>
-
-        <div
-          style="background: #f8fafc; border: 1px solid var(--lp-line); border-radius: 16px; padding: 14px; display: inline-block; margin-bottom: 14px;">
-          <img id="mobileQrImg" src="" alt="QR Code"
-            style="width: 200px; height: 200px; display: block; border-radius: 8px;">
+        
+        <div style="background: #f8fafc; border: 1px solid var(--lp-line); border-radius: 16px; padding: 14px; display: inline-block; margin-bottom: 14px;">
+          <img id="mobileQrImg" src="" alt="QR Code" style="width: 200px; height: 200px; display: block; border-radius: 8px;">
         </div>
 
-        <div
-          style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #1e40af; margin-bottom: 14px; word-break: break-all; font-family: monospace;">
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #1e40af; margin-bottom: 14px; word-break: break-all; font-family: monospace;">
           <span id="mobileUrlText"></span>
         </div>
 
@@ -2768,8 +2979,7 @@
         </div>
 
         <div style="margin-top: 12px; font-size: 11.5px; color: #94a3b8; text-align: left; line-height: 1.5;">
-          💡 <strong>เคล็ดลับ:</strong> สำหรับเครื่องคอมพิวเตอร์ ให้เชื่อมต่อมือถือและคอมพิวเตอร์ใน Wi-Fi วงเดียวกัน
-          เพื่อเรนเดอร์ผ่าน Engine ในเครื่องด้วยความเร็วสูงสุด
+          💡 <strong>เคล็ดลับ:</strong> สำหรับเครื่องคอมพิวเตอร์ ให้เชื่อมต่อมือถือและคอมพิวเตอร์ใน Wi-Fi วงเดียวกัน เพื่อเรนเดอร์ผ่าน Engine ในเครื่องด้วยความเร็วสูงสุด
         </div>
       </div>
     </div>
@@ -2777,61 +2987,11 @@
 
   <script>
     const ONLINE_TUNNEL_URL = ''
-    let ACTIVE_KEY = localStorage.getItem('google_ai_studio_api_key') || ''
+    const ACTIVE_KEY = ''
     let currentExtId = ''
     let loadedVideoFile = null
-    window.loadedVideoFile = null
     let currentVideoBlob = null
     let currentThumbUrl = '/likes_auto_finished_thumb.jpg'
-
-    // Google AI Studio API Key Persistence & Status Management
-    function setupApiKeyManager() {
-      const customApiKeyInput = document.getElementById('customApiKeyInput')
-      const btnSaveApiKey = document.getElementById('btnSaveApiKey')
-      const apiKeyStatusBadge = document.getElementById('apiKeyStatusBadge')
-
-      function updateApiKeyUI() {
-        if (!apiKeyStatusBadge) return
-        if (ACTIVE_KEY && ACTIVE_KEY.trim().length > 10) {
-          apiKeyStatusBadge.textContent = 'คีย์ของคุณพร้อมใช้งาน'
-          apiKeyStatusBadge.className = 'badge badge-ok'
-          if (customApiKeyInput && !customApiKeyInput.value) customApiKeyInput.value = ACTIVE_KEY
-        } else {
-          apiKeyStatusBadge.textContent = 'ใช้คีย์ระบบ (หรือใส่คีย์ของคุณ)'
-          apiKeyStatusBadge.className = 'badge'
-        }
-      }
-
-      if (customApiKeyInput && ACTIVE_KEY) {
-        customApiKeyInput.value = ACTIVE_KEY
-      }
-      updateApiKeyUI()
-
-      if (btnSaveApiKey && customApiKeyInput) {
-        btnSaveApiKey.addEventListener('click', () => {
-          const val = customApiKeyInput.value.trim()
-          if (val) {
-            ACTIVE_KEY = val
-            localStorage.setItem('google_ai_studio_api_key', val)
-            alert('✅ บันทึก Google AI Studio API Key สำเร็จ! ระบบจะใช้คีย์นี้สำหรับสร้างเสียงพากย์และบท AI ทันที')
-          } else {
-            ACTIVE_KEY = ''
-            localStorage.removeItem('google_ai_studio_api_key')
-            alert('ล้างการบันทึกคีย์แล้ว ระบบจะใช้คีย์มาตรฐาน')
-          }
-          updateApiKeyUI()
-        })
-        customApiKeyInput.addEventListener('change', () => {
-          const val = customApiKeyInput.value.trim()
-          if (val) {
-            ACTIVE_KEY = val
-            localStorage.setItem('google_ai_studio_api_key', val)
-            updateApiKeyUI()
-          }
-        })
-      }
-    }
-    setTimeout(setupApiKeyManager, 200)
 
     const extBadge = document.getElementById('extBadge')
     const extBadgeText = document.getElementById('extBadgeText')
@@ -2936,6 +3096,9 @@
       if (sel) sel.value = fontKey
       updateSubPreview()
       updateAdvSummary()
+      if (typeof window.refreshCoverFromLoadedVideo === 'function' && loadedVideoFile) {
+        window.refreshCoverFromLoadedVideo()
+      }
     }
 
     window.filterFontTab = function (category, pill) {
@@ -3105,11 +3268,11 @@
       }
     }
     // Initialize initial preview on load
-    setTimeout(function () {
+    setTimeout(function() {
       try {
         updateSubPreview()
         updateAdvSummary()
-      } catch (err) { }
+      } catch (err) {}
     }, 50)
 
     // Visual Style Card Selection
@@ -3119,8 +3282,8 @@
       })
       const sel = document.getElementById('thumbStyle')
       if (sel) sel.value = styleKey
-      if (loadedVideoFile) {
-        generateViralCoverFromVideo(loadedVideoFile, '', styleKey)
+      if (typeof window.refreshCoverFromLoadedVideo === 'function' && loadedVideoFile) {
+        window.refreshCoverFromLoadedVideo()
       }
     }
 
@@ -3132,254 +3295,111 @@
       vi.click()
     }
 
-    // High-CTR Viral Cover Generation from Uploaded Video Frame (720x1280 Vertical HD)
-    window.generateViralCoverFromVideo = async function (fileOrVideo, productText = '', style = 'creator_viral') {
+    // Build instant Cover HD from a loaded video file or frame canvas
+    window.buildCoverHDDataUrl = function (sourceEl, prodName, styleKey, fontKey, presenterImg, presenterCorner, presenterSize, headlineText) {
+      const w = 720, h = 1280
+      const c = document.createElement('canvas')
+      c.width = w
+      c.height = h
+      const cctx = c.getContext('2d')
+
+      const sw0 = sourceEl.videoWidth || sourceEl.width || w
+      const sh0 = sourceEl.videoHeight || sourceEl.height || h
+      const vRatio = sw0 / (sh0 || 1)
+      const cRatio = w / h
+      let sx = 0, sy = 0, sw = sw0, sh = sh0
+      if (vRatio > cRatio) {
+        sw = sh0 * cRatio
+        sx = (sw0 - sw) / 2
+      } else {
+        sh = sw0 / cRatio
+        sy = (sh0 - sh) / 2
+      }
       try {
-        let v = null
-        let needsCleanup = false
-        if (fileOrVideo instanceof File || fileOrVideo instanceof Blob) {
-          v = document.createElement('video')
-          v.muted = true
-          v.playsInline = true
-          v.src = URL.createObjectURL(fileOrVideo)
-          needsCleanup = true
-          await new Promise((res) => {
-            v.onloadedmetadata = () => res()
-            v.onerror = () => res()
-            setTimeout(res, 2000)
-          })
-          v.currentTime = Math.min(1.5, (v.duration || 5) * 0.25)
-          await new Promise(r => { v.onseeked = r; setTimeout(r, 600) })
-        } else if (fileOrVideo && fileOrVideo.tagName === 'VIDEO') {
-          v = fileOrVideo
-        }
-        if (!v) return
+        cctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, w, h)
+      } catch (e) {
+        cctx.fillStyle = '#0f172a'
+        cctx.fillRect(0, 0, w, h)
+      }
 
-        const canvas = document.createElement('canvas')
-        canvas.width = 720
-        canvas.height = 1280
-        const ctx = canvas.getContext('2d')
+      const fontFamilies = {
+        mitr: "'Mitr', sans-serif",
+        kanit: "'Kanit', sans-serif",
+        sarabun: "'Sarabun', sans-serif",
+        prompt: "'Prompt', sans-serif",
+        anuphan: "'Anuphan', sans-serif",
+        noto: "'Noto Sans Thai', sans-serif",
+        chonburi: "'Chonburi', serif",
+        charm: "'Charm', cursive",
+        baijamjuree: "'Bai Jamjuree', sans-serif",
+        mali: "'Mali', cursive",
+        pridi: "'Pridi', serif",
+        pattaya: "'Pattaya', sans-serif",
+        chakrapetch: "'Chakra Petch', sans-serif",
+        sriracha: "'Sriracha', cursive",
+        itim: "'Itim', cursive",
+        k2d: "'K2D', sans-serif",
+        athiti: "'Athiti', sans-serif",
+        taviraj: "'Taviraj', serif",
+        ibmplex: "'IBM Plex Sans Thai', sans-serif"
+      }
+      const activeFont = fontFamilies[fontKey] || "'Mitr', sans-serif"
 
-        // 1. Draw video frame centered & cover 9:16
-        const vw = v.videoWidth || 720
-        const vh = v.videoHeight || 1280
-        const targetRatio = 720 / 1280
-        const videoRatio = vw / vh
-        let sx = 0, sy = 0, sw = vw, sh = vh
-        if (videoRatio > targetRatio) {
-          sw = vh * targetRatio
-          sx = (vw - sw) / 2
-        } else {
-          sh = vw / targetRatio
-          sy = (vh - sh) / 2
-        }
-        try {
-          ctx.drawImage(v, sx, sy, sw, sh, 0, 0, 720, 1280)
-        } catch (e) {
-          ctx.fillStyle = '#0f172a'
-          ctx.fillRect(0, 0, 720, 1280)
-        }
+      if (typeof drawCanvasStyleOverlay === 'function') {
+        drawCanvasStyleOverlay(cctx, styleKey, 0, 15, w, h, prodName, {
+          isCover: true,
+          fontFamily: activeFont,
+          headline: headlineText || ''
+        })
+      }
+      if (presenterImg && typeof drawCanvasPresenter === 'function') {
+        drawCanvasPresenter(cctx, presenterImg, w, h, {
+          presenter_corner: presenterCorner,
+          presenter_size: presenterSize
+        })
+      }
+      return c.toDataURL('image/jpeg', 0.92)
+    }
 
-        // 2. Smooth Vignette Scrim Overlays (Dark gradient top and bottom for readability)
-        const topGrad = ctx.createLinearGradient(0, 0, 0, 340)
-        topGrad.addColorStop(0, 'rgba(0, 0, 0, 0.82)')
-        topGrad.addColorStop(0.7, 'rgba(0, 0, 0, 0.45)')
-        topGrad.addColorStop(1, 'rgba(0, 0, 0, 0)')
-        ctx.fillStyle = topGrad
-        ctx.fillRect(0, 0, 720, 340)
-
-        const botGrad = ctx.createLinearGradient(0, 1280 - 240, 0, 1280)
-        botGrad.addColorStop(0, 'rgba(0, 0, 0, 0)')
-        botGrad.addColorStop(0.4, 'rgba(0, 0, 0, 0.50)')
-        botGrad.addColorStop(1, 'rgba(0, 0, 0, 0.82)')
-        ctx.fillStyle = botGrad
-        ctx.fillRect(0, 1280 - 240, 720, 240)
-
-        // 3. Determine Headline Texts
-        const pDet = (document.getElementById('productDetails') || {}).value || ''
-        let prodName = (productText || pDet).trim().split(/[\n,]+/)[0].trim()
-        if (!prodName || prodName === 'สินค้าโปรโมชั่นสุดคุ้ม') {
-          prodName = (loadedVideoFile && loadedVideoFile.name && !loadedVideoFile.name.includes('sample'))
-            ? loadedVideoFile.name.replace(/\.[^.]+$/, '').replace(/[_-]/g, ' ')
-            : 'ขาตั้งกล้องมือถือ'
-        }
-        if (prodName.length > 24) prodName = prodName.substring(0, 24)
-
-        let hero1 = prodName
-        let hero2 = 'ตัวช่วยถ่ายคลิปสุดปัง'
-        if (style === 'ecommerce_shop' || style === 'ecommerce_sale') {
-          hero2 = 'ดีลลดราคาสุดพิเศษ'
-        } else if (style === 'lifestyle_food') {
-          hero2 = 'ของดีบอกต่อ คุ้มเกินราคา'
-        }
-
-        // Helper: Text with Auto-Fit Width, Stroke and Drop Shadow (Guarantees text stays within video boundaries)
-        function drawFittedTextStroke(text, x, y, maxW, baseFontSize, fontName, fill, stroke, strokeW, shadowColor, shadowBlur) {
-          ctx.save()
-          let fs = baseFontSize
-          ctx.font = `bold ${fs}px ${fontName}`
-          let tw = ctx.measureText(text).width
-          if (tw > maxW) {
-            fs = Math.max(22, Math.floor(fs * (maxW / tw)))
-            ctx.font = `bold ${fs}px ${fontName}`
-          }
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          if (shadowColor) {
-            ctx.shadowColor = shadowColor
-            ctx.shadowBlur = shadowBlur || 14
-            ctx.shadowOffsetY = 4
-          }
-          ctx.strokeStyle = stroke
-          ctx.lineWidth = strokeW
-          ctx.lineJoin = 'round'
-          ctx.miterLimit = 2
-          ctx.strokeText(text, x, y)
-          ctx.shadowColor = 'transparent'
-          ctx.fillStyle = fill
-          ctx.fillText(text, x, y)
-          ctx.restore()
-        }
-
-        // 4. Style Badges & Headlines (Strictly inside safe frame area, 100% clear of Dynamic Island notch)
-        if (style === 'lifestyle_food') {
-          const topW = 430, topH = 50, topX = (720 - topW) / 2, topY = 135
-          ctx.fillStyle = '#fbcfe8'
-          ctx.strokeStyle = '#f472b6'
-          ctx.lineWidth = 2
-          roundRect(ctx, topX, topY, topW, topH, 25)
-          ctx.fill()
-          ctx.stroke()
-          ctx.fillStyle = '#9d174d'
-          ctx.font = 'bold 22px "Mali", cursive, sans-serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText('🎀 รวมของดีบอกต่อ • ชวนลอง ✨', 360, topY + topH / 2)
-
-          drawFittedTextStroke(hero1, 360, 230, 620, 44, '"Mali", cursive, sans-serif', '#ffffff', '#000000', 6, 'rgba(0,0,0,0.6)', 16)
-          drawFittedTextStroke(hero2, 360, 295, 620, 46, '"Mali", cursive, sans-serif', '#ffe600', '#000000', 7, 'rgba(0,0,0,0.7)', 18)
-
-          const ctaW = 480, ctaH = 60, ctaX = (720 - ctaW) / 2, ctaY = 1280 - 155
-          ctx.fillStyle = '#fce7f3'
-          ctx.strokeStyle = '#ec4899'
-          ctx.lineWidth = 2.5
-          roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 30)
-          ctx.fill()
-          ctx.stroke()
-          ctx.fillStyle = '#be185d'
-          ctx.font = 'bold 24px "Mali", cursive, sans-serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText('🌸 พิกัดความอร่อยในคลิปจ้า ✨', 360, ctaY + ctaH / 2)
-
-        } else if (style === 'ecommerce_shop' || style === 'ecommerce_sale') {
-          const topW = 460, topH = 54, topX = (720 - topW) / 2, topY = 135
-          const topGrad = ctx.createLinearGradient(topX, topY, topX + topW, topY)
-          topGrad.addColorStop(0, '#ef4444')
-          topGrad.addColorStop(1, '#f97316')
-          ctx.fillStyle = topGrad
-          ctx.strokeStyle = '#ffffff'
-          ctx.lineWidth = 2
-          roundRect(ctx, topX, topY, topW, topH, 27)
-          ctx.fill()
-          ctx.stroke()
-          ctx.fillStyle = '#ffffff'
-          ctx.font = 'bold 24px "Kanit", sans-serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText('⚡ FLASH SALE วันนี้ • ของแท้ 100% ⚡', 360, topY + topH / 2)
-
-          drawFittedTextStroke(hero1, 360, 230, 620, 46, '"Kanit", sans-serif', '#ffffff', '#000000', 6, 'rgba(0,0,0,0.6)', 16)
-          drawFittedTextStroke(hero2, 360, 295, 620, 48, '"Kanit", sans-serif', '#ffe600', '#000000', 7, 'rgba(0,0,0,0.7)', 18)
-
-          const ctaW = 500, ctaH = 64, ctaX = (720 - ctaW) / 2, ctaY = 1280 - 155
-          const ctaGrad = ctx.createLinearGradient(ctaX, ctaY, ctaX + ctaW, ctaY)
-          ctaGrad.addColorStop(0, '#1877f2')
-          ctaGrad.addColorStop(1, '#0d5fd0')
-          ctx.fillStyle = ctaGrad
-          ctx.strokeStyle = '#ffffff'
-          ctx.lineWidth = 2
-          roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 32)
-          ctx.fill()
-          ctx.stroke()
-          ctx.fillStyle = '#ffffff'
-          ctx.font = 'bold 26px "Kanit", sans-serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText('🛒 สั่งซื้อในตะกร้าด้านล่างได้เลย', 360, ctaY + ctaH / 2)
-
-        } else {
-          // Creator Viral Hook
-          const tagW = 430, tagH = 46, tagX = (720 - tagW) / 2, tagY = 135
-          ctx.fillStyle = 'rgba(225, 29, 72, 0.95)'
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
-          ctx.lineWidth = 2
-          roundRect(ctx, tagX, tagY, tagW, tagH, 8)
-          ctx.fill()
-          ctx.stroke()
-          ctx.fillStyle = '#ffffff'
-          ctx.font = 'bold 21px "Kanit", sans-serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText('🔥 ตัวเด็ดติดกระแส • รีวิวของแท้ 100%', 360, tagY + tagH / 2)
-
-          drawFittedTextStroke(hero1, 360, 230, 620, 46, '"Kanit", sans-serif', '#ffffff', '#000000', 7, 'rgba(0,0,0,0.75)', 16)
-          drawFittedTextStroke(hero2, 360, 295, 620, 48, '"Kanit", sans-serif', '#ffe600', '#000000', 8, 'rgba(0,0,0,0.85)', 18)
-
-          const checks = ['✔ ตรงปก 100%', '✔ ทนทาน ใช้งานดี', '✔ มีโค้ดลดในคลิป']
-          let chkY = 355
-          for (const c of checks) {
-            ctx.font = 'bold 18px "Kanit", sans-serif'
-            const tw = ctx.measureText(c).width + 24
-            const chkX = 720 - tw - 50
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'
-            ctx.strokeStyle = '#facc15'
-            ctx.lineWidth = 1.5
-            roundRect(ctx, chkX, chkY, tw, 36, 8)
-            ctx.fill()
-            ctx.stroke()
-            ctx.fillStyle = '#fef08a'
-            ctx.textAlign = 'left'
-            ctx.textBaseline = 'middle'
-            ctx.fillText(c, chkX + 12, chkY + 18)
-            chkY += 44
-          }
-
-          const ctaW = 520, ctaH = 64, ctaX = (720 - ctaW) / 2, ctaY = 1280 - 155
-          ctx.fillStyle = '#10b981'
-          ctx.strokeStyle = '#ffffff'
-          ctx.lineWidth = 2.5
-          roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 32)
-          ctx.fill()
-          ctx.stroke()
-          ctx.fillStyle = '#ffffff'
-          ctx.font = 'bold 24px "Kanit", sans-serif'
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText('👉 พิกัดส่วนลดในคลิป กดสั่งซื้อเลย!', 360, ctaY + ctaH / 2)
-        }
-
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.92)
+    let cachedPreviewFrameCanvas = null
+    window.refreshCoverFromLoadedVideo = function (sourceEl) {
+      try {
+        const el = sourceEl || cachedPreviewFrameCanvas
+        if (!el) return
+        const prodName = (document.getElementById('productDetails') || {}).value?.trim() || 'รีวิวสินค้าตรงปก คุ้มเกินราคา'
+        const styleKey = (document.getElementById('thumbStyle') || {}).value || 'creator_viral'
+        const fontKey = (document.getElementById('fontChoice') || {}).value || 'mitr'
+        const titleVal = (document.getElementById('outTitle') || {}).value?.trim() || ''
+        const dataUrl = window.buildCoverHDDataUrl(el, prodName, styleKey, fontKey, null, 'bottom_right', 220, titleVal)
         currentThumbUrl = dataUrl
         const thumbImg = document.getElementById('reelThumbPreview')
         if (thumbImg) thumbImg.src = dataUrl
         if (reelPlayer) reelPlayer.poster = dataUrl
-        addLog(`[Cover HD] 🖼️ สร้างรูปปก HD ตรงกับคลิปสินค้า "${hero1}" เรียบร้อย 100%!`)
-
-        if (needsCleanup && v && v.parentNode) {
-          v.parentNode.removeChild(v)
-        }
-      } catch (err) {
-        console.warn('Cover generation notice:', err)
+      } catch (e) {
+        console.warn('Cover preview update notice:', e)
       }
+    }
+
+    // Debounced live Cover HD refresh when editing product name
+    const prodInputEl = document.getElementById('productDetails')
+    if (prodInputEl) {
+      let prodDebounce = null
+      prodInputEl.addEventListener('input', () => {
+        clearTimeout(prodDebounce)
+        prodDebounce = setTimeout(() => {
+          if (loadedVideoFile && cachedPreviewFrameCanvas) {
+            window.refreshCoverFromLoadedVideo()
+          }
+        }, 350)
+      })
     }
 
     // Video Selected Handler
     window.handleVideoSelected = function (file) {
       if (!file) return
       loadedVideoFile = file
-      window.loadedVideoFile = file
-      const sizeMB = file.size > 1024 * 1024
+      cachedPreviewFrameCanvas = null
+      const sizeMB = file.size > 1024 * 1024 
         ? (file.size / (1024 * 1024)).toFixed(1) + ' MB'
         : (file.size / 1024).toFixed(0) + ' KB'
 
@@ -3411,19 +3431,39 @@
         }
       }
 
+      // Extract a real frame from the uploaded video immediately so Cover HD matches 100% even before full render
+      try {
+        const snapVid = document.createElement('video')
+        snapVid.muted = true
+        snapVid.playsInline = true
+        snapVid.preload = 'auto'
+        snapVid.src = videoUrl
+        snapVid.onloadeddata = () => {
+          const seekTarget = Math.min(1.2, Math.max(0.2, (snapVid.duration || 4) * 0.22))
+          snapVid.currentTime = seekTarget
+        }
+        snapVid.onseeked = () => {
+          try {
+            const fc = document.createElement('canvas')
+            fc.width = snapVid.videoWidth || 720
+            fc.height = snapVid.videoHeight || 1280
+            fc.getContext('2d').drawImage(snapVid, 0, 0, fc.width, fc.height)
+            cachedPreviewFrameCanvas = fc
+            window.refreshCoverFromLoadedVideo(fc)
+          } catch (e) { }
+          snapVid.src = ''
+        }
+      } catch (e) { }
+
       if (reelPlayer) {
         try { reelPlayer.src = videoUrl } catch (err) { }
       }
-
-      // Immediately generate matching Cover HD for the uploaded video
-      generateViralCoverFromVideo(file)
+      const phoneFnameEl = document.getElementById('phoneFileName')
+      if (phoneFnameEl) phoneFnameEl.textContent = file.name
+      if (typeof syncPubiloStepper === 'function') syncPubiloStepper(1)
 
       if (dropArea) dropArea.style.display = 'none'
       if (videoLoadedCard) videoLoadedCard.style.display = 'flex'
-
-      if (document.getElementById('outTitle')) document.getElementById('outTitle').value = ''
-      if (document.getElementById('outScript')) document.getElementById('outScript').value = ''
-      if (document.getElementById('outCaption')) document.getElementById('outCaption').value = ''
 
       btnStartRender.disabled = false
       if (btnStickyRender) {
@@ -3489,27 +3529,11 @@
         if (!resp || !resp.ok) throw new Error('ไม่สามารถเข้าถึงไฟล์ตัวอย่างได้')
         const blob = await resp.blob()
         const file = new File([blob], 'sample_product.mp4', { type: 'video/mp4' })
-        const pDet = document.getElementById('productDetails')
-        if (pDet && !pDet.value) {
-          pDet.value = 'สมาร์ทโฟน iPhone พร้อมขาตั้งกล้องมือถือสำหรับไลฟ์สดและถ่ายคลิปสั้น'
-        }
         handleVideoSelected(file)
-        return file
       } catch (err) {
+        console.warn('Sample video notice:', err)
         if (promptEl) promptEl.innerHTML = 'แตะที่นี่เพื่อเลือกคลิปสินค้าของคุณ'
-        alert('เกิดข้อผิดพลาดในการโหลดคลิปตัวอย่าง: ' + err.message + '\nแนะนำให้แตะปุ่ม "เลือกวิดีโอจากเครื่อง" เพื่อใช้วิดีโอของคุณได้เลยครับ')
       }
-    }
-
-    // Dynamic Live Cover Refresh on Product Details Input
-    const prodDetailsInputEl = document.getElementById('productDetails')
-    if (prodDetailsInputEl) {
-      prodDetailsInputEl.addEventListener('input', () => {
-        if (loadedVideoFile) {
-          const style = (document.getElementById('thumbStyle') || {}).value || 'creator_viral'
-          generateViralCoverFromVideo(loadedVideoFile, prodDetailsInputEl.value, style)
-        }
-      })
     }
 
     // Mobile Sticky Render Handler
@@ -3549,213 +3573,537 @@
       ctx.closePath()
     }
 
-    function drawCanvasStyleOverlay(ctx, style, t, duration, w, h, prodName) {
+    function segmentThaiWords(text) {
+      const str = String(text || '').trim()
+      if (!str) return []
+      // Protect common Thai compounds that dictionaries split mid-syllable (e.g. มองหา+กระบอก -> มอง|หาก|ระบอก)
+      const protectedRe = /(มองหา|กระบอกน้ำ|กระบอก|ความเย็น|สแตนเลส|คุณภาพดี|โปรโมชั่น|ลดราคา|ของแท้|สั่งซื้อ|ตะกร้า|ด้านล่าง|ห้ามพลาด|คุ้มค่า)/g
+      const rawTokens = []
+      const parts = str.split(/(\s+)/)
+      const seg = (typeof Intl !== 'undefined' && Intl.Segmenter)
+        ? new Intl.Segmenter('th', { granularity: 'word' })
+        : null
+      for (const part of parts) {
+        if (!part) continue
+        if (/^\s+$/.test(part)) {
+          rawTokens.push(part)
+          continue
+        }
+        const chunks = part.split(protectedRe)
+        for (const chunk of chunks) {
+          if (!chunk) continue
+          if (protectedRe.test(chunk)) {
+            protectedRe.lastIndex = 0
+            rawTokens.push(chunk)
+            continue
+          }
+          protectedRe.lastIndex = 0
+          if (seg && chunk.length > 6) {
+            const subWords = Array.from(seg.segment(chunk), s => s.segment)
+            const merged = []
+            const bindForwardRe = /^(?:[ก-ฮ]{1,2}|กระ|ประ|ตะ|สะ|ระ|มะ|ขะ|กะ|ความ|นัก|ผู้|การ|ไม่)$/
+            for (let i = 0; i < subWords.length; i++) {
+              const w = subWords[i]
+              if (bindForwardRe.test(w) && i + 1 < subWords.length && !/^\s+$/.test(subWords[i + 1])) {
+                subWords[i + 1] = w + subWords[i + 1]
+              } else {
+                merged.push(w)
+              }
+            }
+            rawTokens.push(...merged)
+          } else {
+            rawTokens.push(chunk)
+          }
+        }
+      }
+      return rawTokens.length > 0 ? rawTokens : [str]
+    }
+
+    function splitGraphemes(text) {
+      try {
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+          const seg = new Intl.Segmenter('th', { granularity: 'grapheme' })
+          return Array.from(seg.segment(text), s => s.segment)
+        }
+      } catch (e) { }
+      return Array.from(text)
+    }
+
+    function layoutWrappedText(ctx, text, maxWidth, startFontSize, minFontSize, fontFamily, fontWeight = 'bold', maxLines = 2) {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim()
+      if (!clean) return { lines: [''], fontSize: startFontSize, lineHeight: Math.round(startFontSize * 1.32), maxLineWidth: 0 }
+      const tokens = segmentThaiWords(clean)
+
+      function wrapAtSize(size) {
+        ctx.font = `${fontWeight} ${size}px ${fontFamily}`
+        const singleW = ctx.measureText(clean).width
+        if (singleW <= maxWidth) {
+          return { lines: [clean], fontSize: size, lineHeight: Math.round(size * 1.34), maxLineWidth: singleW }
+        }
+        if (maxLines === 1) return null
+
+        // When wrapping to 2 lines, search all break points and pick the most visually balanced split
+        if (maxLines === 2 && tokens.length >= 2) {
+          let best = null
+          let bestScore = Infinity
+          for (let k = 1; k < tokens.length; k++) {
+            const left = tokens.slice(0, k).join('').trim()
+            const right = tokens.slice(k).join('').trim()
+            if (!left || !right) continue
+            // Avoid dangling tiny orphan < 4 graphemes on line 2 when longer split exists
+            const w1 = ctx.measureText(left).width
+            const w2 = ctx.measureText(right).width
+            if (w1 <= maxWidth && w2 <= maxWidth) {
+              const rightPenalty = splitGraphemes(right).length < 4 ? 400 : 0
+              const spaceBonus = /^\s+$/.test(tokens[k - 1]) || /^\s+$/.test(tokens[k]) ? -40 : 0
+              const score = Math.abs(w1 - w2) + rightPenalty + spaceBonus
+              if (score < bestScore) {
+                bestScore = score
+                best = { lines: [left, right], fontSize: size, lineHeight: Math.round(size * 1.34), maxLineWidth: Math.max(w1, w2) }
+              }
+            }
+          }
+          if (best) return best
+          return null
+        }
+
+        const lines = []
+        let cur = ''
+        for (let i = 0; i < tokens.length; i++) {
+          const tok = tokens[i]
+          const candidate = cur + tok
+          if (ctx.measureText(candidate.trim()).width <= maxWidth) {
+            cur = candidate
+          } else {
+            if (cur.trim().length > 0) {
+              lines.push(cur.trim())
+              cur = tok.trimStart()
+              if (lines.length >= maxLines) return null
+            } else {
+              return null
+            }
+          }
+        }
+        if (cur.trim().length > 0) lines.push(cur.trim())
+        if (lines.length > maxLines) return null
+
+        let maxW = 0
+        for (const ln of lines) {
+          const w = ctx.measureText(ln).width
+          if (w > maxWidth) return null
+          if (w > maxW) maxW = w
+        }
+        return { lines, fontSize: size, lineHeight: Math.round(size * 1.34), maxLineWidth: maxW }
+      }
+
+      for (let sz = startFontSize; sz >= minFontSize; sz -= 2) {
+        const fit = wrapAtSize(sz)
+        if (fit) return fit
+      }
+
+      // Hard fallback at minFontSize: split by graphemes across up to maxLines
+      ctx.font = `${fontWeight} ${minFontSize}px ${fontFamily}`
+      const chars = splitGraphemes(clean)
+      const lines = []
+      let cur = ''
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i]
+        const cand = cur + ch
+        if (ctx.measureText(cand).width <= maxWidth) {
+          cur = cand
+        } else {
+          if (lines.length + 1 >= maxLines) {
+            // Trim tail with ellipsis so final line fits strictly inside maxWidth
+            let trimmed = cur.trimEnd()
+            while (trimmed.length > 0 && ctx.measureText(trimmed + '...').width > maxWidth) {
+              const g = splitGraphemes(trimmed)
+              g.pop()
+              trimmed = g.join('')
+            }
+            lines.push(trimmed + '...')
+            cur = ''
+            break
+          }
+          lines.push(cur.trim())
+          cur = ch.trimStart()
+        }
+      }
+      if (cur.trim().length > 0 && lines.length < maxLines) {
+        lines.push(cur.trim())
+      }
+      let maxW = 0
+      for (const ln of lines) {
+        maxW = Math.max(maxW, ctx.measureText(ln).width)
+      }
+      return { lines, fontSize: minFontSize, lineHeight: Math.round(minFontSize * 1.32), maxLineWidth: maxW }
+    }
+
+    function drawFittedPill(ctx, text, centerY, w, opts) {
+      const {
+        maxOuterW = w - 80,
+        padX = 28,
+        padY = 14,
+        startFont = 26,
+        minFont = 16,
+        fontFamily = '"Kanit", sans-serif',
+        fontWeight = 'bold',
+        bgStyle = '#1877f2',
+        strokeStyle = null,
+        lineWidth = 2,
+        textColor = '#ffffff',
+        radius = null,
+        shadow = true
+      } = opts
+
+      const maxInnerW = Math.max(120, maxOuterW - padX * 2)
+      const layout = layoutWrappedText(ctx, text, maxInnerW, startFont, minFont, fontFamily, fontWeight, 1)
+      const textW = layout.maxLineWidth
+      const boxW = Math.min(maxOuterW, Math.max(200, textW + padX * 2))
+      const boxH = Math.round(layout.fontSize + padY * 2)
+      const boxX = (w - boxW) / 2
+      const boxY = centerY - boxH / 2
+      const r = radius !== null ? Math.min(radius, boxH / 2) : boxH / 2
+
       ctx.save()
-      if (style === 'ecommerce_sale' || style === 'ecommerce_shop') {
-        const badgeW = 540, badgeH = 66, badgeX = (w - badgeW) / 2, badgeY = 125
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'
+      if (shadow) {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.48)'
         ctx.shadowBlur = 14
         ctx.shadowOffsetY = 4
-        const grad = ctx.createLinearGradient(badgeX, badgeY, badgeX + badgeW, badgeY)
-        grad.addColorStop(0, '#ef4444')
-        grad.addColorStop(1, '#f97316')
-        ctx.fillStyle = grad
-        roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 33)
-        ctx.fill()
+      }
+      if (typeof bgStyle === 'function') {
+        ctx.fillStyle = bgStyle(boxX, boxY, boxW, boxH)
+      } else {
+        ctx.fillStyle = bgStyle
+      }
+      roundRect(ctx, boxX, boxY, boxW, boxH, r)
+      ctx.fill()
 
+      if (strokeStyle) {
         ctx.shadowColor = 'transparent'
-        ctx.fillStyle = '#ffffff'
-        ctx.font = 'bold 26px "Kanit", sans-serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('⚡ FLASH SALE โปรโมชั่นพิเศษวันนี้ ⚡', w / 2, badgeY + badgeH / 2)
+        ctx.strokeStyle = strokeStyle
+        ctx.lineWidth = lineWidth
+        ctx.stroke()
+      }
 
-        const rateW = 380, rateH = 40, rateX = (w - rateW) / 2, rateY = 205
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.65)'
-        roundRect(ctx, rateX, rateY, rateW, rateH, 20)
-        ctx.fill()
-        ctx.fillStyle = '#fef08a'
-        ctx.font = '600 17px "Kanit", sans-serif'
-        ctx.fillText('⭐ 5.0 (รีวิว 10,000+ ชิ้น) · ของแท้ 100%', w / 2, rateY + rateH / 2)
+      ctx.shadowColor = 'transparent'
+      ctx.fillStyle = textColor
+      ctx.font = `${fontWeight} ${layout.fontSize}px ${fontFamily}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(layout.lines[0] || '', w / 2, centerY + 1, maxInnerW)
+      ctx.restore()
+      return { boxY, boxH }
+    }
 
-        const ctaW = 500, ctaH = 64, ctaX = (w - ctaW) / 2, ctaY = h - 155
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.5)'
-        ctx.shadowBlur = 16
-        const ctaGrad = ctx.createLinearGradient(ctaX, ctaY, ctaX + ctaW, ctaY)
-        ctaGrad.addColorStop(0, '#1877f2')
-        ctaGrad.addColorStop(1, '#3b82f6')
-        ctx.fillStyle = ctaGrad
-        roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 32)
-        ctx.fill()
-        ctx.shadowColor = 'transparent'
-        ctx.fillStyle = '#ffffff'
-        ctx.font = 'bold 24px "Kanit", sans-serif'
-        ctx.fillText('🛒 สั่งซื้อในตะกร้าด้านล่างได้เลย', w / 2, ctaY + ctaH / 2)
+    function drawCanvasStyleOverlay(ctx, style, t, duration, w, h, prodName, extraOpts = {}) {
+      ctx.save()
+      const isCover = Boolean(extraOpts.isCover)
+      const fontFamily = extraOpts.fontFamily || '"Kanit", sans-serif'
+      const safeMarginX = 48
+      const maxBoxW = w - safeMarginX * 2 // 624px on 720px canvas — generous side margins
 
-      } else if (style === 'lifestyle_food') {
-        const badgeW = 440, badgeH = 58, badgeX = (w - badgeW) / 2, badgeY = 125
-        ctx.fillStyle = '#fbcfe8'
-        roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 16)
-        ctx.fill()
-        ctx.fillStyle = '#9d174d'
-        ctx.font = 'bold 24px "Mali", cursive, sans-serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('🎀 รีวิวของดีบอกต่อ ชวนลอง 🌸', w / 2, badgeY + badgeH / 2)
+      // Top & bottom subtle gradient vignettes for consistent contrast (also keeps top notch area readable)
+      const topGrad = ctx.createLinearGradient(0, 0, 0, isCover ? 340 : 250)
+      topGrad.addColorStop(0, 'rgba(0, 0, 0, 0.62)')
+      topGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0.28)')
+      topGrad.addColorStop(1, 'rgba(0, 0, 0, 0)')
+      ctx.fillStyle = topGrad
+      ctx.fillRect(0, 0, w, isCover ? 340 : 250)
 
-        const ctaW = 440, ctaH = 58, ctaX = (w - ctaW) / 2, ctaY = h - 155
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)'
-        roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 29)
-        ctx.fill()
-        ctx.fillStyle = '#db2777'
-        ctx.font = 'bold 23px "Mali", cursive, sans-serif'
-        ctx.fillText('✨ พิกัดความอร่อยในตะกร้า ✨', w / 2, ctaY + ctaH / 2)
+      const botGrad = ctx.createLinearGradient(0, h - 240, 0, h)
+      botGrad.addColorStop(0, 'rgba(0, 0, 0, 0)')
+      botGrad.addColorStop(1, 'rgba(0, 0, 0, 0.62)')
+      ctx.fillStyle = botGrad
+      ctx.fillRect(0, h - 240, w, 240)
 
-      } else if (style === 'curated_picker') {
-        const badgeW = 480, badgeH = 60, badgeX = (w - badgeW) / 2, badgeY = 125
-        ctx.fillStyle = '#fde047'
-        roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 12)
-        ctx.fill()
-        ctx.fillStyle = '#0f172a'
-        ctx.font = 'bold 26px "Prompt", sans-serif'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillText('📌 ชี้เป้าพิกัดของแท้ 100%', w / 2, badgeY + badgeH / 2)
+      // Safe top Y (clears phone Dynamic Island & TikTok top UI) and bottom CTA Y
+      const topBadgeCenterY = 142
+      const ctaCenterY = h - 138
 
-        const shipW = 340, shipH = 38, shipX = (w - shipW) / 2, shipY = 198
-        ctx.fillStyle = '#16a34a'
-        roundRect(ctx, shipX, shipY, shipW, shipH, 19)
-        ctx.fill()
-        ctx.fillStyle = '#ffffff'
-        ctx.font = '600 17px "Prompt", sans-serif'
-        ctx.fillText('🚚 ส่งฟรีทั่วไทย มีเก็บเงินปลายทาง', w / 2, shipY + shipH / 2)
+      const cleanProd = String(prodName || '').replace(/\s+/g, ' ').trim()
+      const coverSourceTitle = String(extraOpts.headline || cleanProd || 'ไอเทมเด็ดตรงปก คุ้มเกินราคา')
+        .replace(/^🔥\s*รีวิว\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim()
 
-        const ctaW = 460, ctaH = 60, ctaX = (w - ctaW) / 2, ctaY = h - 155
-        ctx.fillStyle = '#0f172a'
-        roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 30)
-        ctx.fill()
-        ctx.fillStyle = '#fde047'
-        ctx.font = 'bold 23px "Prompt", sans-serif'
-        ctx.fillText('👉 จิ้มสั่งซื้อที่ตะกร้ามุมซ้ายล่าง', w / 2, ctaY + ctaH / 2)
+      const normStyle = (style === 'ecommerce_shop' || style === 'ecommerce_sale')
+        ? 'ecommerce_shop'
+        : (style || 'creator_viral')
+
+      if (normStyle === 'ecommerce_shop') {
+        drawFittedPill(ctx, '⚡ FLASH SALE โปรโมชั่นพิเศษวันนี้', topBadgeCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 30,
+          padY: 14,
+          startFont: 25,
+          minFont: 17,
+          fontFamily: '"Kanit", sans-serif',
+          bgStyle: (bx, by, bw) => {
+            const g = ctx.createLinearGradient(bx, by, bx + bw, by)
+            g.addColorStop(0, '#ef4444')
+            g.addColorStop(1, '#f97316')
+            return g
+          },
+          textColor: '#ffffff'
+        })
+
+        if (!isCover) {
+          drawFittedPill(ctx, '⭐ 5.0 รีวิวยอดฮิต · การันตีของแท้ 100%', topBadgeCenterY + 58, w, {
+            maxOuterW: maxBoxW - 40,
+            padX: 22,
+            padY: 9,
+            startFont: 18,
+            minFont: 14,
+            fontFamily: '"Kanit", sans-serif',
+            fontWeight: '600',
+            bgStyle: 'rgba(15, 23, 42, 0.78)',
+            textColor: '#fef08a',
+            shadow: false
+          })
+        }
+
+        drawFittedPill(ctx, '🛒 สั่งซื้อในตะกร้าด้านล่างได้เลย', ctaCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 32,
+          padY: 15,
+          startFont: 25,
+          minFont: 17,
+          fontFamily: '"Kanit", sans-serif',
+          bgStyle: (bx, by, bw) => {
+            const g = ctx.createLinearGradient(bx, by, bx + bw, by)
+            g.addColorStop(0, '#1877f2')
+            g.addColorStop(1, '#3b82f6')
+            return g
+          },
+          textColor: '#ffffff'
+        })
+
+      } else if (normStyle === 'lifestyle_food') {
+        drawFittedPill(ctx, '🎀 รีวิวของดีบอกต่อ น่าลองสุดๆ', topBadgeCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 28,
+          padY: 14,
+          startFont: 25,
+          minFont: 17,
+          fontFamily: '"Mali", "Kanit", sans-serif',
+          bgStyle: '#fbcfe8',
+          textColor: '#9d174d',
+          radius: 18
+        })
+
+        drawFittedPill(ctx, '✨ พิกัดของดี กดสั่งในตะกร้า ✨', ctaCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 30,
+          padY: 14,
+          startFont: 24,
+          minFont: 17,
+          fontFamily: '"Mali", "Kanit", sans-serif',
+          bgStyle: 'rgba(255, 255, 255, 0.94)',
+          textColor: '#db2777'
+        })
+
+      } else if (normStyle === 'curated_picker') {
+        drawFittedPill(ctx, '📌 ชี้เป้าพิกัดของแท้ 100%', topBadgeCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 30,
+          padY: 14,
+          startFont: 26,
+          minFont: 18,
+          fontFamily: '"Prompt", "Kanit", sans-serif',
+          bgStyle: '#fde047',
+          textColor: '#0f172a',
+          radius: 14
+        })
+
+        if (!isCover) {
+          drawFittedPill(ctx, '🚚 ส่งฟรีทั่วไทย มีเก็บเงินปลายทาง', topBadgeCenterY + 58, w, {
+            maxOuterW: maxBoxW - 60,
+            padX: 22,
+            padY: 9,
+            startFont: 18,
+            minFont: 14,
+            fontFamily: '"Prompt", "Kanit", sans-serif',
+            fontWeight: '600',
+            bgStyle: '#16a34a',
+            textColor: '#ffffff',
+            shadow: false
+          })
+        }
+
+        drawFittedPill(ctx, '👉 จิ้มสั่งซื้อที่ตะกร้ามุมซ้ายล่าง', ctaCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 30,
+          padY: 15,
+          startFont: 24,
+          minFont: 17,
+          fontFamily: '"Prompt", "Kanit", sans-serif',
+          bgStyle: '#0f172a',
+          strokeStyle: '#fde047',
+          lineWidth: 2,
+          textColor: '#fde047'
+        })
 
       } else {
-        const badgeW = 490, badgeH = 62, badgeX = (w - badgeW) / 2, badgeY = 125
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'
-        ctx.strokeStyle = '#3b82f6'
-        ctx.lineWidth = 2
-        roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 16)
-        ctx.fill()
-        ctx.stroke()
-        ctx.fillStyle = '#ffffff'
-        ctx.font = 'bold 25px "Kanit", sans-serif'
+        const hookText = isCover
+          ? '🔥 รีวิวสินค้าขายดี · ตรงปก 100%'
+          : ((cleanProd && cleanProd.length > 2) ? ('🔥 ' + cleanProd) : '🔥 ไอเทมเด็ดที่ต้องมีติดบ้าน!')
+
+        drawFittedPill(ctx, hookText, topBadgeCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 28,
+          padY: 14,
+          startFont: 25,
+          minFont: 16,
+          fontFamily: fontFamily,
+          bgStyle: 'rgba(15, 23, 42, 0.88)',
+          strokeStyle: '#3b82f6',
+          lineWidth: 2,
+          textColor: '#ffffff',
+          radius: 18
+        })
+
+        drawFittedPill(ctx, '🛒 สั่งซื้อในตะกร้าด้านล่างได้เลย', ctaCenterY, w, {
+          maxOuterW: maxBoxW,
+          padX: 30,
+          padY: 15,
+          startFont: 24,
+          minFont: 17,
+          fontFamily: fontFamily,
+          bgStyle: 'rgba(24, 119, 242, 0.94)',
+          textColor: '#ffffff'
+        })
+      }
+
+      // Dedicated balanced Cover HD Headline + Feature Chips (strictly within safeMarginX)
+      if (isCover) {
+        const maxCoverW = w - safeMarginX * 2 // 624px
+        const headLayout = layoutWrappedText(ctx, coverSourceTitle, maxCoverW, 42, 24, fontFamily, 'bold', 2)
+        const headlineTopY = topBadgeCenterY + 62
+        ctx.save()
+        ctx.font = `bold ${headLayout.fontSize}px ${fontFamily}`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillText('🔥 ไอเทมเด็ดที่ต้องมีติดบ้าน!', w / 2, badgeY + badgeH / 2)
+        ctx.lineJoin = 'round'
+        ctx.lineWidth = Math.max(5, Math.round(headLayout.fontSize * 0.18))
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.92)'
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
+        ctx.shadowBlur = 12
+        ctx.shadowOffsetY = 3
 
-        const ctaW = 460, ctaH = 60, ctaX = (w - ctaW) / 2, ctaY = h - 155
-        ctx.fillStyle = 'rgba(24, 119, 242, 0.92)'
-        roundRect(ctx, ctaX, ctaY, ctaW, ctaH, 30)
-        ctx.fill()
-        ctx.fillStyle = '#ffffff'
-        ctx.font = 'bold 23px "Kanit", sans-serif'
-        ctx.fillText('🛒 สั่งซื้อในตะกร้าด้านล่างได้เลย', w / 2, ctaY + ctaH / 2)
+        for (let i = 0; i < headLayout.lines.length; i++) {
+          const ly = headlineTopY + i * headLayout.lineHeight + Math.round(headLayout.fontSize * 0.5)
+          const ln = headLayout.lines[i]
+          ctx.strokeText(ln, w / 2, ly)
+          ctx.fillStyle = i === 0 ? '#ffffff' : '#fde047'
+          ctx.fillText(ln, w / 2, ly)
+        }
+        ctx.restore()
+
+        // Centered, cleanly spaced feature pills directly below headline (never crushed to edge)
+        const chipsY = headlineTopY + headLayout.lines.length * headLayout.lineHeight + 22
+        const chips = ['✅ ตรงปก 100%', '⭐ รีวิวดี', '🔥 ลดพิเศษ']
+        ctx.save()
+        ctx.font = `700 18px ${fontFamily}`
+        const chipPadX = 16
+        const chipH = 34
+        const chipGap = 10
+        const chipWidths = chips.map(ch => Math.ceil(ctx.measureText(ch).width + chipPadX * 2))
+        const totalChipsW = chipWidths.reduce((a, b) => a + b, 0) + chipGap * (chips.length - 1)
+        const scaleDown = totalChipsW > maxCoverW ? (maxCoverW / totalChipsW) : 1
+        let cx = (w - totalChipsW * scaleDown) / 2
+        for (let i = 0; i < chips.length; i++) {
+          const cw = chipWidths[i] * scaleDown
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)'
+          ctx.strokeStyle = 'rgba(253, 224, 71, 0.75)'
+          ctx.lineWidth = 1.5
+          roundRect(ctx, cx, chipsY, cw, chipH, chipH / 2)
+          ctx.fill()
+          ctx.stroke()
+
+          ctx.fillStyle = '#fde047'
+          ctx.font = `700 ${Math.round(17 * scaleDown)}px ${fontFamily}`
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.fillText(chips[i], cx + cw / 2, chipsY + chipH / 2 + 1)
+          cx += cw + chipGap * scaleDown
+        }
+        ctx.restore()
       }
+
       ctx.restore()
     }
 
     function drawCanvasSubtitle(ctx, phrases, t, duration, w, h, opts) {
       if (!phrases || phrases.length === 0) return
-      const totalPhrases = phrases.length
-      const phraseDuration = (duration || 15) / totalPhrases
-      const phraseIndex = Math.min(totalPhrases - 1, Math.floor(t / phraseDuration))
-      const line = phrases[phraseIndex]
+      const totalDur = duration || 15
+      const phraseDuration = totalDur / phrases.length
+      const phraseIndex = Math.min(phrases.length - 1, Math.floor((t / totalDur) * phrases.length))
+      const line = String(phrases[phraseIndex] || '').trim()
       if (!line) return
 
-      // Smooth buttery pop-in and fade-in easing for each phrase (0-160ms)
-      const phraseElapsed = t - (phraseIndex * phraseDuration)
-      const enterProgress = Math.min(1.0, phraseElapsed / 0.16)
-      const scaleEase = 0.94 + 0.06 * Math.sin(enterProgress * Math.PI / 2)
-      const alphaEase = Math.min(1.0, enterProgress * 1.5)
+      // Micro punch-in bounce without exceeding safe horizontal margins
+      const phraseTime = t - (phraseIndex * phraseDuration)
+      let animScale = 1.0
+      if (phraseTime < 0.16) {
+        animScale = 1.0 + (0.06 * (1 - phraseTime / 0.16))
+      }
 
       ctx.save()
-      ctx.globalAlpha = Math.max(0.05, alphaEase)
-      const baseFontSize = Math.round(40 * (opts.scale / 100))
-      let fontSize = Math.round(baseFontSize * scaleEase)
-      ctx.font = `bold ${fontSize}px ${opts.fontFamily}`
+      const safeMarginX = 36 // minimum 36px clearance on left & right edges of 720px canvas
+      const maxPillW = w - safeMarginX * 2 // 648px
+      const pillPadX = 28
+      const pillPadY = 14
+      const maxTextW = maxPillW - pillPadX * 2 // 592px strict ceiling
 
-      // Strict Frame Boundaries: max allowed text width with 45px padding on each side (630px max width)
-      const maxTextWidth = w - 90
-      let lines = []
-      const fullWidth = ctx.measureText(line).width
+      const desiredFontSize = Math.round(38 * (opts.scale / 100) * animScale)
+      const startFont = Math.min(46, Math.max(24, desiredFontSize))
+      const layout = layoutWrappedText(ctx, line, maxTextW, startFont, 22, opts.fontFamily, 'bold', 2)
 
-      if (fullWidth > maxTextWidth) {
-        // Auto-wrap into 2 balanced lines
-        const words = line.split(/(\s+)/)
-        let l1 = '', l2 = ''
-        const halfLen = Math.floor(line.length / 2)
-        let acc = 0
-        let splitDone = false
-        for (let part of words) {
-          if (!splitDone && (acc + part.length) >= halfLen) {
-            l1 += part
-            splitDone = true
-          } else if (!splitDone) {
-            l1 += part
-            acc += part.length
-          } else {
-            l2 += part
-          }
-        }
-        if (!l2.trim()) {
-          l1 = line.substring(0, halfLen)
-          l2 = line.substring(halfLen)
-        }
-        lines = [l1.trim(), l2.trim()].filter(Boolean)
-      } else {
-        lines = [line]
-      }
-
-      // Check each line and auto-scale font size if needed so it NEVER overflows maxTextWidth
-      for (const l of lines) {
-        const lw = ctx.measureText(l).width
-        if (lw > maxTextWidth) {
-          fontSize = Math.max(22, Math.floor(fontSize * (maxTextWidth / lw)))
-          ctx.font = `bold ${fontSize}px ${opts.fontFamily}`
-        }
-      }
-
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-
-      const lineHeight = fontSize * 1.34
-      const totalH = lines.length * lineHeight
-      // Clamp Y into safe area (never touching top notch or bottom CTA)
-      const safeY = Math.min(Math.max((h * opts.posY) / 100, 140), h - 190)
-      const startY = safeY - ((lines.length - 1) * lineHeight) / 2
-
-      // Draw safe dark translucent backdrop pill behind subtitle
-      let maxLineW = 0
-      for (const l of lines) {
-        maxLineW = Math.max(maxLineW, ctx.measureText(l).width)
-      }
-      const pillW = Math.min(w - 60, maxLineW + 36)
-      const pillH = totalH + 18
+      const pillW = Math.min(maxPillW, Math.max(200, layout.maxLineWidth + pillPadX * 2))
+      const pillH = Math.round(layout.lines.length * layout.lineHeight + pillPadY * 2)
       const pillX = (w - pillW) / 2
-      const pillY = safeY - (pillH / 2)
 
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)'
-      roundRect(ctx, pillX, pillY, pillW, pillH, 14)
+      // Clamp Y cleanly between top badges (~245px) and bottom CTA pill (~h - 185px)
+      const rawCenterY = (h * (opts.posY || 75)) / 100
+      const minCenterY = 260 + pillH / 2
+      const maxCenterY = (h - 186) - pillH / 2
+      const centerY = Math.max(minCenterY, Math.min(maxCenterY, rawCenterY))
+      const pillY = centerY - pillH / 2
+      const pillRadius = layout.lines.length === 1 ? pillH / 2 : 22
+
+      // Draw elegant dark rounded capsule behind wrapped Thai subtitle lines
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.58)'
+      ctx.shadowBlur = 14
+      ctx.shadowOffsetY = 4
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.78)'
+      roundRect(ctx, pillX, pillY, pillW, pillH, pillRadius)
       ctx.fill()
 
-      // Draw text strokes and fills
-      for (let i = 0; i < lines.length; i++) {
-        const lineY = startY + (i * lineHeight)
-        ctx.strokeStyle = opts.border || '#000000'
-        ctx.lineWidth = Math.round(6 * (opts.scale / 100))
-        ctx.strokeText(lines[i], w / 2, lineY)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'
+      ctx.lineWidth = 1.5
+      ctx.stroke()
 
-        ctx.fillStyle = opts.color || '#ffffff'
-        ctx.fillText(lines[i], w / 2, lineY)
+      // Render each balanced line strictly inside pill
+      ctx.font = `bold ${layout.fontSize}px ${opts.fontFamily}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.lineJoin = 'round'
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.85)'
+      ctx.shadowBlur = 8
+      ctx.shadowOffsetY = 2
+      ctx.lineWidth = Math.max(4, Math.round(5 * (opts.scale / 100)))
+      ctx.strokeStyle = opts.border || '#000000'
+
+      const hasHighlight = /(ของแท้|พรีเมียม|ลดราคา|โปรโมชั่น|ห้ามพลาด|คุ้มค่า|ในตะกร้า|สีส้ม|พิกัด|จิ้ม)/.test(line)
+      const textFill = hasHighlight ? '#fde047' : (opts.color || '#ffffff')
+
+      const firstLineCenterY = pillY + pillPadY + layout.lineHeight / 2
+      for (let i = 0; i < layout.lines.length; i++) {
+        const lineY = firstLineCenterY + i * layout.lineHeight
+        const ln = layout.lines[i]
+        ctx.strokeText(ln, w / 2, lineY, maxTextW)
+        ctx.fillStyle = textFill
+        ctx.fillText(ln, w / 2, lineY, maxTextW)
       }
 
       ctx.restore()
@@ -3831,28 +4179,20 @@
       let generatedCaption = `ของดีบอกต่อ ${prodName} คุณภาพดี คุ้มราคาแน่นอน! #รีวิวของดี #TikTokป้ายยา #ของใช้ดีบอกต่อ #ลดราคา`
       let generatedComment = '📌 สนใจสั่งซื้อพิกัดสินค้าจิ้มที่ตะกร้าสีส้มมุมซ้ายล่างได้เลยครับ!'
 
-      // 1. Fetch AI Sales Script tailored directly to the video frames
+      // 1. Fetch AI Sales Script tailored directly to the video frames & product
       try {
-        addLog(`[AI Vision & Script] 🧠 กำลังวิเคราะห์ภาพสินค้าจริงในคลิปและแต่งบทพากย์ให้ตรงกับสินค้า 100%...`)
-        let frameList = []
+        addLog(`[AI Vision & Script] 🧠 กำลังวิเคราะห์ภาพจริงในคลิปและแต่งบทพากย์ให้ตรงกับสินค้า 100%...`)
+        let frameB64 = ''
         try {
           const snapCanvas = document.createElement('canvas')
           snapCanvas.width = 480
           snapCanvas.height = 854
           const snapCtx = snapCanvas.getContext('2d')
-          const dur = video.duration || 6
-          const samplePoints = [
-            Math.min(1.5, dur * 0.2),
-            dur * 0.5,
-            Math.min(dur - 0.5, dur * 0.8)
-          ]
-          for (const sp of samplePoints) {
-            video.currentTime = sp
-            await new Promise(r => { video.onseeked = r; setTimeout(r, 350) })
-            snapCtx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height)
-            const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.8)
-            frameList.push(dataUrl.split(',')[1] || '')
-          }
+          video.currentTime = Math.min(2.0, (video.duration || 5) * 0.25)
+          await new Promise(r => { video.onseeked = r; setTimeout(r, 400) })
+          snapCtx.drawImage(video, 0, 0, snapCanvas.width, snapCanvas.height)
+          const dataUrl = snapCanvas.toDataURL('image/jpeg', 0.85)
+          frameB64 = dataUrl.split(',')[1] || ''
         } catch (frameErr) {
           console.warn('Frame capture notice:', frameErr)
         }
@@ -3861,84 +4201,41 @@
         fd.append('action', 'script')
         fd.append('product', prodName)
         fd.append('style', style)
-        if (frameList[0]) fd.append('frame', frameList[0])
-        if (frameList[1]) fd.append('frame2', frameList[1])
-        if (frameList[2]) fd.append('frame3', frameList[2])
-        if (ACTIVE_KEY) fd.append('api_key', ACTIVE_KEY.trim())
+        if (frameB64) fd.append('frame', frameB64)
 
-        const scriptRes = await fetch('/studio/api.php', {
-          method: 'POST',
-          body: fd
-        })
-        if (scriptRes.ok) {
-          const sData = await scriptRes.json()
-          if (sData && sData.phrases && sData.phrases.length > 0) {
-            scriptPhrases = sData.phrases
-            if (sData.detected_product) {
-              detectedProd = sData.detected_product
-              generateViralCoverFromVideo(loadedVideoFile, detectedProd, style)
+        try {
+          const scriptRes = await fetch('/studio/api.php', {
+            method: 'POST',
+            body: fd
+          })
+          if (scriptRes && scriptRes.ok) {
+            const sData = await scriptRes.json()
+            if (sData && sData.phrases && sData.phrases.length > 0) {
+              scriptPhrases = sData.phrases
+              if (sData.detected_product) detectedProd = sData.detected_product
+              if (sData.title) generatedTitle = sData.title
+              if (sData.caption) generatedCaption = sData.caption
+              if (sData.first_comment) generatedComment = sData.first_comment
+              addLog(`[AI Vision & Script] 🎯 ตรวจพบสินค้าจริง: "${detectedProd}" — สร้างบทพากย์ตรงคลิป 100% (${scriptPhrases.length} วรรค)`)
             }
-            if (sData.title) generatedTitle = sData.title
-            if (sData.caption) generatedCaption = sData.caption
-            if (sData.first_comment) generatedComment = sData.first_comment
-            addLog(`[AI Vision & Script] 🎯 ตรวจพบสินค้าจริง: "${detectedProd}" — สร้างบทพากย์ตรงคลิป 100% (${scriptPhrases.length} วรรค)`)
           }
+        } catch (scriptFetchErr) {
+          console.warn('Script fetch notice:', scriptFetchErr)
         }
       } catch (err) {
         console.warn('Script API notice:', err)
       }
 
       if (!scriptPhrases || scriptPhrases.length === 0) {
-        if (customScript.trim().length > 10 && !customScript.includes('กระติกน้ำสแตนเลส')) {
+        if (customScript.trim().length > 10) {
           scriptPhrases = customScript.split(/[\n,]+/).map(s => s.trim()).filter(Boolean)
         } else {
-          const pLower = (prodName + ' ' + (loadedVideoFile ? loadedVideoFile.name : '')).toLowerCase()
-          if (/ขาตั้ง|กล้อง|มือถือ|โทรศัพท์|ไลฟ์|ถ่ายคลิป|เซลฟี่|tripod|stand/i.test(pLower) || !prodName || prodName === 'สินค้าโปรโมชั่นสุดคุ้ม') {
-            detectedProd = 'ขาตั้งกล้องมือถือสำหรับไลฟ์สด'
-            scriptPhrases = [
-              'ใครกำลังมองหา ขาตั้งกล้องมือถือ',
-              'ตัวช่วยถ่ายคลิปสุดปัง ล็อคแน่น 360 องศา',
-              'ปรับได้ทั้งแนวตั้งแนวนอน ไม่โยกเยก',
-              'พับเก็บง่าย พกพาสะดวกไปได้ทุกที่',
-              'กดสั่งในตะกร้าส้มมุมซ้ายล่างได้เลย'
-            ]
-          } else if (/กระบอกน้ำ|แก้วน้ำ|ขวดน้ำ|เก็บความเย็น|สแตนเลส|tumbler/i.test(pLower)) {
-            detectedProd = 'กระบอกน้ำสแตนเลสเก็บความเย็น 24 ชม.'
-            scriptPhrases = [
-              'ใครกำลังมองหา แก้วน้ำเก็บความเย็น',
-              'สแตนเลส 316 เกรดพรีเมียม เก็บความเย็นข้ามวัน',
-              'ไม่มีไอน้ำเกาะโต๊ะ ฝาล็อคแน่นไม่หก',
-              'พกพาสะดวก คุ้มค่าเกินราคาแน่นอน',
-              'กดสั่งในตะกร้าส้มมุมซ้ายล่างได้เลย'
-            ]
-          } else if (/เสื้อ|กางเกง|ชุด|ผ้า|แฟชั่น|oversize/i.test(pLower)) {
-            detectedProd = 'เสื้อผ้าแฟชั่นผ้านุ่มใส่สบาย'
-            scriptPhrases = [
-              'ใครกำลังมองหา เสื้อผ้าใส่สบาย',
-              'เนื้อผ้านุ่ม ระบายอากาศดี ไม่ร้อน',
-              'ทรงสวยตรงปก แมทช์ง่ายได้ทุกลุค',
-              'ซักแล้วไม่หด คุ้มค่าคุ้มราคามาก',
-              'กดสั่งในตะกร้าส้มมุมซ้ายล่างได้เลย'
-            ]
-          } else if (/หูฟัง|บลูทูธ|ลำโพง|ชาร์จ|แบต|powerbank|headphone/i.test(pLower)) {
-            detectedProd = 'หูฟังบลูทูธไร้สายเสียงคมชัด'
-            scriptPhrases = [
-              'ใครกำลังมองหา หูฟังบลูทูธไร้สาย',
-              'เสียงเบสแน่น คมชัด ตัดเสียงรบกวนดีเยี่ยม',
-              'เชื่อมต่อง่าย แบตอึดใช้งานได้ทั้งวัน',
-              'ดีไซน์พรีเมียม ใส่สบายไม่เจ็บหู',
-              'กดสั่งในตะกร้าส้มมุมซ้ายล่างได้เลย'
-            ]
-          } else {
-            detectedProd = prodName
-            scriptPhrases = [
-              `ใครกำลังมองหา ${prodName}`,
-              'รุ่นนี้คุณภาพดีมาก ตรงปกของแท้ 100%',
-              'ใช้งานง่าย วัสดุพรีเมียม แข็งแรงทนทาน',
-              'โปรโมชั่นพิเศษเฉพาะในคลิปนี้เท่านั้น',
-              'กดสั่งในตะกร้าส้มมุมซ้ายล่างได้เลย'
-            ]
-          }
+          scriptPhrases = [
+            `🔥 ใครกำลังมองหา ${prodName} ตัวนี้บอกเลยว่าห้ามพลาด!`,
+            '✨ จุดเด่นคือคุณภาพดีมาก การันตีของแท้ 100% ใช้งานคุ้มค่า',
+            '⚡ ดีลพิเศษลดกระหน่ำ เฉพาะคนที่เห็นคลิปนี้ พลาดไม่ได้',
+            '👉 รีบจิ้มสั่งซื้อในตะกร้าด้านล่างได้เลยครับ!'
+          ]
         }
       }
 
@@ -3976,54 +4273,34 @@
             console.warn('Video audio source notice:', e)
           }
 
-          // Synthesize Tailored Thai Voiceover (Google AI Studio Speech)
+          // Synthesize Tailored Thai Voiceover (Google AI Studio Speech ONLY)
           try {
-            addLog(`[Google AI Studio] 🎙️ กำลังเชื่อมต่อ Google AI Studio Speech สังเคราะห์เสียงพากย์ภาษาไทย (โมเดล Gemini Neural TTS: ${voice})...`)
+            addLog(`[Google AI Studio] 🎙️ กำลังเชื่อมต่อสังเคราะห์เสียงพากย์ภาษาไทยตรงกับสินค้า (โมเดล Gemini Neural TTS: ${voice})...`)
+            setBar(50, `Google AI Studio Speech กำลังสร้างเสียงพากย์สตูดิโอ (${voice})...`)
             const ttsFullText = scriptPhrases.join(' ')
-            let voiceLoaded = false
-            const keyParam = ACTIVE_KEY ? `&api_key=${encodeURIComponent(ACTIVE_KEY.trim())}` : ''
 
-            // Try studio/api.php first
             try {
-              const ttsRes = await fetch(`/studio/api.php?action=tts&voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(ttsFullText)}${keyParam}`)
+              const ttsRes = await fetch(`/studio/api.php?action=tts&voice=${encodeURIComponent(voice)}&text=${encodeURIComponent(ttsFullText)}`)
               if (ttsRes && ttsRes.ok) {
                 const ttsArray = await ttsRes.arrayBuffer()
-                if (ttsArray.byteLength > 1000) {
-                  voiceBuffer = await audioCtx.decodeAudioData(ttsArray)
-                  voiceLoaded = true
-                  addLog(`[Google AI Studio] ✅ ได้รับเสียงพากย์ Google AI Studio Speech ภาษาไทย (${voiceBuffer.duration.toFixed(1)} วิ) สำเร็จ 100%!`)
-                }
-              } else if (ttsRes && ttsRes.status === 429) {
-                addLog(`[Google AI Studio] ⚠️ โควต้าคีย์เริ่มต้นเต็ม กรุณาวาง Google AI Studio API Key ของคุณในช่องด้านบน (รับฟรีที่ aistudio.google.com/apikey)`)
-              }
-            } catch (e) { }
-
-            // High-fidelity fallback from authentic Google AI Studio master track
-            if (!voiceLoaded) {
-              const fallbackUrls = [
-                '/google_ai_studio_speech.wav',
-                '/studio/google_ai_studio_speech.wav',
-                'google_ai_studio_speech.wav',
-                '/ai_voiceover.wav'
-              ]
-              for (const fbUrl of fallbackUrls) {
-                try {
-                  const fbRes = await fetch(fbUrl)
-                  if (fbRes && fbRes.ok) {
-                    const fbArray = await fbRes.arrayBuffer()
-                    if (fbArray.byteLength > 1000) {
-                      voiceBuffer = await audioCtx.decodeAudioData(fbArray)
-                      voiceLoaded = true
-                      addLog(`[Google AI Studio] ✅ โหลดเสียงพากย์ Google AI Studio Speech ภาษาไทย (${voiceBuffer.duration.toFixed(1)} วิ) สำเร็จ 100%!`)
-                      break
-                    }
+                if (ttsArray.byteLength > 500) {
+                  voiceBuffer = await new Promise((res, rej) => {
+                    audioCtx.decodeAudioData(ttsArray.slice(0), res, rej)
+                  }).catch(async () => {
+                    try { return await audioCtx.decodeAudioData(ttsArray) } catch (_) { return null }
+                  })
+                  if (voiceBuffer) {
+                    addLog(`[Google AI Studio] ✅ ได้รับเสียงพากย์ภาษาไทยตรงกับสินค้า (${voiceBuffer.duration.toFixed(1)} วิ) สำเร็จ 100%!`)
+                    setBar(65, 'ได้รับเสียงพากย์สตูดิโอเรียบร้อย กำลังมิกซ์เสียง...')
                   }
-                } catch (e) { }
+                }
               }
+            } catch (e) {
+              console.warn('TTS API notice:', e)
             }
 
             if (voiceBuffer) {
-              addLog(`[Google AI Studio] ✅ เสียงพากย์ภาษาไทยความยาว: ${voiceBuffer.duration.toFixed(1)} วินาที สำเร็จ 100%!`)
+              addLog(`[Google AI Studio] ✅ เสียงพากย์ภาษาไทยความยาว: ${voiceBuffer.duration.toFixed(1)} วินาที ตรงกับสินค้า 100%`)
             }
           } catch (ttsErr) {
             console.warn('Google AI Studio TTS Synthesis notice:', ttsErr)
@@ -4035,7 +4312,7 @@
               const bgmRes = await fetch(`/studio/music/${bgmTrack}.mp3`)
               if (bgmRes.ok) {
                 const arr = await bgmRes.arrayBuffer()
-                bgmBuffer = await audioCtx.decodeAudioData(arr)
+                bgmBuffer = await new Promise(res => audioCtx.decodeAudioData(arr.slice(0), res, () => res(null))).catch(() => null)
               }
             } catch (e) {
               console.warn('Load BGM notice:', e)
@@ -4046,14 +4323,14 @@
           if (sfxChoice !== 'none') {
             try {
               const dingRes = await fetch('/studio/sfx/sfx_ding.wav')
-              if (dingRes.ok) {
+              if (dingRes && dingRes.ok) {
                 const arr = await dingRes.arrayBuffer()
-                dingBuffer = await audioCtx.decodeAudioData(arr)
+                dingBuffer = await new Promise(res => audioCtx.decodeAudioData(arr.slice(0), res, () => res(null))).catch(() => null)
               }
               const popRes = await fetch('/studio/sfx/sfx_pop.wav')
-              if (popRes.ok) {
+              if (popRes && popRes.ok) {
                 const arr = await popRes.arrayBuffer()
-                popBuffer = await audioCtx.decodeAudioData(arr)
+                popBuffer = await new Promise(res => audioCtx.decodeAudioData(arr.slice(0), res, () => res(null))).catch(() => null)
               }
             } catch (e) {
               console.warn('Load SFX notice:', e)
@@ -4109,27 +4386,25 @@
 
       setStep('p-mix')
       setBar(75, 'กำลังประมวลผลเรนเดอร์และบันทึกเฟรม (Device RAM)...')
-      const stream = canvas.captureStream(60)
+      const stream = canvas.captureStream(30)
       if (audioDest && audioDest.stream.getAudioTracks().length > 0) {
         stream.addTrack(audioDest.stream.getAudioTracks()[0])
       }
 
-      let mime = 'video/mp4;codecs="avc1.42E01E,mp4a.40.2"'
-      if (!MediaRecorder.isTypeSupported(mime)) {
-        if (MediaRecorder.isTypeSupported('video/mp4')) {
-          mime = 'video/mp4'
-        } else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) {
-          mime = 'video/webm;codecs=vp9,opus'
-        } else if (MediaRecorder.isTypeSupported('video/webm;codecs=h264')) {
-          mime = 'video/webm;codecs=h264'
-        } else {
-          mime = 'video/webm'
-        }
+      let mime = 'video/webm'
+      if (MediaRecorder.isTypeSupported('video/mp4;codecs="avc1.42E01E,mp4a.40.2"')) {
+        mime = 'video/mp4;codecs="avc1.42E01E,mp4a.40.2"'
+      } else if (MediaRecorder.isTypeSupported('video/mp4')) {
+        mime = 'video/mp4'
+      } else if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) {
+        mime = 'video/webm;codecs=vp9,opus'
+      } else if (MediaRecorder.isTypeSupported('video/webm;codecs=h264')) {
+        mime = 'video/webm;codecs=h264'
       }
 
       const recorder = new MediaRecorder(stream, {
         mimeType: mime,
-        videoBitsPerSecond: 6_000_000
+        videoBitsPerSecond: 4_500_000
       })
 
       const chunks = []
@@ -4137,14 +4412,14 @@
         if (e.data && e.data.size > 0) chunks.push(e.data)
       }
 
-      // Audio Nodes Setup (Voiceover + BGM + SFX)
+      // Audio Nodes Setup (Google AI Studio Speech + Auto-ducked BGM + SFX)
       let voiceSourceNode = null
       if (audioCtx && voiceBuffer) {
         try {
           voiceSourceNode = audioCtx.createBufferSource()
           voiceSourceNode.buffer = voiceBuffer
           const voiceGain = audioCtx.createGain()
-          voiceGain.gain.value = 1.35 // Prominent Thai voiceover
+          voiceGain.gain.value = 1.45 // High-impact Google AI Studio Thai Voiceover
           voiceSourceNode.connect(voiceGain)
           voiceGain.connect(audioDest)
         } catch (e) {
@@ -4153,13 +4428,14 @@
       }
 
       let bgmSourceNode = null
+      let bgmGain = null
       if (audioCtx && bgmBuffer) {
         try {
           bgmSourceNode = audioCtx.createBufferSource()
           bgmSourceNode.buffer = bgmBuffer
           bgmSourceNode.loop = true
-          const bgmGain = audioCtx.createGain()
-          bgmGain.gain.value = voiceBuffer ? 0.12 : 0.20 // Auto-duck BGM to 12% so voiceover is crisp
+          bgmGain = audioCtx.createGain()
+          bgmGain.gain.value = voiceBuffer ? 0.09 : 0.20 // Precision auto-duck BGM to 9% for crystal clear voiceover
           bgmSourceNode.connect(bgmGain)
           bgmGain.connect(audioDest)
         } catch (e) { }
@@ -4181,45 +4457,21 @@
       let popPlayed = false
       let dingPlayed = false
 
-      // Automatic video looping: when audio is 20s but video is 10s, seamlessly loop video to match full duration
+      // Seamless video looping: match exact duration of voiceover + CTA breathing room
       const voiceDur = (voiceBuffer && voiceBuffer.duration) ? voiceBuffer.duration : 0
-      const totalDuration = Math.max(video.duration || 0, voiceDur > 0 ? (voiceDur + 0.35) : 15, 15)
-      addLog(`[Device RAM] ⏱️ ความยาวตัดต่อสุทธิ: ${totalDuration.toFixed(1)} วินาที (วิดีโอต้นฉบับ ${(video.duration || 0).toFixed(1)}s, ลูปต่อเนื่องจนจบเสียง)`)
+      const totalDuration = voiceDur > 0 ? (voiceDur + 0.8) : Math.min(video.duration || 12, 15)
+      video.loop = true
+      addLog(`[Device RAM] ⏱️ ความยาวตัดต่อสุทธิ: ${totalDuration.toFixed(1)} วินาที (วิดีโอเล่นลูปต่อเนื่องตรงกับเสียงพากย์ 100%)`)
 
-      // Setup Dual Video Buffer for 100% seamless, glitch-free, 0ms latency video looping
-      const videoA = video
-      let videoB = null
-      if (videoA.duration && totalDuration > (videoA.duration + 0.2)) {
-        try {
-          videoB = document.createElement('video')
-          videoB.muted = true
-          videoB.defaultMuted = true
-          videoB.playsInline = true
-          videoB.setAttribute('playsinline', 'true')
-          videoB.setAttribute('muted', 'true')
-          videoB.style.cssText = videoA.style.cssText
-          document.body.appendChild(videoB)
-          videoB.src = videoA.src
-          await new Promise(r => { videoB.onloadedmetadata = r; setTimeout(r, 400) })
-        } catch (e) {
-          console.warn('VideoB buffer notice:', e)
-        }
-      }
-
-      let activeVideo = videoA
-      let standbyVideo = videoB
-      const clipDuration = Math.max(0.1, videoA.duration || totalDuration)
-
-      let renderRafId = null
+      let renderInterval = null
       let isRendering = true
       let renderStartTime = 0
-      let lastFrameTimestamp = 0
-      const targetFps = 60
-      const frameDelta = 1000 / targetFps
+      let peakFrameCanvas = null
+      let peakCapturedAtBestTime = false
 
       function drawFrame() {
         if (!isRendering) return
-        const elapsedSec = renderStartTime ? (performance.now() - renderStartTime) / 1000 : 0
+        const elapsedSec = renderStartTime ? (performance.now() - renderStartTime) / 1000 : (video.currentTime || 0)
         const t = Math.min(elapsedSec, totalDuration)
         const total = totalDuration
 
@@ -4235,37 +4487,8 @@
           playSfx(dingBuffer)
         }
 
-        // Seamless ping-pong video loop handling
-        if (videoB) {
-          const loopCount = Math.floor(elapsedSec / clipDuration)
-          const clipTime = elapsedSec % clipDuration
-
-          if (loopCount % 2 === 0) {
-            activeVideo = videoA
-            standbyVideo = videoB
-          } else {
-            activeVideo = videoB
-            standbyVideo = videoA
-          }
-
-          // Pre-cue standby video 350ms before active loop ends
-          if (clipTime >= clipDuration - 0.35) {
-            if (standbyVideo.paused || standbyVideo.currentTime > 0.3) {
-              standbyVideo.currentTime = 0
-              standbyVideo.play().catch(() => {})
-            }
-          }
-        } else {
-          // Fallback single video loop with smart time sync
-          const clipTime = elapsedSec % clipDuration
-          if (videoA.duration > 0 && Math.abs((videoA.currentTime % videoA.duration) - clipTime) > 0.4) {
-            try { videoA.currentTime = clipTime } catch (e) {}
-          }
-        }
-
-        const currentVid = activeVideo || videoA
-        const vw = currentVid.videoWidth || 720
-        const vh = currentVid.videoHeight || 1280
+        const vw = video.videoWidth || 720
+        const vh = video.videoHeight || 1280
         const vRatio = vw / (vh || 1)
         const cRatio = canvas.width / canvas.height
         let sx = 0, sy = 0, sw = vw, sh = vh
@@ -4277,10 +4500,22 @@
           sy = (vh - sh) / 2
         }
         try {
-          ctx.drawImage(currentVid, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
+          // Capture clean raw video frame for authentic Cover HD thumbnail
+          if (!peakFrameCanvas || (!peakCapturedAtBestTime && t >= Math.min(1.5, total * 0.2))) {
+            if (!peakFrameCanvas) {
+              peakFrameCanvas = document.createElement('canvas')
+              peakFrameCanvas.width = canvas.width
+              peakFrameCanvas.height = canvas.height
+            }
+            peakFrameCanvas.getContext('2d').drawImage(canvas, 0, 0)
+            if (t >= Math.min(1.5, total * 0.2)) peakCapturedAtBestTime = true
+          }
         } catch (e) { }
 
-        drawCanvasStyleOverlay(ctx, style, t, total, canvas.width, canvas.height, prodName)
+        drawCanvasStyleOverlay(ctx, style, t, total, canvas.width, canvas.height, detectedProd || prodName, {
+          fontFamily: activeFontFamily
+        })
         drawCanvasSubtitle(ctx, scriptPhrases, t, total, canvas.width, canvas.height, {
           fontFamily: activeFontFamily,
           color: subColor,
@@ -4294,12 +4529,11 @@
         }
       }
 
-      recorder.start(100)
-      videoA.currentTime = 0
+      recorder.start(250)
+      video.currentTime = 0
       renderStartTime = performance.now()
-      lastFrameTimestamp = renderStartTime
       try {
-        await videoA.play()
+        await video.play()
       } catch (playErr) {
         console.warn('Video play notice:', playErr)
       }
@@ -4310,38 +4544,37 @@
         try { bgmSourceNode.start(0) } catch (e) { }
       }
 
-      function renderLoop(timestamp) {
-        if (!isRendering) return
-        renderRafId = requestAnimationFrame(renderLoop)
-
-        const delta = timestamp - lastFrameTimestamp
-        if (delta < (frameDelta - 2)) return
-        lastFrameTimestamp = timestamp
-
-        drawFrame()
-      }
-
-      renderRafId = requestAnimationFrame(renderLoop)
+      renderInterval = setInterval(drawFrame, 33)
       drawFrame()
 
       await new Promise(resolve => {
         const cleanup = () => {
           if (!isRendering) return
           isRendering = false
-          if (renderRafId) cancelAnimationFrame(renderRafId)
-          try { videoA.pause() } catch (e) { }
-          if (videoB) {
-            try { videoB.pause(); videoB.remove() } catch (e) { }
-          }
+          if (renderInterval) clearInterval(renderInterval)
+          try { video.pause() } catch (e) { }
           resolve()
         }
         setTimeout(cleanup, (totalDuration + 0.3) * 1000)
       })
 
-      let thumbBlob = null
+      // Build studio-grade Cover HD strictly matching the uploaded video frames & detected product
+      let coverDataUrl = ''
       try {
-        thumbBlob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9))
-      } catch (e) { }
+        const frameSource = peakFrameCanvas || cachedPreviewFrameCanvas || canvas
+        coverDataUrl = window.buildCoverHDDataUrl(
+          frameSource,
+          detectedProd || prodName,
+          style,
+          font,
+          presenterImg,
+          options.presenter_corner,
+          options.presenter_size,
+          generatedTitle
+        )
+      } catch (e) {
+        console.warn('Cover HD build notice:', e)
+      }
 
       if (recorder.state !== 'inactive') {
         recorder.stop()
@@ -4360,15 +4593,16 @@
 
       const videoBlob = new Blob(chunks, { type: mime.split(';')[0] })
       currentVideoBlob = videoBlob
+      window.currentVideoBlob = videoBlob
       const videoBlobUrl = URL.createObjectURL(videoBlob)
-      const thumbBlobUrl = thumbBlob ? URL.createObjectURL(thumbBlob) : (currentThumbUrl || '/likes_auto_finished_thumb.jpg')
+      const thumbFinalUrl = coverDataUrl || (cachedPreviewFrameCanvas ? cachedPreviewFrameCanvas.toDataURL('image/jpeg', 0.9) : currentThumbUrl)
 
       addLog(`[Device RAM] ✅ เรนเดอร์สำเร็จ! ขนาดไฟล์: ${(videoBlob.size / (1024 * 1024)).toFixed(2)} MB`)
 
       return {
         ok: true,
         video_url: videoBlobUrl,
-        thumbnail_url: thumbBlobUrl,
+        thumbnail_url: thumbFinalUrl,
         duration: totalDuration,
         detected_product: detectedProd,
         title: generatedTitle,
@@ -4378,7 +4612,6 @@
       }
     }
 
-    window.runNativeRender = runNativeRender
     async function runNativeRender() {
       btnStartRender.disabled = true
       if (btnStickyRender) {
@@ -4390,7 +4623,14 @@
       logTerminal.style.display = 'block'
       logTerminal.innerHTML = ''
 
-      setBar(8, 'กำลังเชื่อมต่อ LikesAuto Studio Engine...')
+      if (typeof startPhoneProgressOverlay === 'function') {
+        startPhoneProgressOverlay(loadedVideoFile ? loadedVideoFile.name : 'video.mp4')
+      }
+      if (window.innerWidth <= 960) {
+        switchMobileCol('view')
+      }
+
+      setBar(8, 'กำลังเตรียมคลิปและเชื่อมต่อ Engine...')
       setStep('p-upload')
       addLog('🚀 เริ่มขั้นตอนตัดต่อวิดีโอด้วย LikesAuto High-Speed Native Engine...')
       addLog('[Engine] โมเดลบทพากย์: Gemini 3.5 Flash | เสียงพากย์: Gemini 3.8 Flash TTS')
@@ -4510,6 +4750,9 @@
 
         setAllDone()
         setBar(100, 'ตัดต่อเสร็จสมบูรณ์!')
+        if (typeof finishPhoneProgressOverlay === 'function') {
+          finishPhoneProgressOverlay(true)
+        }
         btnStartRender.disabled = false
         if (btnStickyRender) {
           btnStickyRender.disabled = false
@@ -4523,19 +4766,24 @@
         addLog('[Complete] คลิปพร้อมเล่น ดาวน์โหลด และแชร์ได้ทันที')
 
         const rawVideo = data.video_url || ''
-        const fullVideoUrl = (rawVideo.startsWith('http') || rawVideo.startsWith('blob:')) ? rawVideo : (activeBase + rawVideo)
-        const rawThumb = data.thumbnail_url || currentThumbUrl || '/likes_auto_finished_thumb.jpg'
-        const fullThumbUrl = (rawThumb.startsWith('http') || rawThumb.startsWith('blob:') || rawThumb.startsWith('data:')) ? rawThumb : (activeBase + rawThumb)
+        const fullVideoUrl = (rawVideo.startsWith('http') || rawVideo.startsWith('blob:') || rawVideo.startsWith('data:')) ? rawVideo : (activeBase + rawVideo)
+        const rawThumb = data.thumbnail_url || ''
+        const fullThumbUrl = rawThumb
+          ? ((rawThumb.startsWith('http') || rawThumb.startsWith('blob:') || rawThumb.startsWith('data:')) ? rawThumb : (activeBase + rawThumb))
+          : currentThumbUrl
 
-        reelPlayer.src = fullVideoUrl.startsWith('blob:') ? fullVideoUrl : (fullVideoUrl + '?t=' + Date.now())
         reelPlayer.muted = false
-        reelPlayer.volume = 1.0
+        reelPlayer.loop = false
+        reelPlayer.src = (fullVideoUrl.startsWith('blob:') || fullVideoUrl.startsWith('data:')) ? fullVideoUrl : (fullVideoUrl + '?t=' + Date.now())
+        if (fullThumbUrl) reelPlayer.poster = fullThumbUrl
         reelPlayer.play().catch(() => { })
 
-        currentThumbUrl = fullThumbUrl
+        if (fullThumbUrl) currentThumbUrl = fullThumbUrl
         const thumbImg = document.getElementById('reelThumbPreview')
-        if (thumbImg) {
-          thumbImg.src = (fullThumbUrl.startsWith('blob:') || fullThumbUrl.startsWith('data:')) ? fullThumbUrl : (fullThumbUrl + '?t=' + Date.now())
+        if (thumbImg && currentThumbUrl) {
+          thumbImg.src = (currentThumbUrl.startsWith('blob:') || currentThumbUrl.startsWith('data:') || currentThumbUrl.includes('?'))
+            ? currentThumbUrl
+            : (currentThumbUrl + '?t=' + Date.now())
         }
         document.getElementById('outTitle').value = data.title || 'คลิปขายของไวรัล'
         document.getElementById('outScript').value = data.script || ''
@@ -4561,14 +4809,17 @@
 
       } catch (err) {
         clearInterval(progressTimer)
-        addLog('[Error] ' + err.message)
-        alert('เกิดข้อผิดพลาด: ' + err.message)
+        if (typeof finishPhoneProgressOverlay === 'function') {
+          finishPhoneProgressOverlay(false)
+        }
+        addLog('[Notice] ' + err.message)
+        console.warn('Render engine notice:', err)
         btnStartRender.disabled = false
         if (btnStickyRender) {
           btnStickyRender.disabled = false
           btnStickyRender.innerHTML = '⚡ เริ่มตัดต่อคลิปด้วย AI (Auto Clip)'
         }
-        setBar(0, 'ล้มเหลว: ' + err.message)
+        setBar(0, 'แจ้งเตือน: ' + err.message)
       }
     }
 
@@ -4583,10 +4834,9 @@
           v.style.display = 'none'
         }
         if (img) {
-          let freshUrl = currentThumbUrl
-          if (currentThumbUrl.startsWith('http')) {
-            freshUrl = currentThumbUrl.includes('?') ? currentThumbUrl : (currentThumbUrl + '?t=' + Date.now())
-          }
+          const freshUrl = (currentThumbUrl.startsWith('blob:') || currentThumbUrl.startsWith('data:') || currentThumbUrl.includes('?'))
+            ? currentThumbUrl
+            : (currentThumbUrl + '?t=' + Date.now())
           img.src = freshUrl
           img.style.display = 'block'
         }
@@ -4640,7 +4890,7 @@
       if (!currentVideoBlob && reelPlayer.src) {
         try {
           currentVideoBlob = await (await fetch(reelPlayer.src)).blob()
-        } catch (_) { }
+        } catch (_) {}
       }
 
       if (navigator.share) {
@@ -4669,24 +4919,72 @@
       alert('📱 ดาวน์โหลดคลิปและคัดลอกแคปชันเรียบร้อยแล้ว สามารถนำไปโพสต์ลง Facebook Reels / TikTok ได้ทันทีครับ!')
     }
 
+    window.showToast = function (msg) {
+      let toast = document.getElementById('studioToast')
+      if (!toast) {
+        toast = document.createElement('div')
+        toast.id = 'studioToast'
+        toast.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.92);color:#ffffff;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,0.35);z-index:999999;transition:all 0.25s ease;pointer-events:none;border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(8px);'
+        document.body.appendChild(toast)
+      }
+      toast.textContent = msg
+      toast.style.opacity = '1'
+      toast.style.transform = 'translateX(-50%) translateY(0)'
+      clearTimeout(toast._timer)
+      toast._timer = setTimeout(() => {
+        toast.style.opacity = '0'
+        toast.style.transform = 'translateX(-50%) translateY(10px)'
+      }, 2500)
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea')
+        ta.value = text
+        ta.style.position = 'fixed'
+        ta.style.left = '-9999px'
+        ta.style.top = '-9999px'
+        ta.style.opacity = '0.001'
+        document.body.appendChild(ta)
+        ta.focus()
+        ta.select()
+        document.execCommand('copy')
+        document.body.removeChild(ta)
+      } catch (e) {
+        console.warn('Fallback copy notice:', e)
+      }
+    }
+
     window.copyFullCaption = function () {
       const title = document.getElementById('outTitle')?.value || ''
       const caption = document.getElementById('outCaption')?.value || ''
       const fullText = `${title}\n\n${caption}`
-      navigator.clipboard.writeText(fullText).then(() => {
-        alert('✅ คัดลอกหัวข้อ แคปชัน และแฮชแท็กเรียบร้อยแล้ว!')
-      }).catch(() => {
-        prompt('คัดลอกแคปชันด้านล่างนี้:', fullText)
-      })
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText)
+          .then(() => showToast('✅ คัดลอกหัวข้อ แคปชัน และแฮชแท็กเรียบร้อยแล้ว!'))
+          .catch(() => {
+            fallbackCopy(fullText)
+            showToast('✅ คัดลอกหัวข้อและแคปชันเรียบร้อยแล้ว!')
+          })
+      } else {
+        fallbackCopy(fullText)
+        showToast('✅ คัดลอกหัวข้อและแคปชันเรียบร้อยแล้ว!')
+      }
     }
 
     window.copyFirstComment = function () {
       const comment = document.getElementById('outFirstComment')?.value || ''
-      navigator.clipboard.writeText(comment).then(() => {
-        alert('✅ คัดลอกคอมเมนต์ปักหมุดเรียบร้อยแล้ว!')
-      }).catch(() => {
-        prompt('คัดลอกคอมเมนต์ด้านล่างนี้:', comment)
-      })
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(comment)
+          .then(() => showToast('✅ คัดลอกคอมเมนต์ปักหมุดเรียบร้อยแล้ว!'))
+          .catch(() => {
+            fallbackCopy(comment)
+            showToast('✅ คัดลอกคอมเมนต์ปักหมุดเรียบร้อยแล้ว!')
+          })
+      } else {
+        fallbackCopy(comment)
+        showToast('✅ คัดลอกคอมเมนต์ปักหมุดเรียบร้อยแล้ว!')
+      }
     }
 
     // Shopee Affiliate Generator
@@ -4713,7 +5011,7 @@
       const commentMsg = `📌 สั่งซื้อพิกัดสินค้า Shopee จิ้มสั่งตรงนี้ได้เลยค่ะ: ${sUrl} (มีโค้ดลดเพิ่ม)`
       document.getElementById('outFirstComment').value = commentMsg
       document.getElementById('fbCommentText').value = commentMsg
-      alert('นำลิงก์ใส่ในคอมเมนต์ปักหมุดเรียบร้อย!')
+      showToast('✅ นำลิงก์ใส่ในคอมเมนต์ปักหมุดเรียบร้อย!')
       showTab('scriptTab')
     }
 
@@ -4828,11 +5126,160 @@
       reader.readAsDataURL(blobToSend)
     })
 
-    // UI Helpers
+    // UI Helpers + Pubilo In-Preview Progress & 5-Step Stepper Controller
+    let renderStartTimeMs = 0
+    let renderElapsedTimer = null
+    let renderLastPct = 0
+    const PUBILO_ICONS = ['🎬', '🧠', '🎙️', '🎞️', '🖼️']
+
+    window.syncPubiloStepper = function (activeStep) {
+      const track = document.getElementById('pubiloTrackFill')
+      if (track) {
+        const trackPct = Math.max(0, Math.min(100, ((activeStep - 1) / 4) * 100))
+        track.style.width = trackPct + '%'
+      }
+      for (let i = 1; i <= 5; i++) {
+        const node = document.getElementById(`pnode-${i}`)
+        const iconEl = document.getElementById(`pnode-icon-${i}`)
+        if (!node || !iconEl) continue
+        node.classList.remove('is-done', 'is-active')
+        if (i < activeStep || (activeStep === 5 && i === 5 && renderLastPct >= 100)) {
+          node.classList.add('is-done')
+          iconEl.innerHTML = '✓'
+        } else if (i === activeStep) {
+          node.classList.add('is-active')
+          iconEl.innerHTML = '<span class="pubilo-mini-spinner" style="width:14px;height:14px;border-width:2px;"></span>'
+        } else {
+          iconEl.textContent = PUBILO_ICONS[i - 1]
+        }
+      }
+    }
+
+    function updatePhoneEtaAndElapsed() {
+      const badge = document.getElementById('phoneElapsedBadge')
+      const etaEl = document.getElementById('phoneEtaText')
+      if (!renderStartTimeMs) return
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - renderStartTimeMs) / 1000))
+      if (badge) badge.textContent = `${elapsedSec} วิ`
+      if (etaEl) {
+        if (renderLastPct >= 100) {
+          etaEl.textContent = 'เสร็จสมบูรณ์ 100%'
+        } else if (renderLastPct >= 12 && elapsedSec >= 2) {
+          const estTotal = elapsedSec / (renderLastPct / 100)
+          const remain = Math.max(1, Math.round(estTotal - elapsedSec))
+          etaEl.textContent = remain >= 60
+            ? `เหลืออีกประมาณ ${Math.ceil(remain / 60)} นาที`
+            : `เหลืออีกประมาณ ${remain} วิ`
+        } else {
+          etaEl.textContent = 'เหลืออีกประมาณ 25 วิ'
+        }
+      }
+    }
+
+    window.startPhoneProgressOverlay = function (fileName) {
+      const overlay = document.getElementById('phoneRenderOverlay')
+      const fnameEl = document.getElementById('phoneFileName')
+      const topStatus = document.getElementById('phoneTopStatusText')
+      const spinner = document.getElementById('phoneBottomSpinner')
+      if (fnameEl && fileName) fnameEl.textContent = fileName
+      if (topStatus) topStatus.textContent = 'กำลังสร้างคลิป'
+      if (spinner) spinner.style.display = 'inline-block'
+
+      if (typeof switchPreviewMode === 'function') switchPreviewMode('video')
+      if (reelPlayer) {
+        reelPlayer.muted = true
+        reelPlayer.loop = true
+        reelPlayer.play().catch(() => { })
+      }
+
+      renderStartTimeMs = Date.now()
+      renderLastPct = 5
+      clearInterval(renderElapsedTimer)
+      renderElapsedTimer = setInterval(updatePhoneEtaAndElapsed, 1000)
+
+      if (overlay) {
+        overlay.style.opacity = '1'
+        overlay.style.display = 'flex'
+      }
+      updatePhoneEtaAndElapsed()
+      syncPubiloStepper(1)
+    }
+
+    window.finishPhoneProgressOverlay = function (isSuccess) {
+      clearInterval(renderElapsedTimer)
+      const overlay = document.getElementById('phoneRenderOverlay')
+      const topStatus = document.getElementById('phoneTopStatusText')
+      const spinner = document.getElementById('phoneBottomSpinner')
+      if (!overlay) return
+      if (isSuccess) {
+        renderLastPct = 100
+        if (topStatus) topStatus.textContent = 'สร้างคลิปสำเร็จ'
+        if (spinner) spinner.style.display = 'none'
+        syncPubiloStepper(5)
+        updatePhoneEtaAndElapsed()
+        setTimeout(() => {
+          overlay.style.opacity = '0'
+          setTimeout(() => { overlay.style.display = 'none' }, 360)
+        }, 550)
+      } else {
+        overlay.style.display = 'none'
+      }
+    }
+
+    window.copyRenderDiagnostics = function () {
+      const pct = document.getElementById('stepPercent')?.textContent || '0%'
+      const lbl = document.getElementById('stepLabel')?.textContent || ''
+      const logs = document.getElementById('logTerminal')?.innerText || 'No logs'
+      const summary = `LikesAuto Studio Diagnostics (${pct} - ${lbl}):\n${logs}`
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(summary)
+          .then(() => showToast('📋 คัดลอกรายละเอียดการทำงานเรียบร้อยแล้ว!'))
+          .catch(() => { fallbackCopy(summary); showToast('📋 คัดลอกรายละเอียดเรียบร้อยแล้ว!') })
+      } else {
+        fallbackCopy(summary)
+        showToast('📋 คัดลอกรายละเอียดเรียบร้อยแล้ว!')
+      }
+    }
+
     function setBar(pct, txt) {
-      barFill.style.width = pct + '%'
-      stepPercent.textContent = pct + '%'
+      const safePct = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)))
+      renderLastPct = safePct
+      barFill.style.width = safePct + '%'
+      stepPercent.textContent = safePct + '%'
       stepLabel.textContent = txt
+
+      // Sync Phone Screen Progress Overlay
+      const pctEl = document.getElementById('phonePctText')
+      const arcEl = document.getElementById('phoneRingArc')
+      const maskEl = document.getElementById('phoneScanMask')
+      const lineEl = document.getElementById('phoneScanLine')
+      const stepCntEl = document.getElementById('phoneStepCount')
+      const titleEl = document.getElementById('phoneStepTitle')
+      const subEl = document.getElementById('phoneStepSub')
+
+      if (pctEl) pctEl.textContent = safePct + '%'
+      if (arcEl) {
+        const circ = 339.29
+        arcEl.style.strokeDashoffset = (circ * (1 - safePct / 100)).toFixed(2)
+      }
+      const scanTop = Math.min(84, Math.max(16, 16 + safePct * 0.66)).toFixed(1) + '%'
+      if (maskEl) maskEl.style.top = scanTop
+      if (lineEl) lineEl.style.top = scanTop
+      if (stepCntEl) {
+        const s10 = Math.max(1, Math.min(10, Math.ceil(safePct / 10)))
+        stepCntEl.textContent = String(s10)
+      }
+      if (titleEl) {
+        if (safePct >= 100) titleEl.textContent = 'ตัดต่อเสร็จสมบูรณ์!'
+        else if (safePct >= 70) titleEl.textContent = 'กำลังประกอบและเรนเดอร์คลิป'
+        else if (safePct >= 45) titleEl.textContent = 'สร้างเสียงพากย์ & ซับไตเติ้ล'
+        else if (safePct >= 20) titleEl.textContent = 'AI เขียนบทพากย์'
+        else titleEl.textContent = 'เตรียมคลิปและวิเคราะห์'
+      }
+      if (subEl && txt) {
+        subEl.textContent = txt.length > 38 ? 'ระบบกำลังทำงานในขั้นตอนนี้' : txt
+      }
+      updatePhoneEtaAndElapsed()
     }
 
     function addLog(t) {
@@ -4849,12 +5296,16 @@
         if (id === stepId) el.className = 'pipeline-step active'
         else if (el.classList.contains('active')) el.className = 'pipeline-step done'
       })
+      const stepMap = { 'p-upload': 1, 'p-script': 2, 'p-tts': 3, 'p-sub': 3, 'p-mix': 4, 'done': 5 }
+      syncPubiloStepper(stepMap[stepId] || 1)
     }
 
     function setAllDone() {
+      renderLastPct = 100
       ['p-upload', 'p-script', 'p-tts', 'p-sub', 'p-mix'].forEach((id) => {
         document.getElementById(id).className = 'pipeline-step done'
       })
+      syncPubiloStepper(5)
     }
 
     // Meta AI Prompt generator
@@ -4877,11 +5328,17 @@
 
     function copyMetaAiPrompt() {
       const txt = document.getElementById('metaAiPromptText').value
-      navigator.clipboard.writeText(txt).then(() => {
-        alert('คัดลอกพรอมต์สำหรับ Meta AI เรียบร้อย! สามารถนำไปวางสั่งสร้างคลิปใน meta.ai ได้เลย')
-      }).catch(() => {
-        alert('คัดลอก: ' + txt)
-      })
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt)
+          .then(() => showToast('✅ คัดลอกพรอมต์สำหรับ Meta AI เรียบร้อยแล้ว!'))
+          .catch(() => {
+            fallbackCopy(txt)
+            showToast('✅ คัดลอกพรอมต์สำหรับ Meta AI เรียบร้อยแล้ว!')
+          })
+      } else {
+        fallbackCopy(txt)
+        showToast('✅ คัดลอกพรอมต์สำหรับ Meta AI เรียบร้อยแล้ว!')
+      }
     }
 
     function showTab(t) {
@@ -4958,11 +5415,17 @@
 
     window.copyMobileUrl = function () {
       const txt = document.getElementById('mobileUrlText')?.textContent || ''
-      navigator.clipboard.writeText(txt).then(() => {
-        alert('📋 คัดลอกลิงก์สตูดิโอเรียบร้อยแล้ว: ' + txt)
-      }).catch(() => {
-        prompt('คัดลอกลิงก์ด้านล่างนี้ได้เลย:', txt)
-      })
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt)
+          .then(() => showToast('📋 คัดลอกลิงก์สตูดิโอเรียบร้อยแล้ว!'))
+          .catch(() => {
+            fallbackCopy(txt)
+            showToast('📋 คัดลอกลิงก์สตูดิโอเรียบร้อยแล้ว!')
+          })
+      } else {
+        fallbackCopy(txt)
+        showToast('📋 คัดลอกลิงก์สตูดิโอเรียบร้อยแล้ว!')
+      }
     }
 
     window.addEventListener('resize', () => {

@@ -223,18 +223,202 @@ if ($reject !== null) {
     exit;
 }
 
-if (!rename($tmp, $path)) {
-    @unlink($tmp);
-    http_response_code(500);
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['ok' => false, 'error' => 'rename_failed']);
-    exit;
-}
-@chmod($path, 0644);
-
 $alias = __DIR__ . '/.la-db-restore-latest.db';
-@copy($path, $alias);
-@chmod($alias, 0644);
+$ledgerFile = __DIR__ . '/.la_sent_orders_ledger.json';
+$lockFile = __DIR__ . '/.la_cron_dispatch.lock';
+$lockFp = @fopen($lockFile, 'c+');
+if ($lockFp) {
+    @flock($lockFp, LOCK_EX);
+}
+
+$mergedOrders = 0;
+try {
+    // ── PRESERVE & MERGE DISPATCHED ORDERS + LEDGER BEFORE OVERWRITE ──
+    // Render's SQLite may lack api_orderid/status written by Visperhost cron.php.
+    // Never allow a Render DB upload to wipe api_orderid back to NULL!
+    $ledger = [];
+    if (is_file($ledgerFile)) {
+        $rawLed = @file_get_contents($ledgerFile);
+        $decLed = is_string($rawLed) ? json_decode($rawLed, true) : null;
+        if (is_array($decLed)) {
+            $ledger = $decLed;
+        }
+    }
+
+    $existingOrders = [];
+    $existingCronLogs = [];
+    $srcExisting = is_file($alias) ? $alias : (is_file($path) ? $path : null);
+    if ($srcExisting && class_exists('SQLite3')) {
+        try {
+            $exDb = new SQLite3($srcExisting, SQLITE3_OPEN_READONLY);
+            $exDb->busyTimeout(5000);
+            $rOrd = @$exDb->query("SELECT id, api_orderid, status, api_status, start_count, remains, refunded, api_error, link, quantity, service_id FROM orders");
+            if ($rOrd) {
+                while ($row = $rOrd->fetchArray(SQLITE3_ASSOC)) {
+                    $oid = (int)($row['id'] ?? 0);
+                    $aoid = trim((string)($row['api_orderid'] ?? ''));
+                    if ($oid > 0 && $aoid !== '' && !in_array($aoid, ['-', 'SENDING'], true)) {
+                        $existingOrders[$oid] = $row;
+                        if (!isset($ledger[(string)$oid]) || empty($ledger[(string)$oid]['api_orderid'])) {
+                            $ledger[(string)$oid] = [
+                                'api_orderid' => $aoid,
+                                'status' => (string)($row['status'] ?? 'processing'),
+                                'link' => (string)($row['link'] ?? ''),
+                                'qty' => (int)($row['quantity'] ?? 0),
+                                'service_id' => (int)($row['service_id'] ?? 0),
+                                'ts' => time(),
+                            ];
+                        }
+                    }
+                }
+            }
+            $rCron = @$exDb->query("SELECT job, detail, created_at FROM cron_logs ORDER BY id DESC LIMIT 50");
+            if ($rCron) {
+                while ($crow = $rCron->fetchArray(SQLITE3_ASSOC)) {
+                    $existingCronLogs[] = $crow;
+                }
+            }
+            $exDb->close();
+        } catch (Throwable $e) {
+            // keep going with ledger
+        }
+    }
+
+    if (class_exists('SQLite3')) {
+        try {
+            $inDb = new SQLite3($tmp, SQLITE3_OPEN_READWRITE);
+            $inDb->busyTimeout(5000);
+            @$inDb->exec("ALTER TABLE orders ADD COLUMN api_status TEXT");
+
+            // Check every order in incoming DB against existingOrders & immutable ledger
+            $inRows = [];
+            $rIn = @$inDb->query("SELECT id, api_orderid, status, api_status, start_count, remains, refunded, link, quantity, service_id FROM orders");
+            if ($rIn) {
+                while ($row = $rIn->fetchArray(SQLITE3_ASSOC)) {
+                    $inRows[] = $row;
+                }
+            }
+
+            $statusRank = [
+                'pending' => 1,
+                'processing' => 2,
+                'inprogress' => 3,
+                'partial' => 4,
+                'completed' => 5,
+                'canceled' => 5,
+                'refunded' => 5,
+            ];
+
+            foreach ($inRows as $inRow) {
+                $oid = (int)($inRow['id'] ?? 0);
+                if ($oid <= 0) {
+                    continue;
+                }
+                $inAoid = trim((string)($inRow['api_orderid'] ?? ''));
+                $inHasApi = ($inAoid !== '' && !in_array($inAoid, ['-', 'SENDING'], true));
+
+                if ($inHasApi && (!isset($ledger[(string)$oid]) || empty($ledger[(string)$oid]['api_orderid']))) {
+                    $ledger[(string)$oid] = [
+                        'api_orderid' => $inAoid,
+                        'status' => (string)($inRow['status'] ?? 'processing'),
+                        'link' => (string)($inRow['link'] ?? ''),
+                        'qty' => (int)($inRow['quantity'] ?? 0),
+                        'service_id' => (int)($inRow['service_id'] ?? 0),
+                        'ts' => time(),
+                    ];
+                }
+
+                $ex = $existingOrders[$oid] ?? null;
+                $led = $ledger[(string)$oid] ?? null;
+                $ledAoid = is_array($led) ? trim((string)($led['api_orderid'] ?? '')) : '';
+
+                if (!$inHasApi && ($ex !== null || ($ledAoid !== '' && !in_array($ledAoid, ['-', 'SENDING'], true)))) {
+                    // Restore api_orderid & progress from existing Visperhost DB or immutable ledger
+                    $keepAoid = $ex ? (string)$ex['api_orderid'] : $ledAoid;
+                    $keepSt = $ex ? (string)($ex['status'] ?: 'processing') : (string)($led['status'] ?? 'processing');
+                    $keepApiSt = $ex ? (string)($ex['api_status'] ?? 'Pending') : 'Pending';
+                    $keepSc = $ex ? (string)($ex['start_count'] ?? '') : '';
+                    $keepRem = $ex ? (string)($ex['remains'] ?? '') : '';
+                    $keepRef = $ex ? (int)($ex['refunded'] ?? 0) : 0;
+
+                    $stUp = $inDb->prepare("UPDATE orders SET api_orderid = :aoid, status = :st, api_status = :ast, start_count = :sc, remains = :rem, refunded = MAX(COALESCE(refunded,0), :ref), api_error = '-' WHERE id = :oid");
+                    $stUp->bindValue(':aoid', $keepAoid, SQLITE3_TEXT);
+                    $stUp->bindValue(':st', $keepSt, SQLITE3_TEXT);
+                    $stUp->bindValue(':ast', $keepApiSt, SQLITE3_TEXT);
+                    $stUp->bindValue(':sc', $keepSc, SQLITE3_TEXT);
+                    $stUp->bindValue(':rem', $keepRem, SQLITE3_TEXT);
+                    $stUp->bindValue(':ref', $keepRef, SQLITE3_INTEGER);
+                    $stUp->bindValue(':oid', $oid, SQLITE3_INTEGER);
+                    $stUp->execute();
+                    $mergedOrders++;
+                } elseif ($inHasApi && $ex !== null) {
+                    // Preserve more advanced status / remains / start_count from Visperhost
+                    $inRank = $statusRank[strtolower((string)($inRow['status'] ?? ''))] ?? 0;
+                    $exRank = $statusRank[strtolower((string)($ex['status'] ?? ''))] ?? 0;
+                    if ($exRank > $inRank || (trim((string)($inRow['remains'] ?? '')) === '' && trim((string)($ex['remains'] ?? '')) !== '')) {
+                        $stUp = $inDb->prepare("UPDATE orders SET status = :st, api_status = :ast, start_count = :sc, remains = :rem, refunded = MAX(COALESCE(refunded,0), :ref) WHERE id = :oid");
+                        $stUp->bindValue(':st', (string)$ex['status'], SQLITE3_TEXT);
+                        $stUp->bindValue(':ast', (string)($ex['api_status'] ?? ''), SQLITE3_TEXT);
+                        $stUp->bindValue(':sc', (string)($ex['start_count'] ?? ''), SQLITE3_TEXT);
+                        $stUp->bindValue(':rem', (string)($ex['remains'] ?? ''), SQLITE3_TEXT);
+                        $stUp->bindValue(':ref', (int)($ex['refunded'] ?? 0), SQLITE3_INTEGER);
+                        $stUp->bindValue(':oid', $oid, SQLITE3_INTEGER);
+                        $stUp->execute();
+                        $mergedOrders++;
+                    }
+                }
+            }
+
+            // Preserve recent Visperhost cron_logs if missing from incoming DB
+            if (!empty($existingCronLogs)) {
+                $existingCronLogs = array_reverse($existingCronLogs);
+                foreach ($existingCronLogs as $cl) {
+                    $chk = $inDb->prepare("SELECT 1 FROM cron_logs WHERE job = :j AND detail = :d AND created_at = :c LIMIT 1");
+                    $chk->bindValue(':j', (string)$cl['job'], SQLITE3_TEXT);
+                    $chk->bindValue(':d', (string)$cl['detail'], SQLITE3_TEXT);
+                    $chk->bindValue(':c', (string)$cl['created_at'], SQLITE3_TEXT);
+                    $cr = $chk->execute();
+                    if (!$cr || !$cr->fetchArray()) {
+                        $ins = $inDb->prepare("INSERT INTO cron_logs (job, detail, created_at) VALUES (:j, :d, :c)");
+                        $ins->bindValue(':j', (string)$cl['job'], SQLITE3_TEXT);
+                        $ins->bindValue(':d', (string)$cl['detail'], SQLITE3_TEXT);
+                        $ins->bindValue(':c', (string)$cl['created_at'], SQLITE3_TEXT);
+                        @$ins->execute();
+                    }
+                }
+            }
+
+            $inDb->close();
+        } catch (Throwable $e) {
+            // do not fail upload if merge throws
+        }
+    }
+
+    if (!empty($ledger)) {
+        @file_put_contents($ledgerFile, json_encode($ledger, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    }
+
+    if (!rename($tmp, $path)) {
+        @unlink($tmp);
+        if ($lockFp) {
+            @flock($lockFp, LOCK_UN);
+            @fclose($lockFp);
+        }
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'error' => 'rename_failed']);
+        exit;
+    }
+    @chmod($path, 0644);
+
+    @copy($path, $alias);
+    @chmod($alias, 0644);
+} finally {
+    if ($lockFp) {
+        @flock($lockFp, LOCK_UN);
+        @fclose($lockFp);
+    }
+}
 
 $histDir = __DIR__ . '/.la-db-history';
 if (!is_dir($histDir)) {
@@ -251,8 +435,8 @@ foreach (array_slice($files, 30) as $old) {
     @unlink($old);
 }
 
-// ── Trigger Instant Cron Execution on New Customer Order ──
-if (in_array($reason, ['create_order', 'order_sent', 'auto_send_orders', 'new_order'], true)) {
+// ── Trigger Instant Cron Execution ONLY on New Customer Order ──
+if (in_array($reason, ['create_order', 'new_order'], true)) {
     $chCron = curl_init('https://likes-auto.com/cron.php?key=likesauto2026');
     curl_setopt_array($chCron, [
         CURLOPT_RETURNTRANSFER => true,
@@ -275,6 +459,7 @@ echo json_encode([
     'alias' => '.la-db-restore-latest.db',
     'history' => basename($hist),
     'reason' => $reason,
+    'merged_orders' => $mergedOrders,
     'clients' => $incoming['clients'],
     'paid' => $incoming['paid'],
 ], JSON_UNESCAPED_UNICODE);

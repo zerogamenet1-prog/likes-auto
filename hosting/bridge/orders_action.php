@@ -157,9 +157,19 @@ function la_handle_admin_order_action(string $path, string $method): void {
             exit;
         }
 
+        $ledgerFile = __DIR__ . '/.la_sent_orders_ledger.json';
+        $ledger = [];
+        if (is_file($ledgerFile)) {
+            $rawLed = @file_get_contents($ledgerFile);
+            $decLed = is_string($rawLed) ? json_decode($rawLed, true) : null;
+            if (is_array($decLed)) $ledger = $decLed;
+        }
+
         $existingApi = trim((string)($order['api_orderid'] ?? ''));
-        if (!empty($existingApi) && !in_array($existingApi, ['-', 'SENDING'], true) && in_array(strtolower((string)$order['status']), ['processing', 'inprogress', 'completed'], true)) {
-            header('Location: /admin/orders?err=' . urlencode('ออเดอร์ #' . $oid . ' ถูกส่งไปผู้ให้บริการแล้ว (API #' . $existingApi . ') หากต้องการอัปเดตกรุณากดปุ่ม "ดึงสถานะ" แทน'), true, 303);
+        $ledApi = trim((string)($ledger[(string)$oid]['api_orderid'] ?? ''));
+        $effectiveApi = (!empty($existingApi) && !in_array($existingApi, ['-', 'SENDING', 'TIMEOUT'], true)) ? $existingApi : $ledApi;
+        if (!empty($effectiveApi) && !in_array($effectiveApi, ['-', 'SENDING', 'TIMEOUT'], true)) {
+            header('Location: /admin/orders?err=' . urlencode('ออเดอร์ #' . $oid . ' ถูกส่งไปผู้ให้บริการแล้ว (API #' . $effectiveApi . ') ป้องกันการส่งซ้ำ กรุณากดปุ่ม "ดึงสถานะ" แทน'), true, 303);
             exit;
         }
 
@@ -192,6 +202,15 @@ function la_handle_admin_order_action(string $path, string $method): void {
                 $stUp->execute();
                 $syncDb();
             }
+            $ledger[(string)$oid] = [
+                'api_orderid' => (string)$apiOid,
+                'status' => 'processing',
+                'link' => $link,
+                'qty' => $qty,
+                'service_id' => (int)($order['service_id'] ?? 0),
+                'ts' => time(),
+            ];
+            @file_put_contents($ledgerFile, json_encode($ledger, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), LOCK_EX);
 
             $overrides[$oid] = array_merge($overrides[$oid] ?? [], [
                 'api_id' => (string)$apiOid,

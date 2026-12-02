@@ -1579,6 +1579,21 @@ def create_order(client, service_id, link, quantity, comments=None):
     if float(user["balance"] or 0) < charge:
         return None, "ยอดเงินไม่พอ กรุณาเติมเงิน"
     con = connect()
+    # 15-second customer double-click / double-submit guard
+    recent_dup = con.execute(
+        """
+        SELECT id FROM orders
+        WHERE client = ? AND service_id = ? AND link = ? AND quantity = ?
+          AND created_at >= datetime('now', '-15 seconds')
+        ORDER BY id DESC LIMIT 1
+        """,
+        (client, svc.get("id"), link, qty),
+    ).fetchone()
+    if recent_dup:
+        dup_oid = recent_dup["id"]
+        con.close()
+        return dup_oid, None
+
     con.execute("UPDATE clients SET balance = balance - ? WHERE username=?", (charge, client))
     cur = con.execute(
         "INSERT INTO orders (client,service,link,quantity,charge,status,created_at,provider_id,service_id,comments) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -1588,25 +1603,22 @@ def create_order(client, service_id, link, quantity, comments=None):
     oid = cur.lastrowid
     con.close()
     add_log("สั่งซื้อ #%s" % oid, "-")
-    try:
-        from db_backup import schedule_backup
-        schedule_backup("create_order")
-    except Exception:
-        pass
-    # ── Auto-Dispatch to Provider API Immediately ──
-    try:
-        from cron_jobs import send_one_order
-        ok, msg = send_one_order(oid)
-        if ok:
+    # ── Single Dispatch Authority (Visperhost cron.php) ──
+    # Flush DB immediately to Visperhost db-put.php, which preserves all existing
+    # api_orderid values and triggers cron.php ONCE under an exclusive mutex + ledger.
+    # Render NEVER dispatches directly to upstream providers to prevent dual-dispatch races.
+    def _flush_and_dispatch():
+        try:
+            from db_backup import flush_backup_now
+            flush_backup_now("create_order")
+        except Exception:
             try:
-                from db_backup import flush_backup_now
-                flush_backup_now("order_sent")
+                from db_backup import schedule_backup
+                schedule_backup("create_order")
             except Exception:
                 pass
-        else:
-            dispatch_order_async(oid)
-    except Exception:
-        dispatch_order_async(oid)
+    import threading
+    threading.Thread(target=_flush_and_dispatch, daemon=True, name="la_flush_order_%s" % oid).start()
 
     return oid, None
 

@@ -158,14 +158,9 @@ def start_auto_worker():
         last_heavy_check = 0.0
         while True:
             try:
-                from cron_jobs import send_orders, check_statuses
-                sent, errors = send_orders()
-                if sent > 0:
-                    try:
-                        from db_backup import flush_backup_now
-                        flush_backup_now("auto_send_orders")
-                    except Exception:
-                        pass
+                # Single Dispatch Authority: Visperhost cron.php is the ONLY order dispatcher.
+                # Render background worker only syncs statuses and runs maintenance.
+                from cron_jobs import check_statuses
                 check_statuses()
                 now_ts = time.time()
                 if now_ts - last_heavy_check > 600:

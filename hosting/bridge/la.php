@@ -1103,6 +1103,39 @@ if ($code === 200 && strpos($path, '/admin/services') === 0 && stripos($respBody
             if (preg_match('/1 USD = ([\d\.]+) บาท/', $respBody, $mRate)) {
                 $patchHtml = str_replace('1 USD = 35.0 บาท', '1 USD = ' . $mRate[1] . ' บาท', $patchHtml);
             }
+            // Inject real live profit_percent and total active service count from Visperhost SQLite
+            $livePct = null;
+            $liveTotalSvc = 0;
+            $svcDbPaths = [
+                __DIR__ . '/.la-db-restore-latest.db',
+                __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db',
+            ];
+            foreach ($svcDbPaths as $sdp) {
+                if (file_exists($sdp) && class_exists('SQLite3')) {
+                    try {
+                        $sdb = new SQLite3($sdp, SQLITE3_OPEN_READONLY);
+                        $sdb->busyTimeout(3000);
+                        $pVal = @$sdb->querySingle("SELECT value FROM settings WHERE key='profit_percent' LIMIT 1");
+                        if (is_numeric($pVal)) {
+                            $livePct = (float)$pVal;
+                        }
+                        $tVal = @$sdb->querySingle("SELECT COUNT(*) FROM services WHERE status='active'");
+                        if (is_numeric($tVal)) {
+                            $liveTotalSvc = (int)$tVal;
+                        }
+                        $sdb->close();
+                    } catch (\Throwable $e) {}
+                    break;
+                }
+            }
+            if ($livePct !== null) {
+                $pctStr = (floor($livePct) == $livePct) ? (string)(int)$livePct : (string)$livePct;
+                $patchHtml = str_replace('บวกกำไรระบบ: +100%', 'บวกกำไรระบบ: +' . $pctStr . '%', $patchHtml);
+                $patchHtml = str_replace('name="percent" value="100"', 'name="percent" value="' . $pctStr . '"', $patchHtml);
+            }
+            if ($liveTotalSvc > 0) {
+                $patchHtml = str_replace('id="svc-unified-rate-form"', 'id="svc-unified-rate-form" data-total-all="' . $liveTotalSvc . '"', $patchHtml);
+            }
             $rStart = strpos($respBody, '<section class="adm-card svc-rate-card">');
             $rEnd = strpos($respBody, '</section>', $rStart);
             if ($rStart !== false && $rEnd !== false) {

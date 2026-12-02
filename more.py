@@ -934,6 +934,11 @@ async def service_bulk_rate(request: Request, ids: str = Form(""), percent: floa
     if sid_list:
         apply_rates_from_cost(percent, fixed, sid_list)
         save_settings({"profit_percent": str(percent)})
+        try:
+            from db_backup import flush_backup_now
+            flush_backup_now("admin")
+        except Exception:
+            pass
     return RedirectResponse("/admin/services", status_code=303)
 
 
@@ -945,6 +950,11 @@ async def service_bulk_rate_all(request: Request, percent: float = Form(0), fixe
     count = apply_rates_from_cost(percent, fixed, None)
     save_settings({"profit_percent": str(percent)})
     add_log("ปรับราคาจากต้นทุน %s%% ทั้งร้าน %s รายการ" % (percent, count), request.client.host if request.client else "-")
+    try:
+        from db_backup import flush_backup_now
+        flush_backup_now("admin")
+    except Exception:
+        pass
     return RedirectResponse("/admin/services?ok=priced&n=%s" % count, status_code=303)
 
 

@@ -715,7 +715,7 @@ if ($forceCatalog || (time() - $lastCatSync) >= 86400) {
             if (is_array($svcList) && count($svcList) > 500 && isset($svcList[0]['service'])) {
                 $usdRate = (float)(@$db->querySingle("SELECT value FROM settings WHERE key='usd_rate' LIMIT 1") ?: 35.0);
                 if ($usdRate <= 10) $usdRate = 35.0;
-                $markupPct = (float)(@$db->querySingle("SELECT value FROM settings WHERE key='price_markup_pct' LIMIT 1") ?: 150.0);
+                $markupPct = (float)(@$db->querySingle("SELECT value FROM settings WHERE key='profit_percent' LIMIT 1") ?: 150.0);
                 $deadWords = ['not working', 'disabled', 'do not order', 'dont order', "don't order", 'out of stock', 'service closed', 'temporary off', 'temp off', 'prank', 'maintenance', 'unavailable', 'test service', 'can fully drop'];
                 $blacklisted = ['4107' => true, '2989' => true, '8217' => true, '8218' => true, '10321' => true, '10330' => true];
 

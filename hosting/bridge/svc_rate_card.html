@@ -385,8 +385,13 @@
 (function(){
   window.masterScope = 'all';
 
-  // Count items from table
+  // Count total services in entire shop (not just current 80-row page)
   function countAllServices() {
+    var form = document.getElementById('svc-unified-rate-form');
+    if (form && form.getAttribute('data-total-all')) {
+      var realTotal = parseInt(form.getAttribute('data-total-all'), 10);
+      if (!isNaN(realTotal) && realTotal > 0) return realTotal;
+    }
     var sids = document.querySelectorAll('.js-sid');
     return sids.length || 0;
   }

@@ -543,13 +543,13 @@ if ($hasDispatchLock) {
 
 // ── 5. HIGH-SPEED BATCH AUTO-SYNC ORDER STATUSES ──
 $syncSql = "
-    SELECT id, api_orderid, client, charge, quantity, status, refunded
+    SELECT id, api_orderid, client, charge, quantity, status, refunded, service_id
     FROM orders
     WHERE api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid NOT IN ('-', 'SENDING', 'TIMEOUT')
       AND (
         status IN ('processing', 'pending', 'inprogress', 'partial')
         OR (status = 'completed' AND (remains IS NULL OR remains = '' OR remains > 0))
-        OR id IN (SELECT id FROM orders WHERE api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid != '-' ORDER BY id DESC LIMIT 50)
+        OR id IN (SELECT id FROM orders WHERE api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid NOT IN ('-', 'SENDING', 'TIMEOUT') ORDER BY id DESC LIMIT 50)
       )
     ORDER BY id DESC LIMIT 100
 ";
@@ -638,6 +638,29 @@ if (!empty($chunkApiIds)) {
                         $stmtMark = $db->prepare("UPDATE orders SET refunded = 1 WHERE id = :oid");
                         $stmtMark->bindValue(':oid', $oid, SQLITE3_INTEGER);
                         $stmtMark->execute();
+                    }
+                }
+
+                // Auto-Disable Service if Canceled Immediately / Repeatedly (protects future customers)
+                if ($mappedStatus === 'canceled' && !empty($sOrd['service_id'])) {
+                    $sidChk = (int)$sOrd['service_id'];
+                    $stStat = $db->prepare("
+                        SELECT COUNT(*) AS tot,
+                               SUM(CASE WHEN LOWER(IFNULL(status,'')) IN ('canceled','cancelled') THEN 1 ELSE 0 END) AS can_n,
+                               SUM(CASE WHEN LOWER(IFNULL(status,'')) = 'completed' THEN 1 ELSE 0 END) AS ok_n
+                        FROM orders WHERE service_id = :sid
+                    ");
+                    $stStat->bindValue(':sid', $sidChk, SQLITE3_INTEGER);
+                    $rStat = $stStat->execute();
+                    if ($statRow = $rStat->fetchArray(SQLITE3_ASSOC)) {
+                        $canN = (int)($statRow['can_n'] ?? 0);
+                        $okN = (int)($statRow['ok_n'] ?? 0);
+                        $totN = (int)($statRow['tot'] ?? 0);
+                        if (($canN >= 1 && $okN === 0) || ($canN >= 2 && $canN > $okN) || ($totN >= 3 && ($canN / $totN) >= 0.5)) {
+                            $stDis = $db->prepare("UPDATE services SET status = 'inactive' WHERE id = :sid AND status = 'active'");
+                            $stDis->bindValue(':sid', $sidChk, SQLITE3_INTEGER);
+                            $stDis->execute();
+                        }
                     }
                 }
 

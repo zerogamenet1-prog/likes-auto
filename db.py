@@ -1389,7 +1389,22 @@ _SYNC_DEAD_WORDS = (
     "service closed",
     "temporary off",
     "temp off",
+    "prank",
+    "maintenance",
+    "unavailable",
+    "test service",
+    "can fully drop",
 )
+
+# Upstream provider service IDs confirmed to cancel immediately or repeatedly
+_BLACKLISTED_API_SERVICES = frozenset({
+    "4107",   # Instagram Likes [With PP & Posts] [Refill: No] - frequent/immediate cancel
+    "2989",   # Instagram PRANK Followers - immediate cancel
+    "8217",   # Instagram PRANK Followers - prank/cancel
+    "8218",   # Instagram PRANK Followers - prank/cancel
+    "10321",  # Instagram Followers [HIGH DROP] - 100% cancel
+    "10330",  # TikTok Likes [Refill: No] - repeated cancel, 0% completed
+})
 
 
 def _catalog_row_dead(name="", category=""):
@@ -1397,11 +1412,45 @@ def _catalog_row_dead(name="", category=""):
     return any(word in text for word in _SYNC_DEAD_WORDS)
 
 
+def _frequently_canceled_api_ids(con, pid):
+    """Detect services that cancel repeatedly or immediately (0 completed, >=1 canceled)."""
+    bad = set(_BLACKLISTED_API_SERVICES)
+    try:
+        rows = con.execute(
+            """
+            SELECT s.api_service,
+                   COUNT(*) AS total_n,
+                   SUM(CASE WHEN LOWER(IFNULL(o.status,'')) IN ('canceled','cancelled') THEN 1 ELSE 0 END) AS cancel_n,
+                   SUM(CASE WHEN LOWER(IFNULL(o.status,'')) = 'completed' THEN 1 ELSE 0 END) AS ok_n
+            FROM orders o
+            JOIN services s ON s.id = o.service_id
+            WHERE s.provider_id = ? AND IFNULL(s.api_service,'') != ''
+            GROUP BY s.api_service
+            """,
+            (pid,),
+        ).fetchall()
+        for r in rows:
+            api_sid = str(r["api_service"] or "").strip()
+            total_n = int(r["total_n"] or 0)
+            cancel_n = int(r["cancel_n"] or 0)
+            ok_n = int(r["ok_n"] or 0)
+            if not api_sid:
+                continue
+            if (cancel_n >= 1 and ok_n == 0) or (cancel_n >= 2 and cancel_n > ok_n) or (total_n >= 3 and (cancel_n / float(total_n)) >= 0.5):
+                bad.add(api_sid)
+    except Exception:
+        pass
+    return bad
+
+
 def sync_listed_from_catalog(provider_id):
-    """Keep listed shop rows aligned with upstream catalog: price, qty, status."""
+    """Keep listed shop rows aligned with upstream catalog: price, qty, status,
+    auto-disable dead/prank/frequently-canceled services, and import brand-new live services."""
     pid = int(provider_id)
     cfg = price_cfg(True)
     con = connect()
+    bad_cancel_ids = _frequently_canceled_api_ids(con, pid)
+
     rows = con.execute(
         """
         SELECT api_service, name, category, rate, min_qty, max_qty, IFNULL(currency,'USD') AS currency
@@ -1409,10 +1458,21 @@ def sync_listed_from_catalog(provider_id):
         """,
         (pid,),
     ).fetchall()
+
+    existing_apis = {
+        str(r["api_service"])
+        for r in con.execute(
+            "SELECT api_service FROM services WHERE provider_id=? AND IFNULL(api_service,'')!=''",
+            (pid,),
+        )
+    }
+
     live_set = set()
     good_ids = []
     dead_ids = []
     payload = []
+    new_inserts = []
+
     for row in rows:
         api_sid = str(row["api_service"] or "")
         if not api_sid:
@@ -1432,24 +1492,43 @@ def sync_listed_from_catalog(provider_id):
             max_qty = int(row["max_qty"] or 100000)
         except (TypeError, ValueError):
             max_qty = 100000
-        dead = _catalog_row_dead(row["name"], row["category"]) or cost <= 0
+        dead = _catalog_row_dead(row["name"], row["category"]) or cost <= 0 or (api_sid in bad_cancel_ids)
         if dead:
             dead_ids.append(api_sid)
             status = "inactive"
         else:
             good_ids.append(api_sid)
             status = "active"
-        payload.append((
-            cost,
-            cur,
-            min_qty,
-            max_qty,
-            sell,
-            str(row["category"] or ""),
-            status,
-            pid,
-            api_sid,
-        ))
+
+        if api_sid in existing_apis:
+            payload.append((
+                cost,
+                cur,
+                min_qty,
+                max_qty,
+                sell,
+                str(row["category"] or ""),
+                status,
+                pid,
+                api_sid,
+            ))
+        elif not dead:
+            # Automatically import brand-new healthy services from live provider catalog
+            plat, clean_cat = split_category(str(row["category"] or ""))
+            new_inserts.append((
+                plat or "อื่น ๆ",
+                str(row["name"] or "")[:240],
+                sell,
+                min_qty,
+                max_qty,
+                "active",
+                pid,
+                api_sid,
+                cost,
+                str(row["category"] or clean_cat or ""),
+                cur,
+            ))
+
     listed = 0
     if payload:
         con.executemany(
@@ -1462,10 +1541,22 @@ def sync_listed_from_catalog(provider_id):
             """,
             payload,
         )
-        listed = con.execute(
-            "SELECT COUNT(*) FROM services WHERE provider_id=? AND IFNULL(api_service,'')!=''",
-            (pid,),
-        ).fetchone()[0] or 0
+
+    added_new = 0
+    if new_inserts:
+        con.executemany(
+            """
+            INSERT INTO services (platform, name, rate, min_qty, max_qty, status, provider_id, api_service, cost_rate, category, currency)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            new_inserts,
+        )
+        added_new = len(new_inserts)
+
+    listed = con.execute(
+        "SELECT COUNT(*) FROM services WHERE provider_id=? AND IFNULL(api_service,'')!=''",
+        (pid,),
+    ).fetchone()[0] or 0
 
     removed = 0
     # Empty catalog sync must not mass-deactivate the whole shop (API blip / wipe).
@@ -1506,6 +1597,7 @@ def sync_listed_from_catalog(provider_id):
         "inactive": int(inactive_n),
         "dead_marked": len(dead_ids),
         "removed": int(removed),
+        "added_new": int(added_new),
     }
 
 

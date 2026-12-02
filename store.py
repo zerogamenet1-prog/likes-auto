@@ -286,6 +286,13 @@ def create_dripfeed(client, service_id, link, quantity, runs, interval_min):
         return None, "ไม่พบบัญชี"
     if float(user["balance"] or 0) < charge:
         return None, "ยอดเงินไม่พอ กรุณาเติมเงิน"
+    # Double-click / duplicate submission guard (within 2 minutes)
+    dup_drip = fetch_one(
+        "SELECT id FROM dripfeeds WHERE client=? AND service_id=? AND link=? AND quantity=? AND runs=? AND interval_min=? AND status='active' AND created_at >= strftime('%Y-%m-%d %H:%M', 'now', '-2 minutes') ORDER BY id DESC LIMIT 1",
+        (client, svc["id"], link, qty, runs, interval_min),
+    )
+    if dup_drip:
+        return dup_drip["id"], None
     execute("UPDATE clients SET balance = balance - ? WHERE username=?", (charge, client))
     did = execute(
         "INSERT INTO dripfeeds (client,service_id,service,link,quantity,runs,interval_min,delivered,charge,status,last_run,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -329,6 +336,13 @@ def create_subscription(client, service_id, username, min_qty, max_qty, posts, d
     user = get_client(username=client)
     if not user:
         return None, "ไม่พบบัญชี"
+    # Double-click / duplicate submission guard (within 2 minutes)
+    dup_sub = fetch_one(
+        "SELECT id FROM subscriptions WHERE client=? AND service_id=? AND username=? AND min_qty=? AND max_qty=? AND posts=? AND delay=? AND status='active' AND created_at >= strftime('%Y-%m-%d %H:%M', 'now', '-2 minutes') ORDER BY id DESC LIMIT 1",
+        (client, svc["id"], username, min_qty, max_qty, posts, delay),
+    )
+    if dup_sub:
+        return dup_sub["id"], None
     sid = execute(
         "INSERT INTO subscriptions (client,service_id,service,username,min_qty,max_qty,posts,delay,delivered,status,last_run,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
         (client, svc["id"], "%s %s" % (svc["platform"], svc["name"]), username, min_qty, max_qty, posts, delay, 0, "active", "", now()),

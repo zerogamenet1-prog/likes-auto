@@ -700,6 +700,149 @@ if (!empty($balRes['balance'])) {
     $results['provider_balance'] = $curBal . ' ' . $curCurr;
 }
 
+// ── 6.5 DAILY AUTOMATIC FULL CATALOG SYNC (ONCE EVERY 24 HOURS OR ?force_catalog=1) ──
+$catStampFile = __DIR__ . '/.la_catalog_sync_ts';
+$lastCatSync = is_file($catStampFile) ? (int)@file_get_contents($catStampFile) : 0;
+$forceCatalog = (($_GET['force_catalog'] ?? '') === '1');
+if ($forceCatalog || (time() - $lastCatSync) >= 86400) {
+    $catLockFp = @fopen(__DIR__ . '/.la_cron_dispatch.lock', 'c+');
+    if ($catLockFp && @flock($catLockFp, LOCK_EX | LOCK_NB)) {
+        try {
+            $svcList = la_jap_api_call($provider['api_url'], [
+                'key' => $provider['api_key'],
+                'action' => 'services',
+            ], 60);
+            if (is_array($svcList) && count($svcList) > 500 && isset($svcList[0]['service'])) {
+                $usdRate = (float)(@$db->querySingle("SELECT value FROM settings WHERE key='usd_rate' LIMIT 1") ?: 35.0);
+                if ($usdRate <= 10) $usdRate = 35.0;
+                $markupPct = (float)(@$db->querySingle("SELECT value FROM settings WHERE key='price_markup_pct' LIMIT 1") ?: 150.0);
+                $deadWords = ['not working', 'disabled', 'do not order', 'dont order', "don't order", 'out of stock', 'service closed', 'temporary off', 'temp off', 'prank', 'maintenance', 'unavailable', 'test service', 'can fully drop'];
+                $blacklisted = ['4107' => true, '2989' => true, '8217' => true, '8218' => true, '10321' => true, '10330' => true];
+
+                // Detect frequently canceled services from orders
+                $rBad = @$db->query("
+                    SELECT s.api_service, COUNT(*) AS tot,
+                           SUM(CASE WHEN LOWER(IFNULL(o.status,'')) IN ('canceled','cancelled') THEN 1 ELSE 0 END) AS can_n,
+                           SUM(CASE WHEN LOWER(IFNULL(o.status,'')) = 'completed' THEN 1 ELSE 0 END) AS ok_n
+                    FROM orders o JOIN services s ON s.id = o.service_id
+                    WHERE s.provider_id = " . (int)$provider['id'] . " AND IFNULL(s.api_service,'') != ''
+                    GROUP BY s.api_service
+                ");
+                if ($rBad) {
+                    while ($br = $rBad->fetchArray(SQLITE3_ASSOC)) {
+                        $asid = trim((string)($br['api_service'] ?? ''));
+                        $tot = (int)($br['tot'] ?? 0);
+                        $cn = (int)($br['can_n'] ?? 0);
+                        $on = (int)($br['ok_n'] ?? 0);
+                        if ($asid !== '' && (($cn >= 1 && $on === 0) || ($cn >= 2 && $cn > $on) || ($tot >= 3 && ($cn / $tot) >= 0.5))) {
+                            $blacklisted[$asid] = true;
+                        }
+                    }
+                }
+
+                $existingApis = [];
+                $rEx = @$db->query("SELECT api_service FROM services WHERE provider_id = " . (int)$provider['id'] . " AND IFNULL(api_service,'') != ''");
+                if ($rEx) {
+                    while ($er = $rEx->fetchArray(SQLITE3_ASSOC)) {
+                        $existingApis[(string)$er['api_service']] = true;
+                    }
+                }
+
+                $db->exec('BEGIN TRANSACTION');
+                $liveIds = [];
+                $stUpSvc = $db->prepare("UPDATE services SET cost_rate=:cost, min_qty=:minq, max_qty=:maxq, rate=:sell, status=:st WHERE provider_id=:pid AND api_service=:asid");
+                $stInsSvc = $db->prepare("INSERT INTO services (platform, name, rate, min_qty, max_qty, status, provider_id, api_service, cost_rate, category, currency) VALUES (:plat, :name, :sell, :minq, :maxq, 'active', :pid, :asid, :cost, :cat, 'USD')");
+                $addedNew = 0;
+                $deadMarked = 0;
+
+                foreach ($svcList as $item) {
+                    if (!is_array($item) || empty($item['service'])) continue;
+                    $asid = (string)$item['service'];
+                    $liveIds[$asid] = true;
+                    $name = (string)($item['name'] ?? '');
+                    $cat = (string)($item['category'] ?? '');
+                    $cost = (float)($item['rate'] ?? 0);
+                    $minq = max(1, (int)($item['min'] ?? 1));
+                    $maxq = max($minq, (int)($item['max'] ?? 100000));
+                    $sell = round($cost * $usdRate * (1.0 + ($markupPct / 100.0)), 2);
+
+                    $hay = strtolower($name . ' ' . $cat);
+                    $isDead = ($cost <= 0) || isset($blacklisted[$asid]);
+                    if (!$isDead) {
+                        foreach ($deadWords as $dw) {
+                            if (strpos($hay, $dw) !== false) {
+                                $isDead = true;
+                                break;
+                            }
+                        }
+                    }
+                    if ($isDead) $deadMarked++;
+                    $stVal = $isDead ? 'inactive' : 'active';
+
+                    if (isset($existingApis[$asid])) {
+                        $stUpSvc->bindValue(':cost', $cost, SQLITE3_FLOAT);
+                        $stUpSvc->bindValue(':minq', $minq, SQLITE3_INTEGER);
+                        $stUpSvc->bindValue(':maxq', $maxq, SQLITE3_INTEGER);
+                        $stUpSvc->bindValue(':sell', $sell, SQLITE3_FLOAT);
+                        $stUpSvc->bindValue(':st', $stVal, SQLITE3_TEXT);
+                        $stUpSvc->bindValue(':pid', (int)$provider['id'], SQLITE3_INTEGER);
+                        $stUpSvc->bindValue(':asid', $asid, SQLITE3_TEXT);
+                        $stUpSvc->execute();
+                    } elseif (!$isDead) {
+                        $plat = 'อื่น ๆ';
+                        foreach (['Instagram' => 'instagram', 'TikTok' => 'tiktok', 'Facebook' => 'facebook', 'YouTube' => 'youtube', 'Twitter / X' => 'twitter', 'Telegram' => 'telegram', 'Spotify' => 'spotify', 'Twitch' => 'twitch', 'SoundCloud' => 'soundcloud', 'Threads' => 'threads', 'Shopee' => 'shopee', 'Line' => 'line'] as $pLbl => $pKw) {
+                            if (strpos(strtolower($cat . ' ' . $name), $pKw) !== false) {
+                                $plat = $pLbl;
+                                break;
+                            }
+                        }
+                        $stInsSvc->bindValue(':plat', $plat, SQLITE3_TEXT);
+                        $stInsSvc->bindValue(':name', substr($name, 0, 240), SQLITE3_TEXT);
+                        $stInsSvc->bindValue(':sell', $sell, SQLITE3_FLOAT);
+                        $stInsSvc->bindValue(':minq', $minq, SQLITE3_INTEGER);
+                        $stInsSvc->bindValue(':maxq', $maxq, SQLITE3_INTEGER);
+                        $stInsSvc->bindValue(':pid', (int)$provider['id'], SQLITE3_INTEGER);
+                        $stInsSvc->bindValue(':asid', $asid, SQLITE3_TEXT);
+                        $stInsSvc->bindValue(':cost', $cost, SQLITE3_FLOAT);
+                        $stInsSvc->bindValue(':cat', $cat, SQLITE3_TEXT);
+                        $stInsSvc->execute();
+                        $addedNew++;
+                    }
+                }
+
+                // Deactivate services no longer in live JAP catalog
+                $removedDead = 0;
+                $stOff = $db->prepare("UPDATE services SET status='inactive' WHERE provider_id=:pid AND api_service=:asid AND status='active'");
+                foreach ($existingApis as $exSid => $_) {
+                    if (!isset($liveIds[$exSid])) {
+                        $stOff->bindValue(':pid', (int)$provider['id'], SQLITE3_INTEGER);
+                        $stOff->bindValue(':asid', $exSid, SQLITE3_TEXT);
+                        $stOff->execute();
+                        $removedDead += $db->changes();
+                    }
+                }
+
+                $db->exec('COMMIT');
+                @file_put_contents($catStampFile, (string)time());
+                $results['catalog_sync'] = [
+                    'live_catalog' => count($svcList),
+                    'added_new' => $addedNew,
+                    'dead_marked' => $deadMarked,
+                    'removed' => $removedDead,
+                ];
+                $stLogCat = $db->prepare("INSERT INTO cron_logs (job, detail, created_at) VALUES ('catalog_daily', :d, :dt)");
+                $stLogCat->bindValue(':d', sprintf('live=%d added=%d dead=%d removed=%d', count($svcList), $addedNew, $deadMarked, $removedDead), SQLITE3_TEXT);
+                $stLogCat->bindValue(':dt', date('Y-m-d H:i'), SQLITE3_TEXT);
+                @$stLogCat->execute();
+            }
+        } catch (\Throwable $e) {
+            @$db->exec('ROLLBACK');
+        }
+        @flock($catLockFp, LOCK_UN);
+        @fclose($catLockFp);
+    }
+}
+
 // ── 7. RECORD CRON EXECUTION LOG IN DATABASE ──
 try {
     $stmtCLog = $db->prepare("INSERT INTO cron_logs (job, detail, created_at) VALUES ('orders_sync', :detail, :dt)");

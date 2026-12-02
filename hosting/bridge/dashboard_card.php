@@ -141,6 +141,31 @@ function la_patch_admin_dashboard(string $html): string {
             $html = preg_replace($tickWidgetPattern, '${1}' . $tickHtml . "\${3}", $html, 1);
         }
 
+        // 5. Low Provider Balance Alert Banner (JustAnotherPanel)
+        $provRow = @$db->querySingle("SELECT name, balance, currency FROM providers WHERE id = 1 LIMIT 1", true);
+        if (is_array($provRow) && isset($provRow['balance']) && is_numeric($provRow['balance'])) {
+            $provBal = (float)$provRow['balance'];
+            $provCur = trim((string)($provRow['currency'] ?? 'USD')) ?: 'USD';
+            $usdRateRow = @$db->querySingle("SELECT value FROM settings WHERE key = 'usd_rate' LIMIT 1");
+            $usdRate = is_numeric($usdRateRow) && (float)$usdRateRow > 10 ? (float)$usdRateRow : 35.0;
+            $thbApprox = number_format($provBal * $usdRate, 0);
+            $balFmt = number_format($provBal, 2);
+
+            if ($provBal < 5.0) {
+                $bannerHtml = '<div style="margin:0 0 16px 0;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);color:#fecaca;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;">'
+                    . '<div><strong style="color:#f87171;">⚠️ แจ้งเตือนยอดเงินระบบแม่ต่ำ:</strong> ยอดคงเหลือ JustAnotherPanel เหลือ <strong>$' . $balFmt . ' ' . htmlspecialchars($provCur, ENT_QUOTES, 'UTF-8') . '</strong> (~฿' . $thbApprox . ') กรุณาเติมเงินสำรองเพื่อป้องกันออเดอร์สะดุด</div>'
+                    . '<a href="/admin/providers" class="la-btn la-btn-mini" style="background:#ef4444;color:#fff;border:none;white-space:nowrap;">ตรวจระบบแม่</a>'
+                    . '</div>';
+                $html = preg_replace('#(<div class="kpi-grid">)#u', $bannerHtml . "\n" . '$1', $html, 1);
+            } elseif ($provBal < 10.0) {
+                $bannerHtml = '<div style="margin:0 0 16px 0;padding:10px 16px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.38);color:#fde68a;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;">'
+                    . '<div><strong style="color:#fbbf24;">💡 แจ้งเตือนยอดเงินระบบแม่:</strong> ยอดคงเหลือ JustAnotherPanel อยู่ที่ <strong>$' . $balFmt . ' ' . htmlspecialchars($provCur, ENT_QUOTES, 'UTF-8') . '</strong> (~฿' . $thbApprox . ') แนะนำเติมสำรองไว้หากมีออเดอร์ใหญ่</div>'
+                    . '<a href="/admin/providers" class="la-btn la-btn-mini" style="background:#d97706;color:#fff;border:none;white-space:nowrap;">ดูผู้ให้บริการ</a>'
+                    . '</div>';
+                $html = preg_replace('#(<div class="kpi-grid">)#u', $bannerHtml . "\n" . '$1', $html, 1);
+            }
+        }
+
         $db->close();
     } catch (\Throwable $e) {}
 

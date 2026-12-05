@@ -64,6 +64,22 @@ app.add_middleware(GZipMiddleware, minimum_size=400)
 
 
 @app.middleware("http")
+async def realtime_db_sync_mw(request: Request, call_next):
+    """Automatically sync SQLite to Visperhost in real time after any state-changing request."""
+    response = await call_next(request)
+    if request.method in ("POST", "PUT", "DELETE") and response.status_code < 400:
+        path = request.url.path or ""
+        if path not in ("/signin", "/admin/login", "/logout", "/admin/logout") and not path.startswith("/internal/"):
+            try:
+                from db_backup import schedule_backup
+                reason = "admin" if path.startswith("/admin") else "flush"
+                schedule_backup(reason)
+            except Exception:
+                pass
+    return response
+
+
+@app.middleware("http")
 async def seo_url_mw(request: Request, call_next):
     path = request.url.path or "/"
     host = (request.headers.get("host") or "").split(":")[0].lower()

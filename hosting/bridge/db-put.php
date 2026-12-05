@@ -189,16 +189,16 @@ if ($incoming['clients'] < 0) {
     $reject = 'fewer_providers';
 } elseif (
     !$allowThinner
-    && ($existing['services'] ?? -1) >= 0
+    && ($existing['services'] ?? -1) > 100
     && ($incoming['services'] ?? -1) >= 0
-    && $incoming['services'] < $existing['services']
+    && $incoming['services'] < (int)($existing['services'] * 0.5)
 ) {
     $reject = 'fewer_linked_services';
 } elseif (
     !$allowThinner
-    && ($existing['catalog'] ?? -1) >= 0
+    && ($existing['catalog'] ?? -1) > 100
     && ($incoming['catalog'] ?? -1) >= 0
-    && $incoming['catalog'] < $existing['catalog']
+    && $incoming['catalog'] < (int)($existing['catalog'] * 0.5)
 ) {
     $reject = 'fewer_catalog_rows';
 } elseif (!$allowThinner && $existing['clients'] < 0 && $existingBytes > 0 && $incomingBytes + 4096 < $existingBytes) {

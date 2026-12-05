@@ -1802,8 +1802,8 @@ def create_payment(client, method, amount, method_id=None):
     con.commit()
     con.close()
     try:
-        from db_backup import schedule_backup
-        schedule_backup("create_payment")
+        from db_backup import flush_backup_async
+        flush_backup_async("create_payment")
     except Exception:
         pass
     return pid, None
@@ -1861,8 +1861,8 @@ def approve_payment(pid):
     except Exception:
         pass
     try:
-        from db_backup import schedule_backup
-        schedule_backup("approve_payment")
+        from db_backup import flush_backup_async
+        flush_backup_async("approve_payment")
     except Exception:
         pass
     return True
@@ -1882,8 +1882,8 @@ def reject_payment(pid, note=""):
     con.close()
     add_log("ปฏิเสธเติมเงิน #%s" % pid, "-")
     try:
-        from db_backup import schedule_backup
-        schedule_backup("reject_payment")
+        from db_backup import flush_backup_async
+        flush_backup_async("reject_payment")
     except Exception:
         pass
     return True
@@ -1898,6 +1898,11 @@ def create_ticket(client, subject, message):
     con.commit()
     tid = cur.lastrowid
     con.close()
+    try:
+        from db_backup import flush_backup_async
+        flush_backup_async("ticket")
+    except Exception:
+        pass
     return tid
 
 
@@ -2682,6 +2687,11 @@ def update_order(oid, **fields):
     con.execute("UPDATE orders SET %s WHERE id=?" % sets, vals)
     con.commit()
     con.close()
+    try:
+        from db_backup import schedule_backup
+        schedule_backup("order_update")
+    except Exception:
+        pass
 
 
 def refund_order(oid, amount=None):
@@ -2701,6 +2711,11 @@ def refund_order(oid, amount=None):
     con.commit()
     con.close()
     add_log("คืนเงินออเดอร์ #%s จำนวน %s" % (oid, amt), "-")
+    try:
+        from db_backup import flush_backup_async
+        flush_backup_async("refund_order")
+    except Exception:
+        pass
     return True
 
 

@@ -332,8 +332,8 @@ def attach_slip(pid, username, path, note=""):
     con.commit()
     con.close()
     try:
-        from db_backup import schedule_backup
-        schedule_backup("attach_slip")
+        from db_backup import flush_backup_async
+        flush_backup_async("attach_slip")
     except Exception:
         pass
     return True
@@ -344,6 +344,11 @@ def set_pay_note(pid, note=""):
     con.execute("UPDATE payments SET note=? WHERE id=?", ((note or "").strip(), pid))
     con.commit()
     con.close()
+    try:
+        from db_backup import flush_backup_async
+        flush_backup_async("note")
+    except Exception:
+        pass
 
 
 def cancel_own_payment(pid, username):
@@ -356,8 +361,8 @@ def cancel_own_payment(pid, username):
     con.commit()
     con.close()
     try:
-        from db_backup import schedule_backup
-        schedule_backup("cancel_payment")
+        from db_backup import flush_backup_async
+        flush_backup_async("cancel_payment")
     except Exception:
         pass
     return True

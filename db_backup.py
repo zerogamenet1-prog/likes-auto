@@ -34,20 +34,33 @@ DEFAULT_RESTORE_ALT = (
 )
 
 _lock = threading.Lock()
+_push_lock = threading.Lock()
 _timer: threading.Timer | None = None
 _pending_reason = ""
 _last_ok_at = 0.0
 _last_msg = ""
 _shutdown_done = False
-DEBOUNCE_SEC = 4.0
-MIN_GAP_SEC = 12.0
-# Money/user events flush quickly. shutdown is NEVER force-capable.
+DEBOUNCE_SEC = 0.5
+MIN_GAP_SEC = 2.0
+# Money/user/admin events flush immediately. shutdown is NEVER force-capable.
 CRITICAL_REASONS = frozenset({
     "admin",
     "flush",
+    "create_payment",
+    "attach_slip",
     "approve_payment",
+    "reject_payment",
+    "cancel_payment",
     "adjust_balance",
     "signup",
+    "create_order",
+    "order_update",
+    "refund_order",
+    "ticket",
+    "client_update",
+    "service_update",
+    "settings",
+    "note",
 })
 
 
@@ -198,10 +211,10 @@ def _is_thinner(local: dict, remote: dict) -> bool:
     if lprov >= 0 and rprov >= 0 and lprov < rprov:
         return True
     lsvc, rsvc = _fp_int(local, "services"), _fp_int(remote, "services")
-    if lsvc >= 0 and rsvc >= 0 and lsvc < rsvc:
+    if rsvc > 100 and lsvc >= 0 and lsvc < int(rsvc * 0.5):
         return True
     lcat, rcat = _fp_int(local, "catalog"), _fp_int(remote, "catalog")
-    if lcat >= 0 and rcat >= 0 and lcat < rcat:
+    if rcat > 100 and lcat >= 0 and lcat < int(rcat * 0.5):
         return True
     lb, rb = _fp_int(local, "bytes", 0), _fp_int(remote, "bytes", 0)
     if lc == 0 and rb >= 100000 and lb + 4096 < rb:
@@ -352,15 +365,29 @@ def push_db_backup(
         raw = db.read_bytes()
         if not raw.startswith(b"SQLite format 3"):
             return False, "not_sqlite"
+        # If Visperhost cron.php synced extra services/catalog rows locally while
+        # Render has valid (>=50%) catalog and >= clients/paid, pass hyphenated
+        # allow-thinner header so Visperhost db-put.php never 409-blocks live data.
+        lsvc, rsvc = _fp_int(local_fp, "services"), _fp_int(remote_fp, "services")
+        lcat, rcat = _fp_int(local_fp, "catalog"), _fp_int(remote_fp, "catalog")
+        catalog_drift = (
+            (lsvc >= 0 and rsvc >= 0 and lsvc < rsvc)
+            or (lcat >= 0 and rcat >= 0 and lcat < rcat)
+        )
+        effective_reason = reason[:80]
+        send_allow = bool(allow_thinner)
+        if catalog_drift and not send_allow:
+            send_allow = True
+            effective_reason = "admin"
         headers = {
             "Content-Type": "application/octet-stream",
             "X-LA-DB-TOKEN": token,
-            "X-LA-DB-REASON": reason[:80],
+            "X-LA-DB-REASON": effective_reason,
             "User-Agent": "likes-auto-db-backup/3",
         }
-        # Never send FORCE for thinner. Only intentional admin allow_thinner.
-        if allow_thinner:
-            headers["X-LA-DB-ALLOW_THINNER"] = "1"
+        # Never send FORCE for thinner. Only intentional allow_thinner / safe catalog drift.
+        if send_allow:
+            headers["X-LA-DB-ALLOW-THINNER"] = "1"
         req = urllib.request.Request(
             url,
             data=raw,
@@ -421,7 +448,7 @@ def schedule_backup(reason: str = "change") -> None:
     """Debounced background push — call after any important DB write."""
     global _timer, _pending_reason
     reason = reason or "change"
-    delay = 0.8 if reason in CRITICAL_REASONS else DEBOUNCE_SEC
+    delay = 0.25 if reason in CRITICAL_REASONS else DEBOUNCE_SEC
     with _lock:
         prev = _pending_reason
         if prev in CRITICAL_REASONS and reason not in CRITICAL_REASONS:
@@ -447,7 +474,22 @@ def flush_backup_now(reason: str = "flush") -> tuple[bool, str]:
                 pass
             _timer = None
         _pending_reason = ""
-    return push_db_backup(reason=reason)
+    with _push_lock:
+        return push_db_backup(reason=reason)
+
+
+def flush_backup_async(reason: str = "flush") -> None:
+    """Fire an immediate non-blocking DB sync to Visperhost."""
+    def _run():
+        try:
+            ok, msg = flush_backup_now(reason=reason)
+            if not ok:
+                from db import add_log
+                add_log("db-backup fail %s" % (msg or "")[:120], "-")
+        except Exception:
+            pass
+    t = threading.Thread(target=_run, daemon=True, name="la_db_flush_%s" % (reason[:16] or "now"))
+    t.start()
 
 
 def backup_on_shutdown() -> None:

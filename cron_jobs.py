@@ -272,6 +272,11 @@ def sync_order_status(order):
     update_order(order["id"], status=mapped, api_status=str(result.get("status") or ""), start_count=str(start), remains=str(remains), api_error="-")
     if mapped == "canceled":
         refund_order(order["id"])
+        try:
+            from db import cull_unreliable_services
+            cull_unreliable_services(flush=True)
+        except Exception:
+            pass
     elif mapped == "partial":
         try:
             qty = float(order.get("quantity") or 0)
@@ -279,6 +284,11 @@ def sync_order_status(order):
             charge = float(order.get("charge") or 0)
             if qty > 0 and rem > 0:
                 refund_order(order["id"], round(charge * rem / qty, 2))
+        except Exception:
+            pass
+        try:
+            from db import cull_unreliable_services
+            cull_unreliable_services(flush=True)
         except Exception:
             pass
     return True, mapped

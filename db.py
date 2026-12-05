@@ -1262,11 +1262,25 @@ def shop_services(platform="", category="", q="", limit=80, offset=0, sid=""):
     sql = """
         SELECT s.id, s.platform, %s AS category, s.name, s.rate, s.min_qty, s.max_qty,
                s.cost_rate, s.currency, c.rate AS catalog_rate, c.currency AS catalog_currency,
-               c.name AS catalog_name, c.refill AS catalog_refill, c.type AS catalog_type
+               c.name AS catalog_name, c.refill AS catalog_refill, c.type AS catalog_type,
+               COALESCE(os.ok_n, 0) AS proven_ok,
+               COALESCE(os.can_n, 0) AS proven_can
         FROM services s
         LEFT JOIN provider_catalog c
           ON c.provider_id = s.provider_id AND c.api_service = s.api_service
+        LEFT JOIN (
+            SELECT service_id,
+                   SUM(CASE WHEN LOWER(IFNULL(status,'')) = 'completed' THEN 1 ELSE 0 END) AS ok_n,
+                   SUM(CASE WHEN LOWER(IFNULL(status,'')) IN ('canceled','cancelled','refunded') THEN 1 ELSE 0 END) AS can_n
+            FROM orders
+            WHERE service_id IS NOT NULL
+            GROUP BY service_id
+        ) os ON os.service_id = s.id
         WHERE s.status='active'
+          AND UPPER(IFNULL(s.name,'')) NOT LIKE '%%HIGH DROP%%'
+          AND UPPER(IFNULL(s.name,'')) NOT LIKE '%%HUGE DROP%%'
+          AND UPPER(IFNULL(s.name,'')) NOT LIKE '%%PRANK%%'
+          AND UPPER(IFNULL(s.name,'')) NOT LIKE '%%FAKE%%'
     """ % cat_sql
     args = []
     if plat:
@@ -1282,7 +1296,17 @@ def shop_services(platform="", category="", q="", limit=80, offset=0, sid=""):
             bits.append("(s.name LIKE ? OR CAST(s.id AS TEXT) LIKE ? OR IFNULL(s.category,'') LIKE ? OR IFNULL(c.category,'') LIKE ? OR s.platform LIKE ?)")
             args.extend([like, like, like, like, like])
         sql += " AND (" + " OR ".join(bits) + ")"
-    sql += " ORDER BY s.rate ASC, s.id LIMIT ? OFFSET ?"
+    sql += """
+        ORDER BY
+            CASE
+                WHEN COALESCE(os.ok_n, 0) > 0 AND COALESCE(os.can_n, 0) = 0 THEN 0
+                WHEN (UPPER(IFNULL(s.name,'')) LIKE '%WORKING%' OR UPPER(IFNULL(s.name,'')) LIKE '%AUTO-REFILL%' OR UPPER(IFNULL(s.name,'')) LIKE '%REFILL: 30%' OR UPPER(IFNULL(s.name,'')) LIKE '%REFILL: 60%' OR UPPER(IFNULL(s.name,'')) LIKE '%NON DROP%' OR COALESCE(c.refill, 0) = 1)
+                     AND UPPER(IFNULL(s.name,'')) NOT LIKE '%NO REFILL%' THEN 1
+                ELSE 2
+            END ASC,
+            s.rate ASC, s.id
+        LIMIT ? OFFSET ?
+    """
     args.extend([limit, offset])
     con = connect()
     rows = con.execute(sql, args).fetchall()
@@ -1303,9 +1327,13 @@ def shop_services(platform="", category="", q="", limit=80, offset=0, sid=""):
         item["name_short"] = short
         card = shop_card(item)
         item["title"] = card["title"]
-        item["bits"] = card["bits"]
+        bits_list = list(card["bits"] or [])
+        if int(item.get("proven_ok") or 0) > 0 and int(item.get("proven_can") or 0) == 0:
+            if "✅ ใช้ได้จริง" not in bits_list:
+                bits_list.insert(0, "✅ ใช้ได้จริง")
+        item["bits"] = bits_list
         item["line"] = card["line"]
-        item["recommend"] = card["recommend"]
+        item["recommend"] = card["recommend"] or (int(item.get("proven_ok") or 0) > 0 and int(item.get("proven_can") or 0) == 0)
         item["notes"] = shop_explain(item)
         item["logo"] = plat_logo(plat_name)
         icon, color = plat_meta(plat_name)
@@ -2717,6 +2745,79 @@ def refund_order(oid, amount=None):
     except Exception:
         pass
     return True
+
+
+def cull_unreliable_services(flush=False):
+    """Auto-disable services with high cancel/partial rates or risky junk labels."""
+    con = connect()
+    disabled_ids = []
+    try:
+        # 1. Cull services based on real order cancel/partial history
+        rows = con.execute("""
+            SELECT o.service_id,
+                   COUNT(*) AS tot,
+                   SUM(CASE WHEN LOWER(IFNULL(o.status,'')) = 'completed' THEN 1 ELSE 0 END) AS ok_n,
+                   SUM(CASE WHEN LOWER(IFNULL(o.status,'')) = 'partial' THEN 1 ELSE 0 END) AS part_n,
+                   SUM(CASE WHEN LOWER(IFNULL(o.status,'')) IN ('canceled','cancelled','refunded') THEN 1 ELSE 0 END) AS can_n
+            FROM orders o
+            JOIN services s ON s.id = o.service_id
+            WHERE o.service_id IS NOT NULL AND s.status = 'active'
+            GROUP BY o.service_id
+        """).fetchall()
+        for r in rows:
+            sid = int(r["service_id"])
+            tot = int(r["tot"] or 0)
+            ok_n = int(r["ok_n"] or 0)
+            part_n = int(r["part_n"] or 0)
+            can_n = int(r["can_n"] or 0)
+            fail_ratio = (can_n + part_n) / float(tot) if tot > 0 else 0.0
+            if (can_n >= 1 and ok_n == 0) or (can_n >= 2 and fail_ratio >= 0.45):
+                con.execute("UPDATE services SET status='inactive' WHERE id=? AND status='active'", (sid,))
+                disabled_ids.append(sid)
+
+        # 2. Cull junk / high-drop / prank services by name
+        risky_patterns = [
+            "%HIGH DROP%",
+            "%HUGE DROP%",
+            "%PRANK%",
+            "%FAKE%",
+            "%UNSTABLE%",
+            "%NOT WORKING%",
+            "%BROKEN%",
+            "%VERY SLOW%",
+        ]
+        for pat in risky_patterns:
+            found = con.execute(
+                "SELECT id FROM services WHERE status='active' AND UPPER(IFNULL(name,'')) LIKE ?",
+                (pat,),
+            ).fetchall()
+            for r in found:
+                sid = int(r["id"])
+                con.execute("UPDATE services SET status='inactive' WHERE id=? AND status='active'", (sid,))
+                if sid not in disabled_ids:
+                    disabled_ids.append(sid)
+
+        if disabled_ids:
+            con.commit()
+    finally:
+        con.close()
+
+    if disabled_ids:
+        try:
+            shop_cache_clear()
+        except Exception:
+            pass
+        try:
+            add_log("คัดบริการโดนยกเลิกบ่อย/เสี่ยงออกอัตโนมัติ %s รายการ" % len(disabled_ids), "-")
+        except Exception:
+            pass
+        if flush:
+            try:
+                from db_backup import flush_backup_async
+                flush_backup_async("service_update")
+            except Exception:
+                pass
+    return disabled_ids
 
 
 def add_cron_log(job, detail):

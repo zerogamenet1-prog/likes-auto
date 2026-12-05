@@ -440,7 +440,7 @@ async def shop_services_json(
     limit: int = 80,
 ):
     items = shop_services(platform, category, q, limit, 0, sid)
-    return JSONResponse({"items": items}, headers={"Cache-Control": "public, max-age=15"})
+    return JSONResponse({"items": items}, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/neworder", response_class=HTMLResponse)

@@ -40,7 +40,7 @@ except Exception:
     pass
 
 _HOME_BUNDLE = {"t": 0.0, "data": None}
-_HOME_BUNDLE_TTL = 45.0
+_HOME_BUNDLE_TTL = 10.0
 _TICKER_JSON = json.dumps(LIVE_TICKER, ensure_ascii=False, separators=(",", ":"))
 
 app = FastAPI(title="LIKES AUTO")
@@ -147,6 +147,11 @@ def startup():
 
         if ensure_restored_db():
             init_db()
+        try:
+            from db import cull_unreliable_services
+            cull_unreliable_services(flush=False)
+        except Exception:
+            pass
         schedule_backup("startup")
     except Exception:
         try:

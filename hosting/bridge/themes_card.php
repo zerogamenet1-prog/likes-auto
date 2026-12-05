@@ -1216,28 +1216,33 @@ function la_patch_google_only_login(string $html): string {
         . '<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.8-6.7 7.3l6.3 5.2C37.5 38.4 44 33 44 24c0-1.3-.1-2.3-.4-3.5z"/>'
         . '</svg>';
 
-    // 1) Replace Homepage Hero Login Card (<aside class="la-hero-login ...">...</aside>)
+    $googleSvgLg = '<svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">'
+        . '<path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/>'
+        . '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/>'
+        . '<path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
+        . '<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.8-6.7 7.3l6.3 5.2C37.5 38.4 44 33 44 24c0-1.3-.1-2.3-.4-3.5z"/>'
+        . '</svg>';
+
+    // 1) Replace Homepage Hero Login Card (<aside class="la-hero-login ...">...</aside>) — STYLE 01: Kinetic Lime Aura
     if (preg_match('#<aside class="la-hero-login\b[^"]*"[^>]*>.*?</aside>#s', $html, $mHome)) {
         $newHomeCard = <<<HTML
-<aside class="la-hero-login la-login-card la-login-style-6 la-google-only-card">
-        <div class="la-go-pill"><span class="la-go-dot"></span> ระบบเข้าสู่ระบบอัตโนมัติ · ปลอดภัย 100%</div>
+<aside class="la-hero-login la-login-card la-login-style-6 la-google-only-card la-go-s01">
+        <div class="la-go-s01-crest" aria-hidden="true">{$googleSvgLg}</div>
         <div class="la-login-hi la-go-head">
-          <h3>ยินดีต้อนรับกลับ</h3>
-          <p>เข้าสู่ระบบหรือเริ่มใช้งานแดชบอร์ดด้วยบัญชี Google ใน 1 คลิก ไม่ต้องตั้งรหัสผ่าน</p>
+          <h3>เริ่มใช้งานใน 1 คลิก</h3>
+          <p>เชื่อมบัญชี Google เข้าสู่แดชบอร์ดอัตโนมัติทันที ไม่ต้องจำรหัสผ่าน</p>
         </div>
 
-        <a class="la-google-btn la-google-spotlight la-go-cta" href="/google-login">
+        <a class="la-google-btn la-google-spotlight la-go-cta la-go-s01-btn" href="/google-login">
           {$googleSvg}
           <span>เข้าสู่ระบบด้วย Google ทันที</span>
         </a>
 
-        <div class="la-go-sep" aria-hidden="true"></div>
-
-        <ul class="la-go-perks">
-          <li><i class="ri-flashlight-fill"></i><span>สมัครและเข้าใช้งานทันทีใน 1 คลิก ไม่ต้องจำรหัสผ่าน</span></li>
-          <li><i class="ri-qr-code-line"></i><span>เติมเงินสแกน QR PromptPay ออโต้เข้ากระเป๋าใน 5 วินาที</span></li>
-          <li><i class="ri-shield-check-fill"></i><span>ยืนยันตัวตนผ่าน Google ปลอดภัย ไม่ขอรหัสผ่านโซเชียล</span></li>
-        </ul>
+        <div class="la-go-s01-stats">
+          <div class="la-go-s01-stat"><b>5 วิ</b><span>เติม QR ออโต้</span></div>
+          <div class="la-go-s01-stat"><b>100%</b><span>ไม่ขอรหัสโซเชียล</span></div>
+          <div class="la-go-s01-stat"><b>24/7</b><span>ส่งงานอัตโนมัติ</span></div>
+        </div>
 
         <p class="la-login-foot la-go-foot">รองรับทั้งสมาชิกใหม่และสมาชิกเดิมผ่านปุ่มเดียว</p>
       </aside>
@@ -1245,32 +1250,30 @@ HTML;
         $html = str_replace($mHome[0], $newHomeCard, $html);
     }
 
-    // 2) Replace Dedicated /signin Page Card
+    // 2) Replace Dedicated /signin Page Card — STYLE 01: Kinetic Lime Aura
     if (preg_match('#<div class="la-auth-card la-login-card\b[^"]*"[^>]*>(.*?)</div>\s*</div>\s*</div>\s*</main>#s', $html, $mSignin)) {
         $errorHtml = '';
         if (preg_match('#<div class="adm-error">.*?</div>#s', $mSignin[1], $mErr)) {
             $errorHtml = $mErr[0];
         }
         $newSigninCard = <<<HTML
-<div class="la-auth-card la-login-card la-login-style-6 la-google-only-card">
-        <div class="la-go-pill"><span class="la-go-dot"></span> ระบบเข้าสู่ระบบอัตโนมัติ · ปลอดภัย 100%</div>
+<div class="la-auth-card la-login-card la-login-style-6 la-google-only-card la-go-s01">
+        <div class="la-go-s01-crest" aria-hidden="true">{$googleSvgLg}</div>
         <div class="la-login-hi la-go-head">
-          <h1 class="la-auth-card-title">ยินดีต้อนรับกลับ</h1>
-          <p class="la-auth-card-lead">เข้าสู่ระบบหรือเริ่มใช้งานแดชบอร์ดด้วยบัญชี Google ใน 1 คลิก</p>
+          <h1 class="la-auth-card-title">เริ่มใช้งานใน 1 คลิก</h1>
+          <p class="la-auth-card-lead">เชื่อมบัญชี Google เข้าสู่แดชบอร์ดอัตโนมัติทันที ไม่ต้องจำรหัสผ่าน</p>
         </div>
         {$errorHtml}
-        <a class="la-google-btn la-google-spotlight la-go-cta" href="/google-login">
+        <a class="la-google-btn la-google-spotlight la-go-cta la-go-s01-btn" href="/google-login">
           {$googleSvg}
           <span>เข้าสู่ระบบด้วย Google ทันที</span>
         </a>
 
-        <div class="la-go-sep" aria-hidden="true"></div>
-
-        <ul class="la-go-perks">
-          <li><i class="ri-flashlight-fill"></i><span>เข้าใช้งานทันที ไม่ต้องจำรหัสผ่าน</span></li>
-          <li><i class="ri-qr-code-line"></i><span>เติมเงินสแกน QR PromptPay เข้ากระเป๋าใน 5 วินาที</span></li>
-          <li><i class="ri-shield-check-fill"></i><span>ยืนยันตัวตนผ่าน Google ปลอดภัย 100%</span></li>
-        </ul>
+        <div class="la-go-s01-stats">
+          <div class="la-go-s01-stat"><b>5 วิ</b><span>เติม QR ออโต้</span></div>
+          <div class="la-go-s01-stat"><b>100%</b><span>ไม่ขอรหัสโซเชียล</span></div>
+          <div class="la-go-s01-stat"><b>24/7</b><span>ส่งงานอัตโนมัติ</span></div>
+        </div>
 
         <p class="la-login-foot la-go-foot">รองรับทั้งสมาชิกใหม่และสมาชิกเดิมผ่านปุ่มเดียว</p>
       </div>
@@ -1281,61 +1284,59 @@ HTML;
         $html = str_replace($mSignin[0], $newSigninCard, $html);
     }
 
-    // 3) Inject balanced spacing & theme-harmonized CSS for Google-Only mode (works on Classic + all 10 Signature Editions + Login Modal)
+    // 3) Inject STYLE 01 (Kinetic Lime Aura) CSS — works on Classic + all 10 Signature Editions + Login Modal
     if (stripos($html, 'id="la-google-only-style"') === false) {
         $goCss = <<<'CSS'
 <style id="la-google-only-style">
-  /* Balanced Google-Only Login Card (Classic + All Themes) */
+  /* STYLE 01: Kinetic Lime Aura — Google-Only Login Card (Classic + All Themes) */
   .la-hero-grid {
     align-items: center !important;
   }
-  .la-google-only-card {
+  .la-google-only-card.la-go-s01 {
     display: flex !important;
     flex-direction: column !important;
-    gap: 18px !important;
-    padding: 32px 28px !important;
-    border-radius: 24px !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 20px !important;
+    padding: 36px 28px 28px !important;
+    border-radius: 26px !important;
     width: 100% !important;
     max-width: 440px !important;
     margin-left: auto !important;
     margin-right: auto !important;
-    border: 1px solid var(--stroke, rgba(142,227,31,0.22)) !important;
-    box-shadow: 0 22px 54px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.06) !important;
-    backdrop-filter: blur(16px) !important;
+    background:
+      radial-gradient(circle at 50% -18%, rgba(142,227,31,0.28), transparent 58%),
+      var(--card, #0b120d) !important;
+    border: 1px solid var(--stroke, rgba(142,227,31,0.28)) !important;
+    box-shadow: 0 24px 56px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.07) !important;
+    backdrop-filter: blur(18px) !important;
   }
-  html.la-light .la-google-only-card {
+  html.la-light .la-google-only-card.la-go-s01 {
+    background:
+      radial-gradient(circle at 50% -18%, rgba(37,99,235,0.14), transparent 58%),
+      var(--card, #ffffff) !important;
     box-shadow: 0 18px 44px rgba(15,23,42,0.08) !important;
   }
-  .la-go-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    align-self: flex-start;
-    padding: 6px 13px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.35;
-    background: var(--soft, rgba(142,227,31,0.12));
-    color: var(--accent, #8ee31f);
-    border: 1px solid var(--stroke, rgba(142,227,31,0.25));
-  }
-  .la-go-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent, #8ee31f);
-    box-shadow: 0 0 8px var(--accent, #8ee31f);
+  .la-go-s01-crest {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--soft, rgba(142,227,31,0.22)), rgba(74,222,128,0.06));
+    border: 1px solid var(--stroke, rgba(142,227,31,0.42));
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 34px rgba(142,227,31,0.22);
     flex-shrink: 0;
   }
   .la-go-head {
     margin: 0 !important;
-    text-align: left !important;
+    text-align: center !important;
+    max-width: 340px;
   }
   .la-go-head h3,
   .la-go-head h1 {
     margin: 0 0 8px !important;
-    font-size: clamp(1.45rem, 2.6vw, 1.75rem) !important;
+    font-size: clamp(1.45rem, 2.6vw, 1.78rem) !important;
     font-weight: 800 !important;
     line-height: 1.3 !important;
     letter-spacing: -0.01em !important;
@@ -1344,9 +1345,9 @@ HTML;
     margin: 0 !important;
     font-size: 14px !important;
     line-height: 1.68 !important;
-    color: var(--muted, #94a3b8) !important;
+    color: var(--muted, #94a69b) !important;
   }
-  .la-go-cta {
+  .la-go-cta.la-go-s01-btn {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1355,56 +1356,58 @@ HTML;
     min-height: 54px !important;
     padding: 14px 20px !important;
     border-radius: 15px !important;
-    background: #ffffff !important;
+    background: linear-gradient(90deg, #ffffff 0%, #f4ffe8 100%) !important;
     color: #0f172a !important;
     font-size: 15.5px !important;
     font-weight: 800 !important;
     text-decoration: none !important;
-    border: 1px solid rgba(15,23,42,0.10) !important;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.22) !important;
+    border: 1px solid rgba(15,23,42,0.08) !important;
+    box-shadow: 0 0 0 3px var(--soft, rgba(142,227,31,0.22)), 0 12px 28px rgba(0,0,0,0.32) !important;
     transition: transform .16s ease, box-shadow .16s ease !important;
   }
-  .la-go-cta:hover {
+  .la-go-cta.la-go-s01-btn:hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 14px 32px rgba(0,0,0,0.28) !important;
+    box-shadow: 0 0 0 4px var(--soft, rgba(142,227,31,0.32)), 0 16px 34px rgba(0,0,0,0.38) !important;
   }
-  .la-go-sep {
-    height: 1px;
-    width: 100%;
-    background: var(--stroke, rgba(148,163,184,0.18));
-    margin: 2px 0;
-  }
-  .la-go-perks {
-    list-style: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 12px !important;
-  }
-  .la-go-perks li {
-    display: flex !important;
-    align-items: flex-start !important;
+  .la-go-s01-stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
     gap: 10px !important;
-    font-size: 13.5px !important;
-    line-height: 1.55 !important;
-    color: var(--muted, #cbd5e1) !important;
+    width: 100% !important;
   }
-  .la-go-perks li i {
+  .la-go-s01-stat {
+    background: rgba(255,255,255,0.04) !important;
+    border: 1px solid var(--stroke, rgba(255,255,255,0.10)) !important;
+    border-radius: 14px !important;
+    padding: 12px 8px !important;
+    min-width: 0 !important;
+  }
+  html.la-light .la-go-s01-stat {
+    background: var(--surface, #f8fafc) !important;
+  }
+  .la-go-s01-stat b {
+    display: block !important;
     color: var(--accent, #8ee31f) !important;
     font-size: 16px !important;
-    line-height: 1.4 !important;
-    flex-shrink: 0 !important;
-    margin-top: 1px !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+  }
+  .la-go-s01-stat span {
+    display: block !important;
+    margin-top: 2px !important;
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+    color: var(--muted, #94a69b) !important;
   }
   .la-go-foot {
-    margin: 2px 0 0 !important;
+    margin: 0 !important;
     padding-top: 14px !important;
+    width: 100% !important;
     border-top: 1px solid var(--stroke, rgba(148,163,184,0.16)) !important;
     font-size: 12.5px !important;
     line-height: 1.5 !important;
     text-align: center !important;
-    color: var(--muted, #94a3b8) !important;
+    color: var(--muted, #94a69b) !important;
   }
 
   /* Hide password form inside Login Modal as well when Google-Only mode is active */
@@ -1420,18 +1423,32 @@ HTML;
   }
 
   @media (max-width: 640px) {
-    .la-google-only-card {
-      padding: 24px 18px !important;
+    .la-google-only-card.la-go-s01 {
+      padding: 28px 18px 22px !important;
       gap: 16px !important;
-      border-radius: 20px !important;
+      border-radius: 22px !important;
       max-width: 100% !important;
     }
-    .la-go-cta {
+    .la-go-s01-crest {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+    }
+    .la-go-cta.la-go-s01-btn {
       min-height: 50px !important;
       font-size: 15px !important;
     }
-    .la-go-perks li {
-      font-size: 13px !important;
+    .la-go-s01-stats {
+      gap: 8px !important;
+    }
+    .la-go-s01-stat {
+      padding: 10px 6px !important;
+    }
+    .la-go-s01-stat b {
+      font-size: 15px !important;
+    }
+    .la-go-s01-stat span {
+      font-size: 11px !important;
     }
   }
 </style>

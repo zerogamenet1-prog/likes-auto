@@ -1266,15 +1266,18 @@ if ($code === 200 && $path === '/admin/appearance/themes') {
     }
 }
 
-// ── Homepage 10 Signature Editions Renderer (keeps Classic untouched) ──
-if ($code === 200 && ($path === '/' || $path === '')) {
+// ── Site-Wide Signature Editions Theme Engine (All Public & Customer Pages) ──
+if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</head>') !== false) {
     $themesFile = __DIR__ . '/themes_card.php';
     if (is_file($themesFile)) {
         require_once $themesFile;
         $previewLid = trim((string)($_GET['preview_layout'] ?? ''));
         $targetLid = ($previewLid !== '') ? strtolower($previewLid) : la_get_home_layout();
         if ($targetLid !== 'classic') {
-            $respBody = la_patch_home_signature($respBody, $targetLid, $previewLid !== '');
+            $respBody = la_inject_global_signature_theme($respBody, $targetLid);
+            if ($path === '/' || $path === '') {
+                $respBody = la_patch_home_signature($respBody, $targetLid, $previewLid !== '');
+            }
         }
     }
 }

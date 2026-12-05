@@ -1661,3 +1661,221 @@ CSS;
     return $html;
 }
 
+function la_patch_about_style01(string $html): string {
+    if (stripos($html, 'id="about"') === false || stripos($html, 'la-ab-s01') !== false) {
+        return $html;
+    }
+
+    if (!preg_match('#<section class="la-section la-about-band" id="about"[^>]*>(.*?)</section>#s', $html, $mSec)) {
+        return $html;
+    }
+    $inner = $mSec[1];
+
+    $kicker = 'เกี่ยวกับเรา';
+    $h2 = 'แผงโซเชียลที่ใช้ง่าย';
+    $sub = 'ไลค์ ฟอล วิว จากแดชบอร์ดเดียว ไม่ฝากรหัส';
+    if (preg_match('#<div class="la-kicker">(.*?)</div>#s', $inner, $m)) { $kicker = trim($m[1]); }
+    if (preg_match('#<h2>(.*?)</h2>#s', $inner, $m)) { $h2 = trim($m[1]); }
+    if (preg_match('#<p class="sub">(.*?)</p>#s', $inner, $m)) { $sub = trim($m[1]); }
+
+    $cards = [];
+    if (preg_match_all('#<article class="la-about-card">(.*?)</article>#s', $inner, $mCards)) {
+        foreach ($mCards[1] as $cHtml) {
+            $ico = '<i class="ri-sparkling-2-line"></i>';
+            $title = '';
+            $desc = '';
+            if (preg_match('#<div class="la-about-ico">(.*?)</div>#s', $cHtml, $m)) { $ico = trim($m[1]); }
+            if (preg_match('#<h3>(.*?)</h3>#s', $cHtml, $m)) { $title = trim($m[1]); }
+            if (preg_match('#<p>(.*?)</p>#s', $cHtml, $m)) { $desc = trim($m[1]); }
+            $cards[] = ['ico' => $ico, 'title' => $title, 'desc' => $desc];
+        }
+    }
+    if (count($cards) === 0) {
+        return $html;
+    }
+
+    $beams = [
+        ['#8ee31f', '#4ade80'],
+        ['#4ade80', '#2dd4bf'],
+        ['#38bdf8', '#818cf8'],
+        ['#facc15', '#8ee31f'],
+    ];
+
+    $cardsHtml = '';
+    foreach ($cards as $idx => $c) {
+        $b = $beams[$idx % count($beams)];
+        $cardsHtml .= '<article class="la-about-card la-ab-s01-card" style="--ab-c1:' . $b[0] . '; --ab-c2:' . $b[1] . ';">'
+            . '<div class="la-about-ico la-ab-s01-ico">' . $c['ico'] . '</div>'
+            . '<div class="la-about-copy la-ab-s01-copy">'
+            . '<h3>' . $c['title'] . '</h3>'
+            . '<p>' . $c['desc'] . '</p>'
+            . '</div>'
+            . '</article>' . "\n";
+    }
+
+    $newSection = <<<HTML
+<section class="la-section la-about-band la-ab-s01" id="about">
+    <div class="la-wrap">
+      <div class="la-ab-s01-head">
+        <div>
+          <div class="la-kicker la-ab-s01-kicker">{$kicker}</div>
+          <h2 class="la-ab-s01-h2">{$h2}</h2>
+        </div>
+        <p class="sub la-ab-s01-sub">{$sub}</p>
+      </div>
+      <div class="la-about-grid la-ab-s01-grid">
+        {$cardsHtml}
+      </div>
+    </div>
+  </section>
+HTML;
+
+    $html = str_replace($mSec[0], $newSection, $html);
+
+    if (stripos($html, 'id="la-about-s01-style"') === false) {
+        $abCss = <<<'CSS'
+<style id="la-about-s01-style">
+  /* STYLE 01: Neon Top-Beam Bento — About Section (#about) */
+  .la-section.la-ab-s01 {
+    padding: 34px 0 46px !important;
+    background: transparent !important;
+  }
+  .la-ab-s01-head {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    justify-content: space-between !important;
+    gap: 12px 24px !important;
+    margin-bottom: 20px !important;
+  }
+  .la-ab-s01-kicker {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 13px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    color: var(--accent, #8ee31f) !important;
+    background: var(--soft, rgba(142,227,31,0.12)) !important;
+    border: 1px solid var(--stroke, rgba(142,227,31,0.28)) !important;
+    margin-bottom: 10px !important;
+  }
+  .la-ab-s01-h2 {
+    margin: 0 !important;
+    font-size: clamp(1.45rem, 2.8vw, 1.95rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    color: var(--text, #f8fafc) !important;
+  }
+  .la-ab-s01-sub {
+    margin: 0 !important;
+    font-size: 14.5px !important;
+    line-height: 1.65 !important;
+    color: var(--muted, #94a69b) !important;
+  }
+  .la-ab-s01-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 16px !important;
+  }
+  .la-ab-s01-card {
+    position: relative !important;
+    overflow: hidden !important;
+    background: var(--card, #0c130e) !important;
+    border: 1px solid var(--stroke, rgba(255,255,255,0.09)) !important;
+    border-radius: 20px !important;
+    padding: 24px 20px 22px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+    min-width: 0 !important;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.30) !important;
+    transition: transform .16s ease, border-color .16s ease !important;
+  }
+  html.la-light .la-ab-s01-card {
+    box-shadow: 0 10px 26px rgba(15,23,42,0.06) !important;
+  }
+  .la-ab-s01-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--ab-c1, #8ee31f) !important;
+  }
+  .la-ab-s01-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--ab-c1, #8ee31f), var(--ab-c2, #4ade80));
+    box-shadow: 0 0 16px var(--ab-c1, #8ee31f);
+  }
+  .la-ab-s01-ico {
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 14px !important;
+    background: var(--soft, rgba(142,227,31,0.12)) !important;
+    border: 1px solid var(--stroke, rgba(142,227,31,0.28)) !important;
+    color: var(--accent, #8ee31f) !important;
+    display: grid !important;
+    place-items: center !important;
+    font-size: 21px !important;
+    flex-shrink: 0 !important;
+  }
+  .la-ab-s01-copy {
+    min-width: 0 !important;
+  }
+  .la-ab-s01-copy h3 {
+    margin: 0 0 6px !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    color: var(--text, #f8fafc) !important;
+  }
+  .la-ab-s01-copy p {
+    margin: 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.65 !important;
+    color: var(--muted, #94a69b) !important;
+  }
+  @media (max-width: 960px) {
+    .la-ab-s01-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 14px !important;
+    }
+  }
+  @media (max-width: 560px) {
+    .la-section.la-ab-s01 {
+      padding: 24px 0 34px !important;
+    }
+    .la-ab-s01-grid {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+    .la-ab-s01-card {
+      padding: 20px 18px 18px !important;
+      border-radius: 16px !important;
+      flex-direction: row !important;
+      align-items: flex-start !important;
+    }
+    .la-ab-s01-ico {
+      width: 42px !important;
+      height: 42px !important;
+      font-size: 19px !important;
+    }
+  }
+</style>
+CSS;
+        $bodyPos = strripos($html, '</body>');
+        if ($bodyPos !== false) {
+            $html = substr($html, 0, $bodyPos) . "\n" . $abCss . "\n" . substr($html, $bodyPos);
+        } else {
+            $html .= "\n" . $abCss;
+        }
+    }
+
+    return $html;
+}
+

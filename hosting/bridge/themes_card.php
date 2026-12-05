@@ -275,15 +275,66 @@ function la_get_home_layout(): string {
     return 'classic';
 }
 
+function la_get_password_login_enabled(): bool {
+    $jsonFile = __DIR__ . '/home_layout.json';
+    if (is_file($jsonFile)) {
+        $data = json_decode((string)@file_get_contents($jsonFile), true);
+        if (is_array($data) && array_key_exists('password_login_enabled', $data)) {
+            return (bool)$data['password_login_enabled'];
+        }
+    }
+    return false;
+}
+
+function la_save_password_login_enabled(bool $enabled): bool {
+    $jsonFile = __DIR__ . '/home_layout.json';
+    $data = [];
+    if (is_file($jsonFile)) {
+        $prev = json_decode((string)@file_get_contents($jsonFile), true);
+        if (is_array($prev)) {
+            $data = $prev;
+        }
+    }
+    if (empty($data['home_layout'])) {
+        $data['home_layout'] = la_get_home_layout();
+    }
+    $data['password_login_enabled'] = $enabled;
+    $data['updated_at'] = date('c');
+    @file_put_contents($jsonFile, json_encode($data, JSON_PRETTY_PRINT));
+
+    $dbPaths = [
+        __DIR__ . '/.la-db-restore-latest.db',
+        __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db',
+    ];
+    foreach ($dbPaths as $p) {
+        if (is_file($p) && class_exists('SQLite3')) {
+            try {
+                $db = new SQLite3($p, SQLITE3_OPEN_READWRITE);
+                $db->busyTimeout(5000);
+                $st = $db->prepare("INSERT INTO settings(key,value) VALUES('password_login_enabled',:v) ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+                $st->bindValue(':v', $enabled ? '1' : '0', SQLITE3_TEXT);
+                @$st->execute();
+                $db->close();
+            } catch (\Throwable $e) {}
+        }
+    }
+    return $enabled;
+}
+
 function la_save_home_layout(string $layoutId): string {
     $layouts = la_home_layouts();
     $clean = strtolower(trim($layoutId));
     if (!isset($layouts[$clean])) {
         $clean = 'classic';
     }
+    $pwEnabled = la_get_password_login_enabled();
     @file_put_contents(
         __DIR__ . '/home_layout.json',
-        json_encode(['home_layout' => $clean, 'updated_at' => date('c')], JSON_PRETTY_PRINT)
+        json_encode([
+            'home_layout' => $clean,
+            'password_login_enabled' => $pwEnabled,
+            'updated_at' => date('c'),
+        ], JSON_PRETTY_PRINT)
     );
     $dbPaths = [
         __DIR__ . '/.la-db-restore-latest.db',
@@ -310,9 +361,33 @@ function la_patch_admin_themes(string $html): string {
     }
     $layouts = la_home_layouts();
     $active = la_get_home_layout();
+    $pwLoginOn = la_get_password_login_enabled();
 
     ob_start();
     ?>
+    <section class="adm-card" style="margin-bottom:18px; padding:18px;">
+      <input type="hidden" name="password_login_toggle_present" value="1">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+        <div style="min-width:0; flex:1 1 280px;">
+          <h3 style="margin:0 0 6px; font-size:15.5px; line-height:1.4;">🔐 รูปแบบการเข้าสู่ระบบหน้าเว็บ (Google / ชื่อผู้ใช้-รหัสผ่าน)</h3>
+          <p class="adm-muted" style="margin:0; font-size:12.5px; line-height:1.6;">
+            <?php if ($pwLoginOn): ?>
+              <span style="color:#fbbf24; font-weight:700;">● เปิดใช้งานทั้ง Google และช่องใส่ ชื่อผู้ใช้ / รหัสผ่าน</span> — ลูกค้าสามารถเลือกเข้าสู่ระบบได้ทั้ง 2 แบบ
+            <?php else: ?>
+              <span style="color:#4ade80; font-weight:700;">● โหมด Google 1-Click เท่านั้น (ซ่อนช่องใส่ชื่อผู้ใช้/รหัสผ่าน)</span> — หน้าล็อกอินสะอาด กดเข้าใช้งานได้ใน 1 คลิก
+            <?php endif; ?>
+          </p>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <label style="display:inline-flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; cursor:pointer; background:rgba(15,23,42,0.55); border:1px solid <?= $pwLoginOn ? '#fbbf24' : 'rgba(148,163,184,0.28)' ?>; font-size:13px; font-weight:700;">
+            <input type="checkbox" name="password_login_enabled" value="1" <?= $pwLoginOn ? 'checked' : '' ?> style="width:18px; height:18px; accent-color:#8ee31f; cursor:pointer;">
+            <span>เปิดช่องใส่ User / Pass</span>
+          </label>
+          <button class="la-btn la-btn-mini" type="submit" name="action" value="save">บันทึกการตั้งค่า</button>
+        </div>
+      </div>
+    </section>
+
     <section class="adm-card" style="margin-bottom:20px; padding:18px;">
       <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
         <div>
@@ -1127,5 +1202,248 @@ CSS;
         return substr($html, 0, $bodyPos) . "\n" . $css . "\n" . substr($html, $bodyPos);
     }
     return $html . "\n" . $css;
+}
+
+function la_patch_google_only_login(string $html): string {
+    if (la_get_password_login_enabled()) {
+        return $html;
+    }
+
+    $googleSvg = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true">'
+        . '<path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/>'
+        . '<path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 16 19 12 24 12c3.1 0 5.8 1.1 8 3l5.7-5.7C34.2 6.1 29.4 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/>'
+        . '<path fill="#4CAF50" d="M24 44c5.2 0 10-2 13.6-5.2l-6.3-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>'
+        . '<path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1.1 3.2-3.5 5.8-6.7 7.3l6.3 5.2C37.5 38.4 44 33 44 24c0-1.3-.1-2.3-.4-3.5z"/>'
+        . '</svg>';
+
+    // 1) Replace Homepage Hero Login Card (<aside class="la-hero-login ...">...</aside>)
+    if (preg_match('#<aside class="la-hero-login\b[^"]*"[^>]*>.*?</aside>#s', $html, $mHome)) {
+        $newHomeCard = <<<HTML
+<aside class="la-hero-login la-login-card la-login-style-6 la-google-only-card">
+        <div class="la-go-pill"><span class="la-go-dot"></span> ระบบเข้าสู่ระบบอัตโนมัติ · ปลอดภัย 100%</div>
+        <div class="la-login-hi la-go-head">
+          <h3>ยินดีต้อนรับกลับ</h3>
+          <p>เข้าสู่ระบบหรือเริ่มใช้งานแดชบอร์ดด้วยบัญชี Google ใน 1 คลิก ไม่ต้องตั้งรหัสผ่าน</p>
+        </div>
+
+        <a class="la-google-btn la-google-spotlight la-go-cta" href="/google-login">
+          {$googleSvg}
+          <span>เข้าสู่ระบบด้วย Google ทันที</span>
+        </a>
+
+        <div class="la-go-sep" aria-hidden="true"></div>
+
+        <ul class="la-go-perks">
+          <li><i class="ri-flashlight-fill"></i><span>สมัครและเข้าใช้งานทันทีใน 1 คลิก ไม่ต้องจำรหัสผ่าน</span></li>
+          <li><i class="ri-qr-code-line"></i><span>เติมเงินสแกน QR PromptPay ออโต้เข้ากระเป๋าใน 5 วินาที</span></li>
+          <li><i class="ri-shield-check-fill"></i><span>ยืนยันตัวตนผ่าน Google ปลอดภัย ไม่ขอรหัสผ่านโซเชียล</span></li>
+        </ul>
+
+        <p class="la-login-foot la-go-foot">รองรับทั้งสมาชิกใหม่และสมาชิกเดิมผ่านปุ่มเดียว</p>
+      </aside>
+HTML;
+        $html = str_replace($mHome[0], $newHomeCard, $html);
+    }
+
+    // 2) Replace Dedicated /signin Page Card
+    if (preg_match('#<div class="la-auth-card la-login-card\b[^"]*"[^>]*>(.*?)</div>\s*</div>\s*</div>\s*</main>#s', $html, $mSignin)) {
+        $errorHtml = '';
+        if (preg_match('#<div class="adm-error">.*?</div>#s', $mSignin[1], $mErr)) {
+            $errorHtml = $mErr[0];
+        }
+        $newSigninCard = <<<HTML
+<div class="la-auth-card la-login-card la-login-style-6 la-google-only-card">
+        <div class="la-go-pill"><span class="la-go-dot"></span> ระบบเข้าสู่ระบบอัตโนมัติ · ปลอดภัย 100%</div>
+        <div class="la-login-hi la-go-head">
+          <h1 class="la-auth-card-title">ยินดีต้อนรับกลับ</h1>
+          <p class="la-auth-card-lead">เข้าสู่ระบบหรือเริ่มใช้งานแดชบอร์ดด้วยบัญชี Google ใน 1 คลิก</p>
+        </div>
+        {$errorHtml}
+        <a class="la-google-btn la-google-spotlight la-go-cta" href="/google-login">
+          {$googleSvg}
+          <span>เข้าสู่ระบบด้วย Google ทันที</span>
+        </a>
+
+        <div class="la-go-sep" aria-hidden="true"></div>
+
+        <ul class="la-go-perks">
+          <li><i class="ri-flashlight-fill"></i><span>เข้าใช้งานทันที ไม่ต้องจำรหัสผ่าน</span></li>
+          <li><i class="ri-qr-code-line"></i><span>เติมเงินสแกน QR PromptPay เข้ากระเป๋าใน 5 วินาที</span></li>
+          <li><i class="ri-shield-check-fill"></i><span>ยืนยันตัวตนผ่าน Google ปลอดภัย 100%</span></li>
+        </ul>
+
+        <p class="la-login-foot la-go-foot">รองรับทั้งสมาชิกใหม่และสมาชิกเดิมผ่านปุ่มเดียว</p>
+      </div>
+    </div>
+  </div>
+</main>
+HTML;
+        $html = str_replace($mSignin[0], $newSigninCard, $html);
+    }
+
+    // 3) Inject balanced spacing & theme-harmonized CSS for Google-Only mode (works on Classic + all 10 Signature Editions + Login Modal)
+    if (stripos($html, 'id="la-google-only-style"') === false) {
+        $goCss = <<<'CSS'
+<style id="la-google-only-style">
+  /* Balanced Google-Only Login Card (Classic + All Themes) */
+  .la-hero-grid {
+    align-items: center !important;
+  }
+  .la-google-only-card {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+    padding: 32px 28px !important;
+    border-radius: 24px !important;
+    width: 100% !important;
+    max-width: 440px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    border: 1px solid var(--stroke, rgba(142,227,31,0.22)) !important;
+    box-shadow: 0 22px 54px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+    backdrop-filter: blur(16px) !important;
+  }
+  html.la-light .la-google-only-card {
+    box-shadow: 0 18px 44px rgba(15,23,42,0.08) !important;
+  }
+  .la-go-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    background: var(--soft, rgba(142,227,31,0.12));
+    color: var(--accent, #8ee31f);
+    border: 1px solid var(--stroke, rgba(142,227,31,0.25));
+  }
+  .la-go-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent, #8ee31f);
+    box-shadow: 0 0 8px var(--accent, #8ee31f);
+    flex-shrink: 0;
+  }
+  .la-go-head {
+    margin: 0 !important;
+    text-align: left !important;
+  }
+  .la-go-head h3,
+  .la-go-head h1 {
+    margin: 0 0 8px !important;
+    font-size: clamp(1.45rem, 2.6vw, 1.75rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.01em !important;
+  }
+  .la-go-head p {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.68 !important;
+    color: var(--muted, #94a3b8) !important;
+  }
+  .la-go-cta {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 54px !important;
+    padding: 14px 20px !important;
+    border-radius: 15px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    border: 1px solid rgba(15,23,42,0.10) !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.22) !important;
+    transition: transform .16s ease, box-shadow .16s ease !important;
+  }
+  .la-go-cta:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.28) !important;
+  }
+  .la-go-sep {
+    height: 1px;
+    width: 100%;
+    background: var(--stroke, rgba(148,163,184,0.18));
+    margin: 2px 0;
+  }
+  .la-go-perks {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  .la-go-perks li {
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 10px !important;
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    color: var(--muted, #cbd5e1) !important;
+  }
+  .la-go-perks li i {
+    color: var(--accent, #8ee31f) !important;
+    font-size: 16px !important;
+    line-height: 1.4 !important;
+    flex-shrink: 0 !important;
+    margin-top: 1px !important;
+  }
+  .la-go-foot {
+    margin: 2px 0 0 !important;
+    padding-top: 14px !important;
+    border-top: 1px solid var(--stroke, rgba(148,163,184,0.16)) !important;
+    font-size: 12.5px !important;
+    line-height: 1.5 !important;
+    text-align: center !important;
+    color: var(--muted, #94a3b8) !important;
+  }
+
+  /* Hide password form inside Login Modal as well when Google-Only mode is active */
+  #laLoginModal form[action*="/signin"],
+  #laLoginModal .la-or,
+  #laLoginModal .la-login-foot {
+    display: none !important;
+  }
+  #laLoginModal .la-google-btn {
+    min-height: 52px !important;
+    margin: 14px 0 6px !important;
+    font-size: 15px !important;
+  }
+
+  @media (max-width: 640px) {
+    .la-google-only-card {
+      padding: 24px 18px !important;
+      gap: 16px !important;
+      border-radius: 20px !important;
+      max-width: 100% !important;
+    }
+    .la-go-cta {
+      min-height: 50px !important;
+      font-size: 15px !important;
+    }
+    .la-go-perks li {
+      font-size: 13px !important;
+    }
+  }
+</style>
+CSS;
+        $bodyPos = strripos($html, '</body>');
+        if ($bodyPos !== false) {
+            $html = substr($html, 0, $bodyPos) . "\n" . $goCss . "\n" . substr($html, $bodyPos);
+        } else {
+            $html .= "\n" . $goCss;
+        }
+    }
+
+    return $html;
 }
 

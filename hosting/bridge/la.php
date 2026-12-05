@@ -1250,12 +1250,17 @@ if ($code === 200 && strpos($path, '/admin/tickets') === 0 && stripos($respBody,
     }
 }
 
-// ── Admin Appearance Themes Save Interceptor (11 Homepage Layouts) ──
-if ($method === 'POST' && $path === '/admin/appearance/themes' && isset($_POST['home_layout'])) {
+// ── Admin Appearance Themes Save Interceptor (11 Homepage Layouts + Google-Only Login Toggle) ──
+if ($method === 'POST' && $path === '/admin/appearance/themes' && (isset($_POST['home_layout']) || isset($_POST['password_login_toggle_present']))) {
     $themesFile = __DIR__ . '/themes_card.php';
     if (is_file($themesFile)) {
         require_once $themesFile;
-        la_save_home_layout((string)$_POST['home_layout']);
+        if (isset($_POST['password_login_toggle_present'])) {
+            la_save_password_login_enabled(!empty($_POST['password_login_enabled']));
+        }
+        if (isset($_POST['home_layout'])) {
+            la_save_home_layout((string)$_POST['home_layout']);
+        }
     }
 }
 
@@ -1770,6 +1775,15 @@ if ($code === 200 && stripos($respBody, 'la-login-style-6') === false && stripos
 </main>';
 
         $respBody = str_replace($oldSigninCard, $newSigninCard, $respBody);
+    }
+}
+
+// ── GOOGLE-ONLY LOGIN MODE (Hides User/Pass Form When Admin Toggle Is OFF) ──
+if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</body>') !== false) {
+    $themesFile = __DIR__ . '/themes_card.php';
+    if (is_file($themesFile)) {
+        require_once $themesFile;
+        $respBody = la_patch_google_only_login($respBody);
     }
 }
 

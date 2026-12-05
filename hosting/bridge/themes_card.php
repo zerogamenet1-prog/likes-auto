@@ -1305,15 +1305,16 @@ HTML;
     margin-left: auto !important;
     margin-right: auto !important;
     background:
-      radial-gradient(circle at 50% -18%, rgba(142,227,31,0.28), transparent 58%),
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #8ee31f) 26%, transparent), transparent 58%),
       var(--card, #0b120d) !important;
-    border: 1px solid var(--stroke, rgba(142,227,31,0.28)) !important;
-    box-shadow: 0 24px 56px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.07) !important;
+    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 32%, var(--stroke, rgba(255,255,255,0.14))) !important;
+    box-shadow: 0 24px 56px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.07) !important;
     backdrop-filter: blur(18px) !important;
+    color: var(--text, #f8fafc) !important;
   }
   html.la-light .la-google-only-card.la-go-s01 {
     background:
-      radial-gradient(circle at 50% -18%, rgba(37,99,235,0.14), transparent 58%),
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #5eb516) 16%, transparent), transparent 58%),
       var(--card, #ffffff) !important;
     box-shadow: 0 18px 44px rgba(15,23,42,0.08) !important;
   }
@@ -1321,11 +1322,11 @@ HTML;
     width: 64px;
     height: 64px;
     border-radius: 20px;
-    background: linear-gradient(135deg, var(--soft, rgba(142,227,31,0.22)), rgba(74,222,128,0.06));
-    border: 1px solid var(--stroke, rgba(142,227,31,0.42));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #8ee31f) 22%, transparent), color-mix(in srgb, var(--accent2, #4ade80) 8%, transparent));
+    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 44%, transparent);
     display: grid;
     place-items: center;
-    box-shadow: 0 0 34px rgba(142,227,31,0.22);
+    box-shadow: 0 0 34px color-mix(in srgb, var(--accent, #8ee31f) 24%, transparent);
     flex-shrink: 0;
   }
   .la-go-head {
@@ -1340,6 +1341,7 @@ HTML;
     font-weight: 800 !important;
     line-height: 1.3 !important;
     letter-spacing: -0.01em !important;
+    color: var(--text, #f8fafc) !important;
   }
   .la-go-head p {
     margin: 0 !important;
@@ -1356,18 +1358,18 @@ HTML;
     min-height: 54px !important;
     padding: 14px 20px !important;
     border-radius: 15px !important;
-    background: linear-gradient(90deg, #ffffff 0%, #f4ffe8 100%) !important;
+    background: linear-gradient(90deg, #ffffff 0%, color-mix(in srgb, var(--accent, #8ee31f) 12%, #ffffff) 100%) !important;
     color: #0f172a !important;
     font-size: 15.5px !important;
     font-weight: 800 !important;
     text-decoration: none !important;
-    border: 1px solid rgba(15,23,42,0.08) !important;
-    box-shadow: 0 0 0 3px var(--soft, rgba(142,227,31,0.22)), 0 12px 28px rgba(0,0,0,0.32) !important;
+    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 28%, rgba(15,23,42,0.10)) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #8ee31f) 24%, transparent), 0 12px 28px rgba(0,0,0,0.28) !important;
     transition: transform .16s ease, box-shadow .16s ease !important;
   }
   .la-go-cta.la-go-s01-btn:hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 0 0 4px var(--soft, rgba(142,227,31,0.32)), 0 16px 34px rgba(0,0,0,0.38) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #8ee31f) 36%, transparent), 0 16px 34px rgba(0,0,0,0.34) !important;
   }
   .la-go-s01-stats {
     display: grid !important;
@@ -1376,7 +1378,7 @@ HTML;
     width: 100% !important;
   }
   .la-go-s01-stat {
-    background: rgba(255,255,255,0.04) !important;
+    background: color-mix(in srgb, var(--accent, #8ee31f) 5%, var(--surface, rgba(255,255,255,0.03))) !important;
     border: 1px solid var(--stroke, rgba(255,255,255,0.10)) !important;
     border-radius: 14px !important;
     padding: 12px 8px !important;
@@ -1489,7 +1491,7 @@ function la_patch_statsbar_style03(string $html): string {
     $newSection = <<<HTML
 <section class="la-statsbar la-sb-s03">
     <div class="la-wrap la-bigstats la-sb-s03-grid">
-      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#8ee31f; --sb-c2:#4ade80;">
+      <div class="la-bigstat la-sb-s03-card la-sb-c1">
         <div class="la-sb-s03-top">
           <span class="la-sb-s03-lbl">ออเดอร์ทั้งหมด</span>
           <i class="la-stat-live la-sb-s03-live">LIVE</i>
@@ -1497,21 +1499,21 @@ function la_patch_statsbar_style03(string $html): string {
         <strong id="c1" class="la-sb-s03-num" data-target="{$eOrders}">0</strong>
         <div class="la-sb-s03-sub">▲ อัปเดตเรียลไทม์</div>
       </div>
-      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#4ade80; --sb-c2:#2dd4bf;">
+      <div class="la-bigstat la-sb-s03-card la-sb-c2">
         <div class="la-sb-s03-top">
           <span class="la-sb-s03-lbl">ลูกค้า</span>
         </div>
         <strong id="c3" class="la-sb-s03-num" data-target="{$eUsers}">0</strong>
         <div class="la-sb-s03-sub">● ผู้ใช้งานจริง</div>
       </div>
-      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#38bdf8; --sb-c2:#818cf8;">
+      <div class="la-bigstat la-sb-s03-card la-sb-c3">
         <div class="la-sb-s03-top">
           <span class="la-sb-s03-lbl">รายการบริการ</span>
         </div>
         <strong id="c2" class="la-sb-s03-num" data-target="{$eSvcs}">0</strong>
         <div class="la-sb-s03-sub">✓ คัดเฉพาะตัวใช้ได้จริง</div>
       </div>
-      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#facc15; --sb-c2:#8ee31f;">
+      <div class="la-bigstat la-sb-s03-card la-sb-c4">
         <div class="la-sb-s03-top">
           <span class="la-sb-s03-lbl">ระบบอัตโนมัติ</span>
         </div>
@@ -1558,7 +1560,7 @@ HTML;
   }
   .la-sb-s03-card:hover {
     transform: translateY(-2px) !important;
-    border-color: var(--sb-c1, #8ee31f) !important;
+    border-color: var(--accent, #8ee31f) !important;
   }
   .la-sb-s03-card::before {
     content: "";
@@ -1567,8 +1569,20 @@ HTML;
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--sb-c1, #8ee31f), var(--sb-c2, #4ade80));
-    box-shadow: 0 0 18px var(--sb-c1, #8ee31f);
+    background: linear-gradient(90deg, var(--accent, #8ee31f), var(--accent2, #4ade80));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #8ee31f) 70%, transparent);
+  }
+  .la-sb-s03-card.la-sb-c2::before {
+    background: linear-gradient(90deg, var(--accent2, #5eb516), var(--cyan, #b4f54b));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent2, #5eb516) 70%, transparent);
+  }
+  .la-sb-s03-card.la-sb-c3::before {
+    background: linear-gradient(90deg, var(--cyan, #b4f54b), var(--accent, #8ee31f));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--cyan, #b4f54b) 70%, transparent);
+  }
+  .la-sb-s03-card.la-sb-c4::before {
+    background: linear-gradient(90deg, var(--accent, #8ee31f), var(--cyan, #b4f54b));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #8ee31f) 70%, transparent);
   }
   .la-sb-s03-top {
     display: flex !important;
@@ -1595,9 +1609,9 @@ HTML;
     font-size: 10.5px !important;
     font-weight: 800 !important;
     letter-spacing: .04em !important;
-    background: rgba(142,227,31,0.14) !important;
+    background: color-mix(in srgb, var(--accent, #8ee31f) 14%, transparent) !important;
     color: var(--accent, #8ee31f) !important;
-    border: 1px solid rgba(142,227,31,0.34) !important;
+    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 36%, transparent) !important;
     flex-shrink: 0 !important;
   }
   .la-sb-s03-live::before {
@@ -1734,16 +1748,16 @@ HTML;
   }
   .la-ab-s03-shell {
     background:
-      radial-gradient(circle at 50% -18%, rgba(142,227,31,0.22), transparent 56%),
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #8ee31f) 22%, transparent), transparent 56%),
       var(--card, #0a110c) !important;
-    border: 1px solid var(--stroke, rgba(142,227,31,0.26)) !important;
+    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 28%, var(--stroke, rgba(255,255,255,0.12))) !important;
     border-radius: 26px !important;
     padding: 38px 28px 30px !important;
-    box-shadow: 0 22px 52px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.06) !important;
+    box-shadow: 0 22px 52px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.06) !important;
   }
   html.la-light .la-ab-s03-shell {
     background:
-      radial-gradient(circle at 50% -18%, rgba(37,99,235,0.12), transparent 56%),
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #5eb516) 14%, transparent), transparent 56%),
       var(--card, #ffffff) !important;
     box-shadow: 0 14px 36px rgba(15,23,42,0.06) !important;
   }
@@ -1762,8 +1776,8 @@ HTML;
     font-weight: 700 !important;
     line-height: 1.35 !important;
     color: var(--accent, #8ee31f) !important;
-    background: var(--soft, rgba(142,227,31,0.12)) !important;
-    border: 1px solid var(--stroke, rgba(142,227,31,0.28)) !important;
+    background: color-mix(in srgb, var(--accent, #8ee31f) 14%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 32%, transparent) !important;
     margin-bottom: 12px !important;
   }
   .la-ab-s03-h2 {
@@ -1785,8 +1799,8 @@ HTML;
     gap: 16px !important;
   }
   .la-ab-s03-card {
-    background: rgba(255,255,255,0.03) !important;
-    border: 1px solid var(--stroke, rgba(142,227,31,0.18)) !important;
+    background: color-mix(in srgb, var(--accent, #8ee31f) 4%, var(--surface, rgba(255,255,255,0.03))) !important;
+    border: 1px solid var(--stroke, rgba(255,255,255,0.12)) !important;
     border-radius: 20px !important;
     padding: 24px 18px 22px !important;
     text-align: center !important;
@@ -1808,13 +1822,13 @@ HTML;
     width: 52px !important;
     height: 52px !important;
     border-radius: 50% !important;
-    background: linear-gradient(135deg, var(--soft, rgba(142,227,31,0.24)), rgba(74,222,128,0.06)) !important;
-    border: 1px solid var(--stroke, rgba(142,227,31,0.40)) !important;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #8ee31f) 24%, transparent), color-mix(in srgb, var(--accent2, #4ade80) 8%, transparent)) !important;
+    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 42%, transparent) !important;
     color: var(--accent, #8ee31f) !important;
     display: grid !important;
     place-items: center !important;
     font-size: 22px !important;
-    box-shadow: 0 0 26px rgba(142,227,31,0.18) !important;
+    box-shadow: 0 0 26px color-mix(in srgb, var(--accent, #8ee31f) 22%, transparent) !important;
     flex-shrink: 0 !important;
   }
   .la-ab-s03-copy {

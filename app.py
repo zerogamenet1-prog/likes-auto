@@ -457,6 +457,17 @@ async def home(request: Request):
         pass
     # Full reviews — slider needs complete set
     extra["reviews"] = REVIEWS
+    try:
+        from theme import home_layout_id, home_layout_meta
+        preview_lid = (request.query_params.get("preview_layout") or "").strip().lower()
+        s = get_settings()
+        active_lid = home_layout_id(preview_lid or s.get("home_layout"))
+        if active_lid != "classic":
+            extra["sig"] = home_layout_meta(s, active_lid)
+            extra["preview_layout"] = bool(preview_lid)
+            return page(request, "home_signature.html", "home", extra)
+    except Exception:
+        pass
     return page(request, "home.html", "home", extra)
 
 

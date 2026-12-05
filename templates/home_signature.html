@@ -1,0 +1,607 @@
+{% extends "base.html" %}
+{% block content %}
+{% if sig.font_url %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="{{ sig.font_url }}" rel="stylesheet">
+{% endif %}
+
+<style>
+  .sig-page {
+    background: {{ sig.bg }} !important;
+    color: {{ sig.text }} !important;
+    font-family: {{ sig.font_family }} !important;
+    min-height: 100vh;
+    padding: 28px 0 64px;
+    position: relative;
+  }
+  .sig-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .sig-preview-bar {
+    background: {{ sig.card2 }};
+    border: 1px solid {{ sig.accent }};
+    border-radius: 14px;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .sig-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 32px;
+    align-items: center;
+  }
+  @media (max-width: 900px) {
+    .sig-hero { grid-template-columns: 1fr; }
+  }
+  .sig-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: {{ sig.badge_bg }};
+    color: {{ sig.badge_text }};
+    border: 1px solid {{ sig.border }};
+    margin-bottom: 14px;
+  }
+  .sig-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: {{ sig.accent }};
+    display: inline-block;
+  }
+  .sig-h1 {
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.12;
+    margin: 0 0 14px;
+    letter-spacing: -0.025em;
+    color: {{ sig.text }};
+  }
+  .sig-h1 span { color: {{ sig.accent }}; }
+  .sig-lead {
+    font-size: 15px;
+    line-height: 1.65;
+    color: {{ sig.muted }};
+    margin: 0 0 22px;
+    max-width: 540px;
+  }
+  .sig-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  .sig-btn-pri {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 24px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    background: {{ sig.btn_bg }};
+    color: {{ sig.btn_text }} !important;
+    border: none;
+    cursor: pointer;
+    transition: transform .15s ease, opacity .15s ease;
+  }
+  .sig-btn-pri:hover { transform: translateY(-2px); opacity: .94; }
+  .sig-btn-sec {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    background: {{ sig.card }};
+    color: {{ sig.text }} !important;
+    border: 1px solid {{ sig.border }};
+    cursor: pointer;
+  }
+  .sig-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .sig-stat {
+    background: {{ sig.card }};
+    border: 1px solid {{ sig.border }};
+    border-radius: 16px;
+    padding: 14px;
+  }
+  .sig-stat small { display: block; font-size: 12px; color: {{ sig.muted }}; }
+  .sig-stat strong { display: block; font-size: 18px; font-weight: 800; margin-top: 2px; color: {{ sig.accent }}; }
+  .sig-card {
+    background: {{ sig.card }};
+    border: 1px solid {{ sig.border }};
+    border-radius: 22px;
+    padding: 24px;
+    backdrop-filter: blur(14px);
+  }
+  .sig-hub-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .sig-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 14px;
+    background: {{ sig.card2 }};
+    border: 1px solid {{ sig.border }};
+  }
+  .sig-tab {
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    background: transparent;
+    color: {{ sig.muted }};
+  }
+  .sig-tab.is-on {
+    background: {{ sig.btn_bg }};
+    color: {{ sig.btn_text }};
+  }
+  .sig-hub-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1.1fr 0.9fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .sig-hub-grid { grid-template-columns: 1fr; }
+  }
+  .sig-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: {{ sig.card2 }};
+    border: 1px solid {{ sig.border }};
+    color: {{ sig.text }};
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  .sig-svc-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sig-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sig-filter {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid {{ sig.border }};
+    background: {{ sig.card }};
+    color: {{ sig.text }};
+    cursor: pointer;
+  }
+  .sig-filter.is-on {
+    background: {{ sig.btn_bg }};
+    color: {{ sig.btn_text }};
+    border-color: transparent;
+  }
+  .sig-svc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 1024px) { .sig-svc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .sig-svc-grid { grid-template-columns: 1fr; } }
+  .sig-svc-card {
+    background: {{ sig.card }};
+    border: 1px solid {{ sig.border }};
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sig-two-col {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 20px;
+  }
+  @media (max-width: 860px) { .sig-two-col { grid-template-columns: 1fr; } }
+  .sig-rev-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .sig-rev-grid { grid-template-columns: 1fr; } }
+  .sig-faq details {
+    background: {{ sig.card }};
+    border: 1px solid {{ sig.border }};
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+  }
+  .sig-faq summary { font-weight: 700; font-size: 14px; cursor: pointer; }
+  .sig-faq p { margin: 8px 0 0; font-size: 13px; color: {{ sig.muted }}; line-height: 1.6; }
+  .sig-eco {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 900px) { .sig-eco { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 520px) { .sig-eco { grid-template-columns: 1fr; } }
+  .sig-hidden { display: none !important; }
+</style>
+
+<main class="sig-page">
+  <div class="sig-wrap">
+    {% if preview_layout %}
+    <div class="sig-preview-bar">
+      <div>
+        <strong>โหมดดูตัวอย่างธีม:</strong> {{ sig.code }} — {{ sig.label }} ({{ sig.font_label }})
+      </div>
+      <div style="display:flex; gap:10px;">
+        <a class="sig-btn-sec" style="padding:7px 14px; font-size:12px;" href="/admin/appearance/themes">← กลับไปหน้าเลือกธีมแอดมิน</a>
+        <a class="sig-btn-pri" style="padding:7px 14px; font-size:12px;" href="/">ดูธีมที่ใช้งานจริง</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- 1. Hero + 3D Growth Visual Artwork -->
+    <section class="sig-hero">
+      <div>
+        <div class="sig-badge">
+          <span class="sig-dot"></span>
+          ระบบออโต้ 24 ชม. · คัดเฉพาะบริการใช้ได้จริง {{ live_stats.services or 5592 }} รายการ
+        </div>
+        <h1 class="sig-h1">
+          ปั้นยอดวิว ไลก์ ผู้ติดตาม<br><span>เห็นผลจริง ออโต้ใน 10 วิ</span>
+        </h1>
+        <p class="sig-lead">
+          แพลตฟอร์มเพิ่มยอดโซเชียลครบวงจรสำหรับครีเอเตอร์ ร้านค้า และตัวแทน API เติมเงินสแกน QR PromptPay เข้ากระเป๋าใน 5 วินาที ไม่ขอรหัสผ่าน พร้อมคืนเงินอัตโนมัติ
+        </p>
+        <div class="sig-actions">
+          {% if user %}
+          <a class="sig-btn-pri" href="/neworder"><i class="ri-rocket-2-fill"></i> ไปหน้าสั่งซื้อทันที →</a>
+          <a class="sig-btn-sec" href="/addfunds"><i class="ri-qr-code-line"></i> เติมเงิน QR</a>
+          {% else %}
+            {% if google_ready %}
+            <a class="sig-btn-pri" href="/google-login"><i class="ri-google-fill"></i> เข้าสู่ระบบด้วย Google ทันที →</a>
+            {% else %}
+            <a class="sig-btn-pri" href="/signup"><i class="ri-user-add-line"></i> สมัครใช้งานฟรี →</a>
+            {% endif %}
+          <a class="sig-btn-sec" href="/signin"><i class="ri-login-circle-line"></i> เข้าสู่ระบบ</a>
+          {% endif %}
+          <a class="sig-btn-sec" href="/services"><i class="ri-price-tag-3-line"></i> ดูราคาทั้งหมด</a>
+        </div>
+        <div class="sig-stats">
+          <div class="sig-stat"><small>เริ่มต้น / 1,000</small><strong>฿1.31</strong></div>
+          <div class="sig-stat"><small>ตรวจสลิป QR</small><strong>5 วินาที</strong></div>
+          <div class="sig-stat"><small>สมาชิกใช้งาน</small><strong>{{ (live_stats.clients or 98) }}+</strong></div>
+        </div>
+      </div>
+
+      <!-- 3D Visual Growth Analytics Artwork -->
+      <div>
+        {% set svg_surface = "#ffffff" if sig.is_light else "#0b1120" %}
+        {% set svg_sub = "#f1f5f9" if sig.is_light else "rgba(255,255,255,0.06)" %}
+        {% set svg_stroke = "#e2e8f0" if sig.is_light else "rgba(255,255,255,0.14)" %}
+        <svg viewBox="0 0 460 285" style="width:100%; height:auto; display:block; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sigGlow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="{{ sig.accent }}" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="{{ sig.accent2 }}" stop-opacity="0.06"/>
+            </linearGradient>
+            <linearGradient id="sigLine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="{{ sig.accent }}"/>
+              <stop offset="100%" stop-color="{{ sig.accent2 }}"/>
+            </linearGradient>
+            <linearGradient id="sigArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="{{ sig.accent }}" stop-opacity="0.36"/>
+              <stop offset="100%" stop-color="{{ sig.accent }}" stop-opacity="0.0"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="448" height="273" rx="22" fill="{{ svg_surface }}" stroke="{{ svg_stroke }}" stroke-width="1.5"/>
+          <circle cx="385" cy="52" r="78" fill="url(#sigGlow)"/>
+          <circle cx="30" cy="32" r="5" fill="#ef4444"/>
+          <circle cx="46" cy="32" r="5" fill="#f59e0b"/>
+          <circle cx="62" cy="32" r="5" fill="#22c55e"/>
+          <rect x="86" y="23" width="160" height="18" rx="9" fill="{{ svg_sub }}"/>
+          <text x="100" y="36" fill="{{ sig.muted }}" font-size="10" font-weight="600">REAL-TIME GROWTH ENGINE</text>
+          <rect x="350" y="21" width="86" height="22" rx="11" fill="{{ sig.badge_bg }}"/>
+          <text x="364" y="36" fill="{{ sig.accent }}" font-size="10" font-weight="700">● 24/7 AUTO</text>
+          <path d="M 28 214 C 80 208, 110 176, 160 166 C 210 156, 245 112, 300 96 C 345 83, 385 68, 428 56 L 428 218 L 28 218 Z" fill="url(#sigArea)"/>
+          <path d="M 28 214 C 80 208, 110 176, 160 166 C 210 156, 245 112, 300 96 C 345 83, 385 68, 428 56" fill="none" stroke="url(#sigLine)" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="428" cy="56" r="6" fill="{{ sig.accent }}"/>
+          <circle cx="428" cy="56" r="13" fill="{{ sig.accent }}" fill-opacity="0.22"/>
+          <rect x="26" y="64" width="174" height="64" rx="14" fill="{{ svg_sub }}" stroke="{{ svg_stroke }}" stroke-width="1"/>
+          <text x="40" y="86" fill="{{ sig.muted }}" font-size="11" font-weight="600">TikTok Views Delivered</text>
+          <text x="40" y="112" fill="{{ sig.text }}" font-size="20" font-weight="800">+52,400</text>
+          <text x="138" y="111" fill="{{ sig.accent }}" font-size="11" font-weight="700">100%</text>
+          <rect x="256" y="130" width="174" height="60" rx="14" fill="{{ svg_sub }}" stroke="{{ svg_stroke }}" stroke-width="1"/>
+          <text x="270" y="152" fill="{{ sig.muted }}" font-size="11" font-weight="600">Auto-Refill &amp; Refund</text>
+          <text x="270" y="175" fill="{{ sig.text }}" font-size="15" font-weight="800">รับประกันเติม 30 วัน</text>
+          <rect x="26" y="230" width="408" height="32" rx="10" fill="{{ svg_sub }}"/>
+          <text x="40" y="250" fill="{{ sig.text }}" font-size="11" font-weight="700">LIKES-AUTO ENGINE</text>
+          <text x="168" y="250" fill="{{ sig.muted }}" font-size="11">ส่งงานอัตโนมัติทันที · คัดบริการเสียออกแล้ว</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 2. Interactive 3-in-1 Command Hub -->
+    <section class="sig-card">
+      <div class="sig-hub-head">
+        <div style="font-size:16px; font-weight:800;">⚡ ศูนย์คำสั่งอัตโนมัติ (คำนวณราคา · เช็กออเดอร์ · เติมเงิน QR)</div>
+        <div class="sig-tabs" id="sigHubTabs">
+          <button type="button" class="sig-tab is-on" data-tab="calc">⚡ คำนวณราคาสด</button>
+          <button type="button" class="sig-tab" data-tab="track">🔎 เช็กสถานะออเดอร์</button>
+          <button type="button" class="sig-tab" data-tab="qr">💳 เติมเงิน QR + โบนัส</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Calculator -->
+      <div id="sigPanelCalc" class="sig-hub-grid">
+        <div>
+          <label style="display:block; font-size:12px; color:{{ sig.muted }}; margin-bottom:6px;">เลือกบริการยอดนิยม (คัดเฉพาะตัวใช้ได้จริง)</label>
+          <select id="sigCalcSvc" class="sig-input">
+            <option value="1.31|3463">🎵 TikTok เพิ่มวิวไว 10M/วัน (฿1.31 / 1K)</option>
+            <option value="2.01|3431">🎵 TikTok วิวรับประกัน 30 วัน (฿2.01 / 1K)</option>
+            <option value="8.60|1386">📸 Instagram ไลก์ประกัน 30 วัน (฿8.60 / 1K)</option>
+            <option value="28.03|323">📘 Facebook ไลก์เพจ + ฟอล (฿28.03 / 1K)</option>
+            <option value="10.95|4126">𝕏 Twitter / X รีทวีตใช้ได้จริง (฿10.95 / 1K)</option>
+          </select>
+        </div>
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+            <span style="color:{{ sig.muted }};">จำนวนที่ต้องการ</span>
+            <strong id="sigCalcQtyLbl" style="color:{{ sig.accent }};">10,000</strong>
+          </div>
+          <input id="sigCalcQty" type="range" min="1000" max="100000" step="1000" value="10000" style="width:100%; accent-color:{{ sig.accent }};">
+        </div>
+        <div style="background:{{ sig.card2 }}; border:1px solid {{ sig.border }}; border-radius:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <div style="font-size:11px; color:{{ sig.muted }};">ราคารวมสุทธิ</div>
+            <div id="sigCalcPrice" style="font-size:20px; font-weight:800; color:{{ sig.accent }};">฿13.10</div>
+          </div>
+          <a id="sigCalcGo" href="/neworder?sid=3463" class="sig-btn-pri" style="padding:10px 16px; font-size:13px;">สั่งเลย →</a>
+        </div>
+      </div>
+
+      <!-- Tab 2: Order Tracker -->
+      <div id="sigPanelTrack" class="sig-hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+        <div style="flex:1; min-width:240px;">
+          <div style="font-size:14px; font-weight:700; margin-bottom:4px;">ตรวจสอบความคืบหน้าออเดอร์ของคุณแบบเรียลไทม์</div>
+          <div style="font-size:13px; color:{{ sig.muted }};">ดูจำนวนเริ่มนับ คงเหลือ และสถานะจากเซิร์ฟเวอร์ API ตลอด 24 ชั่วโมง</div>
+        </div>
+        <a href="/orders" class="sig-btn-pri">เปิดหน้าติดตามออเดอร์ของฉัน →</a>
+      </div>
+
+      <!-- Tab 3: QR PromptPay Bonus -->
+      <div id="sigPanelQr" class="sig-hidden" style="display:flex; flex-wrap:wrap; align-items:center; gap:20px;">
+        <svg viewBox="0 0 110 110" style="width:92px; height:92px; border-radius:12px; flex-shrink:0;" xmlns="http://www.w3.org/2000/svg">
+          <rect width="110" height="110" rx="12" fill="#ffffff"/>
+          <rect x="10" y="10" width="26" height="26" rx="4" fill="none" stroke="#0f172a" stroke-width="4"/>
+          <rect x="17" y="17" width="12" height="12" rx="2" fill="#0f172a"/>
+          <rect x="74" y="10" width="26" height="26" rx="4" fill="none" stroke="#0f172a" stroke-width="4"/>
+          <rect x="81" y="17" width="12" height="12" rx="2" fill="#0f172a"/>
+          <rect x="10" y="74" width="26" height="26" rx="4" fill="none" stroke="#0f172a" stroke-width="4"/>
+          <rect x="17" y="81" width="12" height="12" rx="2" fill="#0f172a"/>
+          <rect x="38" y="44" width="34" height="22" rx="5" fill="{{ sig.accent }}"/>
+          <text x="44" y="59" fill="{{ sig.btn_text }}" font-size="10" font-weight="800">QR</text>
+          <rect x="44" y="14" width="8" height="16" fill="#0f172a"/>
+          <rect x="58" y="14" width="8" height="10" fill="#0f172a"/>
+          <rect x="78" y="46" width="18" height="8" fill="#0f172a"/>
+          <rect x="48" y="76" width="14" height="14" fill="#0f172a"/>
+          <rect x="70" y="82" width="24" height="10" fill="#0f172a"/>
+        </svg>
+        <div style="flex:1; min-width:240px;">
+          <div style="font-size:15px; font-weight:800; margin-bottom:6px;">สแกน QR PromptPay ตรวจสลิปอัตโนมัติใน 5 วินาที</div>
+          <div style="font-size:13px; color:{{ sig.muted }}; margin-bottom:12px;">รองรับทุกธนาคารในไทย ไม่มีค่าธรรมเนียม พร้อมโบนัสเครดิตเพิ่มอัตโนมัติตามยอดเติม</div>
+          <a href="/addfunds" class="sig-btn-pri" style="padding:10px 18px; font-size:13px;">ไปหน้าเติมเงิน QR ทันที →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Verified Live Services Showcase -->
+    <section>
+      <div class="sig-svc-head">
+        <div>
+          <h2 style="font-size:20px; font-weight:800; margin:0 0 4px;">🔥 บริการคัดเกรด ใช้ได้จริง 100%</h2>
+          <p style="font-size:13px; color:{{ sig.muted }}; margin:0;">คัดบริการที่โดนยกเลิกบ่อยออกอัตโนมัติ เหลือเฉพาะตัวที่เสถียรที่สุด</p>
+        </div>
+        <div class="sig-filters" id="sigSvcFilters">
+          <button type="button" class="sig-filter is-on" data-plat="">ทั้งหมด</button>
+          <button type="button" class="sig-filter" data-plat="TikTok">🎵 TikTok</button>
+          <button type="button" class="sig-filter" data-plat="Instagram">📸 Instagram</button>
+          <button type="button" class="sig-filter" data-plat="Facebook">📘 Facebook</button>
+          <button type="button" class="sig-filter" data-plat="YouTube">▶️ YouTube</button>
+        </div>
+      </div>
+
+      <div class="sig-svc-grid" id="sigSvcGrid">
+        {% for item in (home_samples or [])[:8] %}
+        <div class="sig-svc-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+            <span style="padding:3px 10px; border-radius:999px; font-weight:700; background:{{ sig.badge_bg }}; color:{{ sig.badge_text }};">{{ item.platform or 'SMM' }}</span>
+            <span style="color:{{ sig.muted }};">#{{ item.id }}</span>
+          </div>
+          <div style="font-weight:700; font-size:14px; line-height:1.4;">{{ item.name_short or item.name }}</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;">
+            <strong style="font-size:17px; color:{{ sig.accent }};">฿{{ "%.2f"|format(item.rate or 0) }} <small style="font-size:11px; color:{{ sig.muted }}; font-weight:400;">/1K</small></strong>
+            <a href="/neworder?sid={{ item.id }}" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 4. Complete Ecosystem Bar -->
+    <section class="sig-eco">
+      <div class="sig-card" style="padding:18px;">
+        <div style="font-weight:800; font-size:14px; color:{{ sig.accent }}; margin-bottom:6px;">💳 เติมเงิน QR ออโต้ 5 วิ</div>
+        <div style="font-size:12.5px; color:{{ sig.muted }}; line-height:1.55;">รองรับทุกธนาคารไทย ตรวจสลิปอัตโนมัติเข้ากระเป๋าทันที ไม่มีค่าธรรมเนียม</div>
+      </div>
+      <div class="sig-card" style="padding:18px;">
+        <div style="font-weight:800; font-size:14px; color:{{ sig.accent }}; margin-bottom:6px;">🛡️ คืนเงินอัตโนมัติ 100%</div>
+        <div style="font-size:12.5px; color:{{ sig.muted }}; line-height:1.55;">หากออเดอร์ถูกยกเลิกหรือส่งไม่ครบ ระบบคืนเงินเข้ากระเป๋าให้ทันที</div>
+      </div>
+      <div class="sig-card" style="padding:18px;">
+        <div style="font-weight:800; font-size:14px; color:{{ sig.accent }}; margin-bottom:6px;">🎬 LikesAuto Studio</div>
+        <div style="font-size:12.5px; color:{{ sig.muted }}; line-height:1.55;">เชื่อมต่อระบบสร้างคลิปและดันยอดโซเชียลครบจบในบัญชีเดียว</div>
+      </div>
+      <div class="sig-card" style="padding:18px;">
+        <div style="font-weight:800; font-size:14px; color:{{ sig.accent }}; margin-bottom:6px;">🌐 API v2 &amp; เปิดเว็บลูก</div>
+        <div style="font-size:12.5px; color:{{ sig.muted }}; line-height:1.55;">รองรับตัวแทนเชื่อมต่อ <a href="/api" style="color:{{ sig.accent }};">API</a> หรือ <a href="/panels" style="color:{{ sig.accent }};">เปิดเว็บลูก</a> ในชื่อแบรนด์ของคุณ</div>
+      </div>
+    </section>
+
+    <!-- 5. Reviews + Interactive FAQ -->
+    <section class="sig-two-col">
+      <div>
+        <h3 style="font-size:17px; font-weight:800; margin:0 0 12px;">💬 รีวิวจากผู้ใช้งานจริง</h3>
+        <div class="sig-rev-grid">
+          {% for r in (reviews or [])[:4] %}
+          <div class="sig-card" style="padding:16px;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+              {% if r.photo %}
+              <img src="{{ r.photo }}" alt="" width="36" height="36" loading="lazy" style="border-radius:50%; object-fit:cover;">
+              {% endif %}
+              <div>
+                <div style="font-weight:700; font-size:13px;">{{ r.name }}</div>
+                <div style="font-size:11px; color:{{ sig.accent }};">★★★★★ 5.0 · {{ r.role or 'ลูกค้าจริง' }}</div>
+              </div>
+            </div>
+            <p style="font-size:12.5px; color:{{ sig.muted }}; margin:0; line-height:1.55;">"{{ r.text }}"</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="sig-faq">
+        <h3 style="font-size:17px; font-weight:800; margin:0 0 12px;">❓ คำถามที่พบบ่อย</h3>
+        <details open>
+          <summary>ต้องให้รหัสผ่านบัญชีโซเชียลไหม?</summary>
+          <p>ไม่ต้องครับ ใช้เพียงลิงก์โพสต์หรือลิงก์ช่องที่เป็นสาธารณะ ปลอดภัย 100%</p>
+        </details>
+        <details>
+          <summary>เติมเงินแล้วรอนานไหม?</summary>
+          <p>สแกน QR PromptPay ตรวจสลิปอัตโนมัติเข้ากระเป๋าใน 5 วินาทีตลอด 24 ชม.</p>
+        </details>
+        <details>
+          <summary>ถ้าออเดอร์โดนยกเลิกจะได้เงินคืนไหม?</summary>
+          <p>ระบบคืนเงินเข้ากระเป๋าเครดิตให้อัตโนมัติเต็มจำนวน (หรือตามส่วนที่เหลือ) ทันทีครับ</p>
+        </details>
+        <details>
+          <summary>มีบริการสำหรับตัวแทนหรือเปิดเว็บลูกไหม?</summary>
+          <p>มีครบครับ รองรับการเชื่อมต่อ API v2 มาตรฐานและเปิด Child Panel ในชื่อโดเมนของคุณเอง</p>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+  // 3-in-1 Hub Tabs
+  var tabs = document.querySelectorAll('#sigHubTabs .sig-tab');
+  var pCalc = document.getElementById('sigPanelCalc');
+  var pTrack = document.getElementById('sigPanelTrack');
+  var pQr = document.getElementById('sigPanelQr');
+  tabs.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabs.forEach(function(b){ b.classList.remove('is-on'); });
+      btn.classList.add('is-on');
+      var t = btn.getAttribute('data-tab');
+      pCalc.classList.toggle('sig-hidden', t !== 'calc');
+      pTrack.classList.toggle('sig-hidden', t !== 'track');
+      pQr.classList.toggle('sig-hidden', t !== 'qr');
+    });
+  });
+
+  // Live Calculator
+  var svcSel = document.getElementById('sigCalcSvc');
+  var qtyInp = document.getElementById('sigCalcQty');
+  var qtyLbl = document.getElementById('sigCalcQtyLbl');
+  var priceEl = document.getElementById('sigCalcPrice');
+  var goBtn = document.getElementById('sigCalcGo');
+  function recalc(){
+    if (!svcSel || !qtyInp) return;
+    var parts = svcSel.value.split('|');
+    var rate = parseFloat(parts[0] || '1.31');
+    var sid = parts[1] || '3463';
+    var qty = parseInt(qtyInp.value || '10000', 10);
+    qtyLbl.textContent = qty.toLocaleString();
+    priceEl.textContent = '฿' + ((qty / 1000) * rate).toFixed(2);
+    if (goBtn) goBtn.href = '/neworder?sid=' + encodeURIComponent(sid);
+  }
+  if (svcSel && qtyInp) {
+    svcSel.addEventListener('change', recalc);
+    qtyInp.addEventListener('input', recalc);
+    recalc();
+  }
+
+  // Live Platform Filter via /shop/services.json
+  var filters = document.querySelectorAll('#sigSvcFilters .sig-filter');
+  var grid = document.getElementById('sigSvcGrid');
+  filters.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      filters.forEach(function(b){ b.classList.remove('is-on'); });
+      btn.classList.add('is-on');
+      var plat = btn.getAttribute('data-plat') || '';
+      fetch('/shop/services.json?platform=' + encodeURIComponent(plat) + '&limit=8')
+        .then(function(r){ return r.json(); })
+        .then(function(data){
+          var items = (data && data.items) || [];
+          if (!items.length || !grid) return;
+          grid.innerHTML = items.map(function(it){
+            var badge = (it.bits && it.bits[0]) ? it.bits[0] : (it.platform || 'SMM');
+            var rate = Number(it.rate || 0).toFixed(2);
+            return '<div class="sig-svc-card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">' +
+                '<span style="padding:3px 10px; border-radius:999px; font-weight:700; background:{{ sig.badge_bg }}; color:{{ sig.badge_text }};">' + badge + '</span>' +
+                '<span style="color:{{ sig.muted }};">#' + it.id + '</span>' +
+              '</div>' +
+              '<div style="font-weight:700; font-size:14px; line-height:1.4;">' + (it.name_short || it.name || '') + '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;">' +
+                '<strong style="font-size:17px; color:{{ sig.accent }};">฿' + rate + ' <small style="font-size:11px; color:{{ sig.muted }}; font-weight:400;">/1K</small></strong>' +
+                '<a href="/neworder?sid=' + it.id + '" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        })
+        .catch(function(){});
+    });
+  });
+})();
+</script>
+{% endblock %}

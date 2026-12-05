@@ -668,26 +668,29 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
         return $html;
     }
     $sig = $layouts[$layoutId];
-    $navBg = $sig['is_light'] ? 'rgba(255,255,255,0.92)' : 'rgba(8,12,24,0.88)';
+    $navBg = $sig['is_light'] ? 'rgba(255,255,255,0.94)' : 'rgba(6,10,20,0.90)';
     $footBg = $sig['card2'];
     $bgSolid = $sig['swatches'][0] ?? ($sig['is_light'] ? '#ffffff' : '#080614');
 
-    $css = '';
+    $fontLinks = '';
     if (!empty($sig['font_url'])) {
-        $css .= '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
-        $css .= '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
-        $css .= '<link href="' . htmlspecialchars($sig['font_url'], ENT_QUOTES) . '" rel="stylesheet">' . "\n";
+        $fontLinks .= '<link rel="preconnect" href="https://fonts.googleapis.com">' . "\n";
+        $fontLinks .= '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
+        $fontLinks .= '<link href="' . htmlspecialchars($sig['font_url'], ENT_QUOTES) . '" rel="stylesheet">' . "\n";
     }
-    $css .= <<<CSS
+
+    $css = <<<CSS
 <style id="la-sig-global-theme">
   :root,
   html,
-  html[data-pack],
-  html[data-pack="peak"],
-  html[data-pack="violet"],
-  html[data-pack="navy"],
-  html[data-pack="light"],
-  body {
+  html[data-la-pack],
+  html[data-la-pack="peak"],
+  html[data-la-pack="violet"],
+  html[data-la-pack="navy"],
+  html[data-la-pack="light"],
+  html.la-light,
+  body,
+  body.la-theme {
     --bg: {$bgSolid} !important;
     --body-bg: {$bgSolid} !important;
     --card: {$sig['card']} !important;
@@ -712,69 +715,151 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
     --btn-text: {$sig['btn_text']} !important;
     --stroke: {$sig['border']} !important;
     --border-color: {$sig['border']} !important;
+    --soft: {$sig['badge_bg']} !important;
     --nav: {$navBg} !important;
     --nav-scrolled: {$navBg} !important;
     --foot: {$footBg} !important;
   }
 
-  html, body {
+  /* Hide old Peakerr background blobs so Signature background shines cleanly */
+  .la-fx, .la-fx .blob, .la-fx .la-glow {
+    display: none !important;
+  }
+
+  html, body, body.la-theme, body.la-dash, .la-dash-main, .la-dash-body {
     background: {$sig['bg']} !important;
     background-attachment: fixed !important;
     color: {$sig['text']} !important;
     font-family: {$sig['font_family']} !important;
   }
 
-  /* Global Header / Navbar / Mobile Drawer */
-  header, .la-nav, .la-header, .pk-nav, .la-topbar, .la-drawer, .la-drawer-panel {
+  /* ── HEADER / NAVBAR / DASHBOARD TOPBAR / MOBILE DRAWER ── */
+  header.la-header,
+  header.la-header--fz,
+  header.la-header.is-scrolled,
+  header.la-dash-top,
+  .la-header,
+  .la-dash-top {
     background: {$navBg} !important;
     color: {$sig['text']} !important;
-    border-color: {$sig['border']} !important;
-    backdrop-filter: blur(16px) !important;
+    border-bottom: 1px solid {$sig['border']} !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
     font-family: {$sig['font_family']} !important;
   }
-  header a, .la-nav a, .la-header a, .la-drawer a {
+  .la-progress {
+    background: {$sig['btn_bg']} !important;
+  }
+  .la-brand-mark, .pk-brand-mark {
+    background: {$sig['btn_bg']} !important;
+    color: {$sig['btn_text']} !important;
+    box-shadow: 0 4px 16px {$sig['badge_bg']} !important;
+  }
+  .la-brand-text, .pk-brand-text {
+    color: {$sig['text']} !important;
+    font-family: {$sig['font_family']} !important;
+  }
+  .la-brand-text span, .pk-brand-text span {
+    color: {$sig['accent']} !important;
+  }
+  .la-iconbtn, .la-menu-btn, .la-dash-menu, .la-dash-ico {
+    background: {$sig['card']} !important;
+    color: {$sig['text']} !important;
+    border: 1px solid {$sig['border']} !important;
+  }
+  .la-nav-login, header a:not(.la-btn):not(.pk-signup-btn) {
     color: {$sig['text']} !important;
   }
-  header a:hover, .la-nav a:hover, .la-header a:hover {
+  .la-nav-login:hover, header a:not(.la-btn):not(.pk-signup-btn):hover {
+    color: {$sig['accent']} !important;
+  }
+  .la-dash-bal, .la-dash-av {
+    background: {$sig['badge_bg']} !important;
+    color: {$sig['accent']} !important;
+    border: 1px solid {$sig['border']} !important;
+  }
+
+  /* Mobile Drawer & Customer Dashboard Sidebar */
+  #laNav, .la-nav, .la-drawer, .la-drawer-panel, .la-side, aside.la-side {
+    background: {$footBg} !important;
+    color: {$sig['text']} !important;
+    border-color: {$sig['border']} !important;
+    font-family: {$sig['font_family']} !important;
+  }
+  #laNav a, .la-nav a, .la-side a {
+    color: {$sig['text']} !important;
+  }
+  #laNav a:hover, #laNav a.is-on, .la-side a:hover, .la-side a.is-on {
+    background: {$sig['badge_bg']} !important;
     color: {$sig['accent']} !important;
   }
 
-  /* Global Footer */
-  footer, .la-foot, .la-footer {
+  /* ── FOOTER (ENTIRE SITE FOOTER + CTA BANNER + LINKS + COPYRIGHT) ── */
+  footer.la-footer, #site-footer, footer {
     background: {$footBg} !important;
     color: {$sig['text']} !important;
     border-top: 1px solid {$sig['border']} !important;
     font-family: {$sig['font_family']} !important;
   }
-  footer a, .la-foot a, .la-footer a, footer p, .la-foot p {
+  .la-foot-cta {
+    background: {$sig['card']} !important;
+    border-bottom: 1px solid {$sig['border']} !important;
+    color: {$sig['text']} !important;
+  }
+  .la-foot-cta h2, .la-foot-col h5 {
+    color: {$sig['text']} !important;
+    font-family: {$sig['font_family']} !important;
+  }
+  .la-foot-cta p, .la-foot-lead, .la-foot-col a, .la-foot-col span, .la-foot-copy, .la-foot-copy span {
     color: {$sig['muted']} !important;
   }
-  footer a:hover, .la-foot a:hover {
+  .la-foot-col a:hover, .la-foot-quick a:hover {
     color: {$sig['accent']} !important;
   }
+  .la-foot-live {
+    color: {$sig['accent']} !important;
+  }
+  .la-foot-live i {
+    background: {$sig['accent']} !important;
+  }
+  .la-foot-quick a {
+    background: {$sig['card']} !important;
+    color: {$sig['text']} !important;
+    border: 1px solid {$sig['border']} !important;
+  }
+  .la-foot-copy {
+    border-top: 1px solid {$sig['border']} !important;
+  }
+  .la-top {
+    background: {$sig['btn_bg']} !important;
+    color: {$sig['btn_text']} !important;
+    border: none !important;
+  }
 
-  /* Global Cards, Panels, Dashboard Sidebar, Modals */
-  .la-card, .la-box, .la-panel, .dash-card, .dash-side, .dash-box,
+  /* ── LOGIN MODAL & ALL CARDS / PANELS / TABLES / INPUTS / BUTTONS ── */
+  .la-modal-card, .la-modal-side, .la-modal-form,
+  .la-card, .la-box, .la-panel, .dash-card, .dash-box,
   .la-svc-card, .la-login-card, .la-auth-card, .la-ord-card, .la-pay-card,
-  .la-faq-item, .la-blog-card, .la-stat-card, .la-table-wrap, .modal-card {
+  .la-faq-item, .la-blog-card, .la-stat-card, .la-table-wrap,
+  .la-section-card, .la-plat-card {
     background: {$sig['card']} !important;
     color: {$sig['text']} !important;
     border-color: {$sig['border']} !important;
     font-family: {$sig['font_family']} !important;
   }
-
-  /* Global Inputs & Selects */
+  .la-modal-side {
+    background: {$sig['card2']} !important;
+  }
   input.la-input, select.la-input, textarea.la-input,
   .la-select, .la-search input, .la-form input, .la-form select, .la-form textarea {
     background: {$sig['card2']} !important;
     color: {$sig['text']} !important;
-    border-color: {$sig['border']} !important;
+    border: 1px solid {$sig['border']} !important;
     font-family: {$sig['font_family']} !important;
   }
-
-  /* Global Primary Buttons */
   .la-btn:not(.la-btn-ghost):not(.la-btn-danger),
   .la-btn-primary,
+  .pk-signup-btn,
   button.la-btn[type="submit"] {
     background: {$sig['btn_bg']} !important;
     color: {$sig['btn_text']} !important;
@@ -785,8 +870,6 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
     color: {$sig['text']} !important;
     border: 1px solid {$sig['border']} !important;
   }
-
-  /* Global Headings & Muted Copy */
   h1, h2, h3, h4, h5, h6 {
     color: {$sig['text']} !important;
     font-family: {$sig['font_family']} !important;
@@ -802,10 +885,15 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
 </style>
 CSS;
 
+    // Inject Google Fonts into <head> and high-priority override CSS right before </body>
     $headPos = stripos($html, '</head>');
-    if ($headPos !== false) {
-        return substr($html, 0, $headPos) . "\n" . $css . "\n" . substr($html, $headPos);
+    if ($headPos !== false && $fontLinks !== '') {
+        $html = substr($html, 0, $headPos) . "\n" . $fontLinks . substr($html, $headPos);
     }
-    return $css . "\n" . $html;
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $css . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $css;
 }
 

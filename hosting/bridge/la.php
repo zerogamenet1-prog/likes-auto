@@ -71,7 +71,18 @@ if ($path === '/updates') {
     $updatesFile = __DIR__ . '/updates_card.php';
     if (is_file($updatesFile)) {
         header('Content-Type: text/html; charset=utf-8');
+        ob_start();
         include $updatesFile;
+        $uHtml = (string)ob_get_clean();
+        $themesFile = __DIR__ . '/themes_card.php';
+        if (is_file($themesFile)) {
+            require_once $themesFile;
+            $uLid = trim((string)($_GET['preview_layout'] ?? '')) ?: la_get_home_layout();
+            if ($uLid !== 'classic') {
+                $uHtml = la_inject_global_signature_theme($uHtml, strtolower($uLid));
+            }
+        }
+        echo $uHtml;
         exit;
     }
 }

@@ -1464,3 +1464,200 @@ CSS;
     return $html;
 }
 
+function la_patch_statsbar_style03(string $html): string {
+    if (stripos($html, 'class="la-statsbar"') === false || stripos($html, 'la-sb-s03') !== false) {
+        return $html;
+    }
+
+    if (!preg_match('#<section class="la-statsbar"[^>]*>(.*?)</section>#s', $html, $mSec)) {
+        return $html;
+    }
+    $inner = $mSec[1];
+
+    // Preserve live counter targets from backend HTML
+    $tOrders = '0';
+    $tUsers = '0';
+    $tSvcs = '0';
+    if (preg_match('#id="c1"[^>]*data-target="([^"]*)"#', $inner, $m)) { $tOrders = $m[1]; }
+    if (preg_match('#id="c3"[^>]*data-target="([^"]*)"#', $inner, $m)) { $tUsers = $m[1]; }
+    if (preg_match('#id="c2"[^>]*data-target="([^"]*)"#', $inner, $m)) { $tSvcs = $m[1]; }
+
+    $eOrders = htmlspecialchars($tOrders, ENT_QUOTES);
+    $eUsers = htmlspecialchars($tUsers, ENT_QUOTES);
+    $eSvcs = htmlspecialchars($tSvcs, ENT_QUOTES);
+
+    $newSection = <<<HTML
+<section class="la-statsbar la-sb-s03">
+    <div class="la-wrap la-bigstats la-sb-s03-grid">
+      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#8ee31f; --sb-c2:#4ade80;">
+        <div class="la-sb-s03-top">
+          <span class="la-sb-s03-lbl">ออเดอร์ทั้งหมด</span>
+          <i class="la-stat-live la-sb-s03-live">LIVE</i>
+        </div>
+        <strong id="c1" class="la-sb-s03-num" data-target="{$eOrders}">0</strong>
+        <div class="la-sb-s03-sub">▲ อัปเดตเรียลไทม์</div>
+      </div>
+      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#4ade80; --sb-c2:#2dd4bf;">
+        <div class="la-sb-s03-top">
+          <span class="la-sb-s03-lbl">ลูกค้า</span>
+        </div>
+        <strong id="c3" class="la-sb-s03-num" data-target="{$eUsers}">0</strong>
+        <div class="la-sb-s03-sub">● ผู้ใช้งานจริง</div>
+      </div>
+      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#38bdf8; --sb-c2:#818cf8;">
+        <div class="la-sb-s03-top">
+          <span class="la-sb-s03-lbl">รายการบริการ</span>
+        </div>
+        <strong id="c2" class="la-sb-s03-num" data-target="{$eSvcs}">0</strong>
+        <div class="la-sb-s03-sub">✓ คัดเฉพาะตัวใช้ได้จริง</div>
+      </div>
+      <div class="la-bigstat la-sb-s03-card" style="--sb-c1:#facc15; --sb-c2:#8ee31f;">
+        <div class="la-sb-s03-top">
+          <span class="la-sb-s03-lbl">ระบบอัตโนมัติ</span>
+        </div>
+        <strong class="la-sb-s03-num">24/7</strong>
+        <div class="la-sb-s03-sub">⚡ ตรวจสลิปใน 5 วิ</div>
+      </div>
+    </div>
+  </section>
+HTML;
+
+    $html = str_replace($mSec[0], $newSection, $html);
+
+    if (stripos($html, 'id="la-statsbar-s03-style"') === false) {
+        $sbCss = <<<'CSS'
+<style id="la-statsbar-s03-style">
+  /* STYLE 03: Neon Top-Beam Strip — Stats Bar */
+  .la-statsbar.la-sb-s03 {
+    padding: 20px 0 28px !important;
+  }
+  .la-sb-s03-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 16px !important;
+  }
+  .la-sb-s03-card {
+    position: relative !important;
+    overflow: hidden !important;
+    background: var(--card, #0c130e) !important;
+    border: 1px solid var(--stroke, rgba(255,255,255,0.09)) !important;
+    border-radius: 18px !important;
+    padding: 22px 20px 18px !important;
+    text-align: left !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.28) !important;
+    transition: transform .16s ease, border-color .16s ease !important;
+  }
+  html.la-light .la-sb-s03-card {
+    box-shadow: 0 10px 26px rgba(15,23,42,0.06) !important;
+  }
+  .la-sb-s03-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--sb-c1, #8ee31f) !important;
+  }
+  .la-sb-s03-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--sb-c1, #8ee31f), var(--sb-c2, #4ade80));
+    box-shadow: 0 0 18px var(--sb-c1, #8ee31f);
+  }
+  .la-sb-s03-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin-bottom: 4px !important;
+  }
+  .la-sb-s03-lbl {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--muted, #94a69b) !important;
+    line-height: 1.4 !important;
+  }
+  .la-sb-s03-live {
+    position: static !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 3px 9px !important;
+    border-radius: 999px !important;
+    font-style: normal !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: .04em !important;
+    background: rgba(142,227,31,0.14) !important;
+    color: var(--accent, #8ee31f) !important;
+    border: 1px solid rgba(142,227,31,0.34) !important;
+    flex-shrink: 0 !important;
+  }
+  .la-sb-s03-live::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent, #8ee31f);
+    box-shadow: 0 0 8px var(--accent, #8ee31f);
+  }
+  .la-sb-s03-num {
+    display: block !important;
+    font-size: clamp(1.7rem, 2.8vw, 2.15rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    color: var(--text, #f8fafc) !important;
+    font-variant-numeric: tabular-nums !important;
+    margin: 0 !important;
+  }
+  .la-sb-s03-sub {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--accent, #8ee31f) !important;
+    line-height: 1.45 !important;
+    margin-top: 2px !important;
+  }
+  @media (max-width: 900px) {
+    .la-sb-s03-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 12px !important;
+    }
+  }
+  @media (max-width: 520px) {
+    .la-sb-s03-grid {
+      gap: 10px !important;
+    }
+    .la-sb-s03-card {
+      padding: 16px 14px 14px !important;
+      border-radius: 15px !important;
+    }
+    .la-sb-s03-lbl {
+      font-size: 12px !important;
+    }
+    .la-sb-s03-num {
+      font-size: 1.55rem !important;
+    }
+    .la-sb-s03-sub {
+      font-size: 11px !important;
+    }
+  }
+</style>
+CSS;
+        $bodyPos = strripos($html, '</body>');
+        if ($bodyPos !== false) {
+            $html = substr($html, 0, $bodyPos) . "\n" . $sbCss . "\n" . substr($html, $bodyPos);
+        } else {
+            $html .= "\n" . $sbCss;
+        }
+    }
+
+    return $html;
+}
+

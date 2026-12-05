@@ -1778,12 +1778,13 @@ if ($code === 200 && stripos($respBody, 'la-login-style-6') === false && stripos
     }
 }
 
-// ── GOOGLE-ONLY LOGIN MODE (Hides User/Pass Form When Admin Toggle Is OFF) ──
+// ── GOOGLE-ONLY LOGIN MODE + STYLE 03 NEON TOP-BEAM STATSBAR ──
 if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</body>') !== false) {
     $themesFile = __DIR__ . '/themes_card.php';
     if (is_file($themesFile)) {
         require_once $themesFile;
         $respBody = la_patch_google_only_login($respBody);
+        $respBody = la_patch_statsbar_style03($respBody);
     }
 }
 

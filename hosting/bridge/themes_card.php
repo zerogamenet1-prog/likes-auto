@@ -40,6 +40,7 @@ function la_home_layouts(): array {
             'btn_text' => '#ffffff',
             'badge_bg' => 'rgba(56,189,248,.16)',
             'badge_text' => '#7dd3fc',
+            'nav_bg' => 'rgba(4,11,26,.92)',
             'is_light' => false,
         ],
         'ed02' => [
@@ -56,13 +57,14 @@ function la_home_layouts(): array {
             'card2' => 'rgba(11,5,22,.94)',
             'border' => 'rgba(0,240,255,.32)',
             'text' => '#ffffff',
-            'muted' => '#c4b5fd',
+            'muted' => '#b4a5e8',
             'accent' => '#00f0ff',
             'accent2' => '#ff2a85',
             'btn_bg' => 'linear-gradient(90deg,#ff2a85,#00f0ff)',
             'btn_text' => '#07030f',
             'badge_bg' => 'rgba(255,42,133,.18)',
             'badge_text' => '#ff7eb6',
+            'nav_bg' => 'rgba(7,3,15,.92)',
             'is_light' => false,
         ],
         'ed03' => [
@@ -86,6 +88,7 @@ function la_home_layouts(): array {
             'btn_text' => '#ffffff',
             'badge_bg' => 'rgba(0,71,255,.10)',
             'badge_text' => '#0047ff',
+            'nav_bg' => 'rgba(246,244,239,.94)',
             'is_light' => true,
         ],
         'ed04' => [
@@ -109,6 +112,7 @@ function la_home_layouts(): array {
             'btn_text' => '#031b16',
             'badge_bg' => 'rgba(230,195,115,.15)',
             'badge_text' => '#f3d991',
+            'nav_bg' => 'rgba(3,27,22,.92)',
             'is_light' => false,
         ],
         'ed05' => [
@@ -125,13 +129,14 @@ function la_home_layouts(): array {
             'card2' => '#100c09',
             'border' => 'rgba(255,138,0,.28)',
             'text' => '#fff7ed',
-            'muted' => '#c2a895',
-            'accent' => '#ff6d00',
+            'muted' => '#c7b09e',
+            'accent' => '#ff7b1a',
             'accent2' => '#ffb703',
             'btn_bg' => 'linear-gradient(90deg,#ff5e00,#ffb703)',
             'btn_text' => '#0a0705',
             'badge_bg' => 'rgba(255,94,0,.18)',
             'badge_text' => '#fdba74',
+            'nav_bg' => 'rgba(10,7,5,.92)',
             'is_light' => false,
         ],
         'ed06' => [
@@ -144,8 +149,8 @@ function la_home_layouts(): array {
             'font_url' => 'https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Sora:wght@600;800&display=swap',
             'swatches' => ['#eaf2fb', '#ffffff', '#2563eb', '#06b6d4'],
             'bg' => 'linear-gradient(155deg,#e2eefc 0%,#f8fbff 50%,#e0f7fa 100%)',
-            'card' => 'rgba(255,255,255,.86)',
-            'card2' => 'rgba(255,255,255,.96)',
+            'card' => 'rgba(255,255,255,.88)',
+            'card2' => 'rgba(241,247,255,.96)',
             'border' => 'rgba(37,99,235,.18)',
             'text' => '#0f172a',
             'muted' => '#475569',
@@ -155,6 +160,7 @@ function la_home_layouts(): array {
             'btn_text' => '#ffffff',
             'badge_bg' => 'rgba(37,99,235,.10)',
             'badge_text' => '#1d4ed8',
+            'nav_bg' => 'rgba(240,247,255,.92)',
             'is_light' => true,
         ],
         'ed07' => [
@@ -171,13 +177,14 @@ function la_home_layouts(): array {
             'card2' => 'rgba(12,8,30,.94)',
             'border' => 'rgba(167,139,250,.28)',
             'text' => '#f5f3ff',
-            'muted' => '#c4b5fd',
-            'accent' => '#a855f7',
-            'accent2' => '#ec4899',
+            'muted' => '#b8aee0',
+            'accent' => '#c084fc',
+            'accent2' => '#f472b6',
             'btn_bg' => 'linear-gradient(90deg,#8b5cf6,#ec4899)',
             'btn_text' => '#ffffff',
-            'badge_bg' => 'rgba(139,92,246,.20)',
-            'badge_text' => '#ddd6fe',
+            'badge_bg' => 'rgba(139,92,246,.22)',
+            'badge_text' => '#e9d5ff',
+            'nav_bg' => 'rgba(8,4,24,.92)',
             'is_light' => false,
         ],
         'ed08' => [
@@ -200,7 +207,8 @@ function la_home_layouts(): array {
             'btn_bg' => '#c8ff00',
             'btn_text' => '#0d0f12',
             'badge_bg' => 'rgba(200,255,0,.14)',
-            'badge_text' => '#c8ff00',
+            'badge_text' => '#d9ff4d',
+            'nav_bg' => 'rgba(13,15,18,.92)',
             'is_light' => false,
         ],
         'ed09' => [
@@ -217,13 +225,14 @@ function la_home_layouts(): array {
             'card2' => '#fff1f5',
             'border' => '#fbcfe8',
             'text' => '#3b0724',
-            'muted' => '#831843',
+            'muted' => '#6b2145',
             'accent' => '#e11d48',
             'accent2' => '#db2777',
             'btn_bg' => 'linear-gradient(90deg,#e11d48,#db2777)',
             'btn_text' => '#ffffff',
             'badge_bg' => '#ffe4e6',
             'badge_text' => '#be123c',
+            'nav_bg' => 'rgba(255,245,248,.94)',
             'is_light' => true,
         ],
         'ed10' => [
@@ -240,13 +249,14 @@ function la_home_layouts(): array {
             'card2' => '#041613',
             'border' => 'rgba(0,255,200,.25)',
             'text' => '#ecfdf5',
-            'muted' => '#6ee7b7',
+            'muted' => '#94c9bc',
             'accent' => '#00ffc8',
             'accent2' => '#38bdf8',
             'btn_bg' => '#00ffc8',
             'btn_text' => '#02100e',
             'badge_bg' => 'rgba(0,255,200,.14)',
             'badge_text' => '#00ffc8',
+            'nav_bg' => 'rgba(2,16,14,.92)',
             'is_light' => false,
         ],
     ];
@@ -411,9 +421,11 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
         }
     }
 
-    $svgSurface = $sig['is_light'] ? '#ffffff' : '#0b1120';
-    $svgSub = $sig['is_light'] ? '#f1f5f9' : 'rgba(255,255,255,0.06)';
-    $svgStroke = $sig['is_light'] ? '#e2e8f0' : 'rgba(255,255,255,0.14)';
+    $bgSolid = $sig['swatches'][0] ?? ($sig['is_light'] ? '#ffffff' : '#080614');
+    $svgSurface = $sig['is_light'] ? '#ffffff' : ($sig['swatches'][1] ?? $bgSolid);
+    $svgSub = $sig['is_light'] ? $sig['card2'] : 'rgba(255,255,255,0.05)';
+    $svgStroke = $sig['border'];
+    $cardShadow = $sig['is_light'] ? '0 10px 28px rgba(15,23,42,0.06)' : '0 14px 36px rgba(0,0,0,0.30)';
 
     ob_start();
     ?>
@@ -424,70 +436,79 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
     <?php endif; ?>
     <style>
       .sig-page, .sig-page *, .sig-orig-sections, .sig-orig-sections * { box-sizing: border-box; }
-      .sig-page { background: <?= $sig['bg'] ?> !important; color: <?= $sig['text'] ?> !important; font-family: <?= $sig['font_family'] ?> !important; min-height: 100vh; padding: 28px 0 64px; max-width: 100vw; overflow-x: clip; }
-      .sig-wrap { max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; gap: 34px; }
-      .sig-preview-bar { background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['accent'] ?>; border-radius: 14px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
-      .sig-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 30px; align-items: center; }
+      .sig-page { background: <?= $sig['bg'] ?> !important; color: <?= $sig['text'] ?> !important; font-family: <?= $sig['font_family'] ?> !important; min-height: 100vh; padding: 36px 0 72px; max-width: 100vw; overflow-x: clip; line-height: 1.65; }
+      .sig-wrap { max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 22px; display: flex; flex-direction: column; gap: 44px; }
+      .sig-preview-bar { background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['accent'] ?>; border-radius: 16px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13.5px; line-height: 1.5; box-shadow: <?= $cardShadow ?>; }
+      .sig-hero { display: grid; grid-template-columns: 1.06fr 0.94fr; gap: 40px; align-items: center; }
       .sig-hero > * { min-width: 0; }
-      .sig-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: <?= $sig['badge_bg'] ?>; color: <?= $sig['badge_text'] ?>; border: 1px solid <?= $sig['border'] ?>; margin-bottom: 14px; max-width: 100%; flex-wrap: wrap; }
+      .sig-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 15px; border-radius: 999px; font-size: 12.5px; font-weight: 700; line-height: 1.4; background: <?= $sig['badge_bg'] ?>; color: <?= $sig['badge_text'] ?>; border: 1px solid <?= $sig['border'] ?>; margin-bottom: 18px; max-width: 100%; flex-wrap: wrap; }
       .sig-dot { width: 8px; height: 8px; border-radius: 50%; background: <?= $sig['accent'] ?>; display: inline-block; flex-shrink: 0; }
-      .sig-h1 { font-size: clamp(1.75rem, 4.2vw, 3.1rem); font-weight: 800; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.025em; color: <?= $sig['text'] ?>; word-break: break-word; }
+      .sig-h1 { font-size: clamp(1.85rem, 4vw, 3.05rem); font-weight: 800; line-height: 1.28; margin: 0 0 18px; letter-spacing: -0.01em; color: <?= $sig['text'] ?>; word-break: break-word; }
       .sig-h1 span { color: <?= $sig['accent'] ?>; }
-      .sig-lead { font-size: 15px; line-height: 1.65; color: <?= $sig['muted'] ?>; margin: 0 0 22px; max-width: 540px; }
-      .sig-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
-      .sig-btn-pri { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; min-height: 44px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?> !important; border: none; cursor: pointer; text-align: center; }
-      .sig-btn-sec { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; min-height: 44px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?> !important; border: 1px solid <?= $sig['border'] ?>; cursor: pointer; text-align: center; }
-      .sig-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-      .sig-stat { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 16px; padding: 14px; min-width: 0; }
-      .sig-stat small { display: block; font-size: 12px; color: <?= $sig['muted'] ?>; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .sig-stat strong { display: block; font-size: 18px; font-weight: 800; margin-top: 2px; color: <?= $sig['accent'] ?>; }
-      .sig-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 22px; padding: 22px; backdrop-filter: blur(14px); min-width: 0; }
+      .sig-lead { font-size: 15.5px; line-height: 1.75; color: <?= $sig['muted'] ?>; margin: 0 0 26px; max-width: 560px; }
+      .sig-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+      .sig-btn-pri { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 24px; min-height: 46px; border-radius: 14px; font-weight: 700; font-size: 14.5px; line-height: 1.3; text-decoration: none; background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?> !important; border: none; cursor: pointer; text-align: center; transition: transform .15s ease, opacity .15s ease; }
+      .sig-btn-pri:hover { transform: translateY(-1px); opacity: .94; }
+      .sig-btn-sec { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; min-height: 46px; border-radius: 14px; font-weight: 700; font-size: 14.5px; line-height: 1.3; text-decoration: none; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?> !important; border: 1px solid <?= $sig['border'] ?>; cursor: pointer; text-align: center; transition: border-color .15s ease, transform .15s ease; }
+      .sig-btn-sec:hover { border-color: <?= $sig['accent'] ?>; transform: translateY(-1px); }
+      .sig-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .sig-stat { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 16px; padding: 16px 16px; min-width: 0; box-shadow: <?= $cardShadow ?>; }
+      .sig-stat small { display: block; font-size: 12.5px; line-height: 1.45; color: <?= $sig['muted'] ?>; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sig-stat strong { display: block; font-size: 20px; font-weight: 800; line-height: 1.3; margin-top: 4px; color: <?= $sig['accent'] ?>; }
+      .sig-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 22px; padding: 26px; backdrop-filter: blur(14px); min-width: 0; box-shadow: <?= $cardShadow ?>; }
       .sig-tabs { display: inline-flex; flex-wrap: nowrap; gap: 6px; padding: 5px; border-radius: 14px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
       .sig-tabs::-webkit-scrollbar, .sig-filters::-webkit-scrollbar { display: none; }
-      .sig-tab { padding: 9px 14px; min-height: 38px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; background: transparent; color: <?= $sig['muted'] ?>; white-space: nowrap; flex-shrink: 0; }
+      .sig-tab { padding: 9px 15px; min-height: 40px; border-radius: 10px; font-size: 13.5px; font-weight: 700; line-height: 1.3; border: none; cursor: pointer; background: transparent; color: <?= $sig['muted'] ?>; white-space: nowrap; flex-shrink: 0; transition: color .15s ease; }
+      .sig-tab:hover { color: <?= $sig['text'] ?>; }
       .sig-tab.is-on { background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?>; }
-      .sig-hub-grid { display: grid; grid-template-columns: 1.4fr 1.1fr 0.9fr; gap: 16px; align-items: center; }
+      .sig-hub-grid { display: grid; grid-template-columns: 1.4fr 1.1fr 0.95fr; gap: 18px; align-items: center; }
       .sig-hub-grid > * { min-width: 0; }
-      .sig-input { width: 100%; padding: 11px 14px; min-height: 44px; border-radius: 12px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; color: <?= $sig['text'] ?>; font-family: inherit; font-size: 14px; }
+      .sig-input { width: 100%; padding: 11px 14px; min-height: 46px; border-radius: 12px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; color: <?= $sig['text'] ?>; font-family: inherit; font-size: 14px; line-height: 1.45; }
+      .sig-input option { background-color: <?= $bgSolid ?>; color: <?= $sig['text'] ?>; }
       .sig-filters { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-      .sig-filter { padding: 8px 14px; min-height: 36px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid <?= $sig['border'] ?>; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?>; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+      .sig-filter { padding: 8px 16px; min-height: 38px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.3; border: 1px solid <?= $sig['border'] ?>; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?>; cursor: pointer; white-space: nowrap; flex-shrink: 0; transition: border-color .15s ease; }
+      .sig-filter:hover { border-color: <?= $sig['accent'] ?>; }
       .sig-filter.is-on { background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?>; border-color: transparent; }
-      .sig-svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-      .sig-svc-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; word-break: break-word; }
-      .sig-eco { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-      .sig-faq details { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
-      .sig-faq summary { font-weight: 700; font-size: 14px; cursor: pointer; }
-      .sig-faq p { margin: 8px 0 0; font-size: 13px; color: <?= $sig['muted'] ?>; line-height: 1.6; }
+      .sig-svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      .sig-svc-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; min-width: 0; word-break: break-word; box-shadow: <?= $cardShadow ?>; transition: border-color .15s ease, transform .15s ease; }
+      .sig-svc-card:hover { border-color: <?= $sig['accent'] ?>; transform: translateY(-2px); }
+      .sig-svc-title { font-weight: 700; font-size: 13.5px; line-height: 1.55; color: <?= $sig['text'] ?>; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 3.1em; }
+      .sig-eco { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      .sig-eco .sig-card { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+      .sig-faq details { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; box-shadow: <?= $cardShadow ?>; }
+      .sig-faq summary { font-weight: 700; font-size: 14.5px; line-height: 1.5; cursor: pointer; color: <?= $sig['text'] ?>; }
+      .sig-faq p { margin: 10px 0 0; font-size: 13.5px; color: <?= $sig['muted'] ?>; line-height: 1.75; }
       .sig-hidden { display: none !important; }
       @media (max-width: 1024px) {
         .sig-svc-grid { grid-template-columns: repeat(2, 1fr); }
       }
       @media (max-width: 900px) {
-        .sig-hero { grid-template-columns: 1fr; gap: 22px; }
+        .sig-hero { grid-template-columns: 1fr; gap: 26px; }
         .sig-eco { grid-template-columns: repeat(2, 1fr); }
       }
       @media (max-width: 820px) {
         .sig-hub-grid { grid-template-columns: 1fr; gap: 14px; }
       }
       @media (max-width: 640px) {
-        .sig-page { padding: 16px 0 48px; }
-        .sig-wrap { padding: 0 14px; gap: 22px; }
-        .sig-card { padding: 16px; border-radius: 18px; }
-        .sig-h1 { font-size: clamp(1.6rem, 7vw, 2.2rem); }
-        .sig-lead { font-size: 14px; margin-bottom: 16px; }
+        .sig-page { padding: 20px 0 52px; }
+        .sig-wrap { padding: 0 16px; gap: 28px; }
+        .sig-card { padding: 18px; border-radius: 18px; }
+        .sig-h1 { font-size: clamp(1.65rem, 6.8vw, 2.25rem); line-height: 1.3; margin-bottom: 14px; }
+        .sig-lead { font-size: 14.5px; line-height: 1.7; margin-bottom: 20px; }
         .sig-tabs { width: 100%; }
         .sig-input { font-size: 16px; }
-        .sig-stats { gap: 8px; }
-        .sig-stat { padding: 10px 8px; border-radius: 12px; }
-        .sig-stat small { font-size: 11px; }
-        .sig-stat strong { font-size: 15px; }
+        .sig-stats { gap: 10px; }
+        .sig-stat { padding: 12px 10px; border-radius: 14px; }
+        .sig-stat small { font-size: 11.5px; }
+        .sig-stat strong { font-size: 16px; }
         .sig-svc-grid { grid-template-columns: 1fr; gap: 12px; }
-        .sig-eco { grid-template-columns: 1fr; gap: 10px; }
+        .sig-svc-title { min-height: auto; }
+        .sig-eco { grid-template-columns: 1fr; gap: 12px; }
       }
       @media (max-width: 480px) {
         .sig-actions { flex-direction: column; }
         .sig-actions .sig-btn-pri, .sig-actions .sig-btn-sec { width: 100%; }
-        .sig-preview-bar { font-size: 12px; padding: 10px 12px; }
+        .sig-preview-bar { font-size: 12.5px; padding: 12px 14px; }
         .sig-preview-bar a { flex: 1; text-align: center; }
       }
     </style>
@@ -620,16 +641,19 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
             </div>
           </div>
           <div class="sig-svc-grid" id="sigSvcGrid">
-            <?php foreach ($services as $item): ?>
+            <?php foreach ($services as $item):
+              $rawName = trim((string)$item['name']);
+              $dispName = mb_strlen($rawName) > 58 ? mb_substr($rawName, 0, 56) . '…' : $rawName;
+            ?>
             <div class="sig-svc-card">
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
-                <span style="padding:3px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;"><?= htmlspecialchars((string)$item['platform']) ?></span>
-                <span style="color:<?= $sig['muted'] ?>;">#<?= (int)$item['id'] ?></span>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:8px;">
+                <span style="padding:4px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;"><?= htmlspecialchars((string)$item['platform']) ?></span>
+                <span style="color:<?= $sig['muted'] ?>; font-weight:600;">#<?= (int)$item['id'] ?></span>
               </div>
-              <div style="font-weight:700; font-size:13.5px; line-height:1.4;"><?= htmlspecialchars(mb_substr((string)$item['name'], 0, 56)) ?></div>
-              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;">
+              <div class="sig-svc-title"><?= htmlspecialchars($dispName) ?></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid <?= $sig['border'] ?>; gap:8px;">
                 <strong style="font-size:17px; color:<?= $sig['accent'] ?>;">฿<?= number_format((float)$item['rate'], 2) ?> <small style="font-size:11px; color:<?= $sig['muted'] ?>; font-weight:400;">/1K</small></strong>
-                <a href="/neworder?sid=<?= (int)$item['id'] ?>" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a>
+                <a href="/neworder?sid=<?= (int)$item['id'] ?>" class="sig-btn-pri" style="padding:8px 14px; min-height:36px; font-size:12.5px;">สั่งเลย</a>
               </div>
             </div>
             <?php endforeach; ?>
@@ -638,14 +662,14 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
 
         <!-- Ecosystem + FAQ -->
         <section class="sig-eco">
-          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">💳 เติมเงิน QR ออโต้ 5 วิ</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">รองรับทุกธนาคารไทย ตรวจสลิปเข้าทันที ไม่มีค่าธรรมเนียม</div></div>
-          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">🛡️ คืนเงินอัตโนมัติ 100%</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">หากออเดอร์ถูกยกเลิกหรือส่งไม่ครบ คืนเครดิตเข้ากระเป๋าทันที</div></div>
-          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">🎬 LikesAuto Studio</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">เชื่อมต่อระบบสร้างคลิปและดันยอดโซเชียลครบจบในบัญชีเดียว</div></div>
-          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">🌐 API v2 &amp; เปิดเว็บลูก</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">รองรับตัวแทนเชื่อมต่อ <a href="/api" style="color:<?= $sig['accent'] ?>;">API</a> หรือ <a href="/panels" style="color:<?= $sig['accent'] ?>;">เปิดเว็บลูก</a></div></div>
+          <div class="sig-card"><div style="font-weight:800; font-size:14.5px; color:<?= $sig['accent'] ?>; line-height:1.4;">💳 เติมเงิน QR ออโต้ 5 วิ</div><div style="font-size:13px; color:<?= $sig['muted'] ?>; line-height:1.65;">รองรับทุกธนาคารไทย ตรวจสลิปเข้าทันที ไม่มีค่าธรรมเนียม</div></div>
+          <div class="sig-card"><div style="font-weight:800; font-size:14.5px; color:<?= $sig['accent'] ?>; line-height:1.4;">🛡️ คืนเงินอัตโนมัติ 100%</div><div style="font-size:13px; color:<?= $sig['muted'] ?>; line-height:1.65;">หากออเดอร์ถูกยกเลิกหรือส่งไม่ครบ คืนเครดิตเข้ากระเป๋าทันที</div></div>
+          <div class="sig-card"><div style="font-weight:800; font-size:14.5px; color:<?= $sig['accent'] ?>; line-height:1.4;">🎬 LikesAuto Studio</div><div style="font-size:13px; color:<?= $sig['muted'] ?>; line-height:1.65;">เชื่อมต่อระบบสร้างคลิปและดันยอดโซเชียลครบจบในบัญชีเดียว</div></div>
+          <div class="sig-card"><div style="font-weight:800; font-size:14.5px; color:<?= $sig['accent'] ?>; line-height:1.4;">🌐 API v2 &amp; เปิดเว็บลูก</div><div style="font-size:13px; color:<?= $sig['muted'] ?>; line-height:1.65;">รองรับตัวแทนเชื่อมต่อ <a href="/api" style="color:<?= $sig['accent'] ?>; font-weight:700;">API</a> หรือ <a href="/panels" style="color:<?= $sig['accent'] ?>; font-weight:700;">เปิดเว็บลูก</a></div></div>
         </section>
 
         <section class="sig-faq">
-          <h3 style="font-size:17px; font-weight:800; margin:0 0 12px;">❓ คำถามที่พบบ่อย</h3>
+          <h3 style="font-size:18px; font-weight:800; line-height:1.4; margin:0 0 14px;">❓ คำถามที่พบบ่อย</h3>
           <details open><summary>ต้องให้รหัสผ่านบัญชีโซเชียลไหม?</summary><p>ไม่ต้องครับ ใช้เพียงลิงก์โพสต์หรือลิงก์ช่องที่เป็นสาธารณะ ปลอดภัย 100%</p></details>
           <details><summary>เติมเงินแล้วรอนานไหม?</summary><p>สแกน QR PromptPay ตรวจสลิปอัตโนมัติเข้ากระเป๋าใน 5 วินาทีตลอด 24 ชม.</p></details>
           <details><summary>ถ้าออเดอร์โดนยกเลิกจะได้เงินคืนไหม?</summary><p>ระบบคืนเงินเข้ากระเป๋าเครดิตให้อัตโนมัติเต็มจำนวน (หรือตามส่วนที่เหลือ) ทันทีครับ</p></details>
@@ -697,7 +721,7 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
               grid.innerHTML = items.map(function(it){
                 var badge = esc((it.bits && it.bits[0]) ? it.bits[0] : (it.platform || 'SMM'));
                 var nm = esc(it.name_short || it.name || '');
-                return '<div class="sig-svc-card"><div style="display:flex; justify-content:space-between; font-size:12px;"><span style="padding:3px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;">' + badge + '</span><span style="color:<?= $sig['muted'] ?>;">#' + parseInt(it.id, 10) + '</span></div><div style="font-weight:700; font-size:13.5px; line-height:1.4;">' + nm + '</div><div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;"><strong style="font-size:17px; color:<?= $sig['accent'] ?>;">฿' + Number(it.rate || 0).toFixed(2) + ' <small style="font-size:11px; color:<?= $sig['muted'] ?>; font-weight:400;">/1K</small></strong><a href="/neworder?sid=' + parseInt(it.id, 10) + '" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a></div></div>';
+                return '<div class="sig-svc-card"><div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:8px;"><span style="padding:4px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;">' + badge + '</span><span style="color:<?= $sig['muted'] ?>; font-weight:600;">#' + parseInt(it.id, 10) + '</span></div><div class="sig-svc-title">' + nm + '</div><div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid <?= $sig['border'] ?>; gap:8px;"><strong style="font-size:17px; color:<?= $sig['accent'] ?>;">฿' + Number(it.rate || 0).toFixed(2) + ' <small style="font-size:11px; color:<?= $sig['muted'] ?>; font-weight:400;">/1K</small></strong><a href="/neworder?sid=' + parseInt(it.id, 10) + '" class="sig-btn-pri" style="padding:8px 14px; min-height:36px; font-size:12.5px;">สั่งเลย</a></div></div>';
               }).join('');
             }).catch(function(){});
         });
@@ -721,9 +745,10 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
         return $html;
     }
     $sig = $layouts[$layoutId];
-    $navBg = $sig['is_light'] ? 'rgba(255,255,255,0.94)' : 'rgba(6,10,20,0.90)';
+    $navBg = $sig['nav_bg'] ?? ($sig['is_light'] ? 'rgba(255,255,255,0.94)' : 'rgba(6,10,20,0.92)');
     $footBg = $sig['card2'];
     $bgSolid = $sig['swatches'][0] ?? ($sig['is_light'] ? '#ffffff' : '#080614');
+    $cardShadow = $sig['is_light'] ? '0 10px 28px rgba(15,23,42,0.06)' : '0 14px 36px rgba(0,0,0,0.28)';
 
     $fontLinks = '';
     if (!empty($sig['font_url'])) {
@@ -938,10 +963,15 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
     border: 1px solid {$sig['border']} !important;
     font-family: {$sig['font_family']} !important;
   }
+  select.la-input option, .la-select option, .la-form select option {
+    background-color: {$bgSolid} !important;
+    color: {$sig['text']} !important;
+  }
   .la-btn:not(.la-btn-ghost):not(.la-btn-danger),
   .la-btn-primary,
   .pk-signup-btn,
-  button.la-btn[type="submit"] {
+  button.la-btn[type="submit"],
+  .la-float {
     background: {$sig['btn_bg']} !important;
     color: {$sig['btn_text']} !important;
     border-color: transparent !important;
@@ -954,12 +984,21 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
   h1, h2, h3, h4, h5, h6 {
     color: {$sig['text']} !important;
     font-family: {$sig['font_family']} !important;
+    line-height: 1.32 !important;
+    letter-spacing: -0.005em !important;
   }
   .la-muted, .la-sub, .la-lead {
     color: {$sig['muted']} !important;
+    line-height: 1.7 !important;
   }
 
   /* ── ORIGINAL HOMEPAGE SECTIONS INSIDE SIGNATURE EDITIONS ── */
+  .sig-orig-sections {
+    padding-top: 12px;
+  }
+  .sig-orig-sections .la-section {
+    padding: 46px 0 !important;
+  }
   .sig-orig-sections section,
   .sig-orig-sections .la-statsbar,
   .sig-orig-sections .la-about-band,
@@ -969,28 +1008,106 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
     color: {$sig['text']} !important;
     border-color: {$sig['border']} !important;
   }
+  .sig-orig-sections .la-kicker,
+  .sig-orig-sections .la-hi-pill,
+  .sig-orig-sections .la-pay-pill {
+    background: {$sig['badge_bg']} !important;
+    color: {$sig['badge_text']} !important;
+    border: 1px solid {$sig['border']} !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 14px !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    font-size: 12.5px !important;
+    line-height: 1.4 !important;
+    margin-bottom: 10px !important;
+  }
   .sig-orig-sections .la-stat,
   .sig-orig-sections .la-about-card,
+  .sig-orig-sections .la-pop-card,
   .sig-orig-sections .la-hi-card,
   .sig-orig-sections .la-pay-card,
   .sig-orig-sections .la-rev-card,
   .sig-orig-sections .la-contact-card,
   .sig-orig-sections .la-plat-tile,
   .sig-orig-sections .la-seo-box,
+  .sig-orig-sections .la-cta-band,
   .sig-orig-sections article {
     background: {$sig['card']} !important;
     color: {$sig['text']} !important;
-    border-color: {$sig['border']} !important;
+    border: 1px solid {$sig['border']} !important;
+    box-shadow: {$cardShadow} !important;
+  }
+  .sig-orig-sections .la-about-ico,
+  .sig-orig-sections .la-hi-plats span {
+    background: {$sig['badge_bg']} !important;
+    color: {$sig['accent']} !important;
+    border: 1px solid {$sig['border']} !important;
+  }
+  .sig-orig-sections .la-hi-card i,
+  .sig-orig-sections .la-cta-checks i,
+  .sig-orig-sections .la-pop-meta b,
+  .sig-orig-sections .la-rev-card em,
+  .sig-orig-sections .la-stat strong,
+  .sig-orig-sections .la-stat b {
+    color: {$sig['accent']} !important;
+  }
+  .sig-orig-sections .la-pop-meta span,
+  .sig-orig-sections .la-rev-role {
+    color: {$sig['muted']} !important;
+  }
+  .sig-orig-sections .la-rev-nav {
+    background: {$sig['card']} !important;
+    color: {$sig['text']} !important;
+    border: 1px solid {$sig['border']} !important;
+  }
+  .sig-orig-sections .la-seo-links a {
+    background: {$sig['card']} !important;
+    color: {$sig['text']} !important;
+    border: 1px solid {$sig['border']} !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    line-height: 1.4 !important;
+  }
+  .sig-orig-sections .la-seo-links a:hover {
+    border-color: {$sig['accent']} !important;
+    color: {$sig['accent']} !important;
+  }
+  .sig-orig-sections h2 {
+    margin: 8px 0 12px !important;
+    line-height: 1.32 !important;
+  }
+  .sig-orig-sections h3 {
+    margin: 0 0 8px !important;
+    line-height: 1.42 !important;
   }
   .sig-orig-sections p,
   .sig-orig-sections li,
   .sig-orig-sections small,
+  .sig-orig-sections .sub,
   .sig-orig-sections .la-sec-sub {
     color: {$sig['muted']} !important;
+    line-height: 1.75 !important;
   }
   .sig-orig-sections strong,
   .sig-orig-sections b {
     color: {$sig['text']} !important;
+  }
+  .sig-orig-sections .la-cta-band {
+    padding: 36px 28px !important;
+    border-radius: 24px !important;
+  }
+  @media (max-width: 640px) {
+    .sig-orig-sections .la-section {
+      padding: 32px 0 !important;
+    }
+    .sig-orig-sections .la-cta-band {
+      padding: 24px 18px !important;
+      border-radius: 18px !important;
+    }
   }
 
   /* Hide old 4-color mini switcher when a Signature Edition is forced site-wide */

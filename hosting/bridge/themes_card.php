@@ -395,6 +395,22 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
         } catch (\Throwable $e) {}
     }
 
+    // Extract ALL original homepage sections after the hero (<section class="la-statsbar"> .. #contact)
+    $origTailHtml = '';
+    if (preg_match('#<main\b[^>]*class="[^"]*la-home[^"]*"[^>]*>(.*?)</main>#s', $html, $mMain)) {
+        $mainInner = $mMain[1];
+        $tailPos = strpos($mainInner, '<section class="la-statsbar"');
+        if ($tailPos === false) {
+            $tailPos = strpos($mainInner, 'id="about"');
+            if ($tailPos !== false) {
+                $tailPos = strrpos(substr($mainInner, 0, $tailPos), '<section');
+            }
+        }
+        if ($tailPos !== false) {
+            $origTailHtml = substr($mainInner, $tailPos);
+        }
+    }
+
     $svgSurface = $sig['is_light'] ? '#ffffff' : '#0b1120';
     $svgSub = $sig['is_light'] ? '#f1f5f9' : 'rgba(255,255,255,0.06)';
     $svgStroke = $sig['is_light'] ? '#e2e8f0' : 'rgba(255,255,255,0.14)';
@@ -606,6 +622,12 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
           <details><summary>ถ้าออเดอร์โดนยกเลิกจะได้เงินคืนไหม?</summary><p>ระบบคืนเงินเข้ากระเป๋าเครดิตให้อัตโนมัติเต็มจำนวน (หรือตามส่วนที่เหลือ) ทันทีครับ</p></details>
         </section>
       </div>
+
+      <?php if ($origTailHtml !== ''): ?>
+      <div class="sig-orig-sections" style="margin-top:28px;">
+        <?= $origTailHtml ?>
+      </div>
+      <?php endif; ?>
     </main>
 
     <script>
@@ -876,6 +898,40 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
   }
   .la-muted, .la-sub, .la-lead {
     color: {$sig['muted']} !important;
+  }
+
+  /* ── ORIGINAL HOMEPAGE SECTIONS INSIDE SIGNATURE EDITIONS ── */
+  .sig-orig-sections section,
+  .sig-orig-sections .la-statsbar,
+  .sig-orig-sections .la-about-band,
+  .sig-orig-sections .la-hi-band,
+  .sig-orig-sections .la-pay-band {
+    background: transparent !important;
+    color: {$sig['text']} !important;
+    border-color: {$sig['border']} !important;
+  }
+  .sig-orig-sections .la-stat,
+  .sig-orig-sections .la-about-card,
+  .sig-orig-sections .la-hi-card,
+  .sig-orig-sections .la-pay-card,
+  .sig-orig-sections .la-rev-card,
+  .sig-orig-sections .la-contact-card,
+  .sig-orig-sections .la-plat-tile,
+  .sig-orig-sections .la-seo-box,
+  .sig-orig-sections article {
+    background: {$sig['card']} !important;
+    color: {$sig['text']} !important;
+    border-color: {$sig['border']} !important;
+  }
+  .sig-orig-sections p,
+  .sig-orig-sections li,
+  .sig-orig-sections small,
+  .sig-orig-sections .la-sec-sub {
+    color: {$sig['muted']} !important;
+  }
+  .sig-orig-sections strong,
+  .sig-orig-sections b {
+    color: {$sig['text']} !important;
   }
 
   /* Hide old 4-color mini switcher when a Signature Edition is forced site-wide */

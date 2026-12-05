@@ -845,19 +845,27 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
   body,
   body.la-theme {
     --bg: {$bgSolid} !important;
+    --la-bg: {$bgSolid} !important;
     --body-bg: {$bgSolid} !important;
     --card: {$sig['card']} !important;
+    --la-card: {$sig['card']} !important;
     --card-bg: {$sig['card']} !important;
     --surface: {$sig['card2']} !important;
+    --la-surface: {$sig['card2']} !important;
     --text: {$sig['text']} !important;
+    --la-text: {$sig['text']} !important;
     --text-primary: {$sig['text']} !important;
     --ink: {$sig['text']} !important;
     --muted: {$sig['muted']} !important;
+    --la-muted: {$sig['muted']} !important;
     --text-secondary: {$sig['muted']} !important;
     --ink-dim: {$sig['muted']} !important;
     --accent: {$sig['accent']} !important;
+    --la-accent: {$sig['accent']} !important;
     --accent2: {$sig['accent2']} !important;
+    --la-accent2: {$sig['accent2']} !important;
     --cyan: {$sig['accent']} !important;
+    --la-cyan: {$sig['accent']} !important;
     --violet: {$sig['accent']} !important;
     --pink: {$sig['accent2']} !important;
     --primary-color: {$sig['accent']} !important;
@@ -867,8 +875,10 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
     --grad-text: {$sig['btn_bg']} !important;
     --btn-text: {$sig['btn_text']} !important;
     --stroke: {$sig['border']} !important;
+    --la-stroke: {$sig['border']} !important;
     --border-color: {$sig['border']} !important;
     --soft: {$sig['badge_bg']} !important;
+    --la-soft: {$sig['badge_bg']} !important;
     --nav: {$navBg} !important;
     --nav-scrolled: {$navBg} !important;
     --foot: {$footBg} !important;
@@ -1293,6 +1303,13 @@ HTML;
     align-items: center !important;
   }
   .la-google-only-card.la-go-s01 {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_card: var(--la-card, var(--card, #0b120d));
+    --_surf: var(--la-surface, var(--surface, rgba(255,255,255,0.03)));
+    --_str: var(--la-stroke, var(--stroke, rgba(255,255,255,0.14)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a69b));
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -1305,28 +1322,28 @@ HTML;
     margin-left: auto !important;
     margin-right: auto !important;
     background:
-      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #8ee31f) 26%, transparent), transparent 58%),
-      var(--card, #0b120d) !important;
-    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 32%, var(--stroke, rgba(255,255,255,0.14))) !important;
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--_a) 26%, transparent), transparent 58%),
+      var(--_card) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 32%, var(--_str)) !important;
     box-shadow: 0 24px 56px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.07) !important;
     backdrop-filter: blur(18px) !important;
-    color: var(--text, #f8fafc) !important;
+    color: var(--_txt) !important;
   }
   html.la-light .la-google-only-card.la-go-s01 {
     background:
-      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #5eb516) 16%, transparent), transparent 58%),
-      var(--card, #ffffff) !important;
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--_a) 16%, transparent), transparent 58%),
+      var(--_card) !important;
     box-shadow: 0 18px 44px rgba(15,23,42,0.08) !important;
   }
   .la-go-s01-crest {
     width: 64px;
     height: 64px;
     border-radius: 20px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #8ee31f) 22%, transparent), color-mix(in srgb, var(--accent2, #4ade80) 8%, transparent));
-    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 44%, transparent);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--_a) 22%, transparent), color-mix(in srgb, var(--_a2) 8%, transparent));
+    border: 1px solid color-mix(in srgb, var(--_a) 44%, transparent);
     display: grid;
     place-items: center;
-    box-shadow: 0 0 34px color-mix(in srgb, var(--accent, #8ee31f) 24%, transparent);
+    box-shadow: 0 0 34px color-mix(in srgb, var(--_a) 24%, transparent);
     flex-shrink: 0;
   }
   .la-go-head {
@@ -1341,13 +1358,13 @@ HTML;
     font-weight: 800 !important;
     line-height: 1.3 !important;
     letter-spacing: -0.01em !important;
-    color: var(--text, #f8fafc) !important;
+    color: var(--_txt) !important;
   }
   .la-go-head p {
     margin: 0 !important;
     font-size: 14px !important;
     line-height: 1.68 !important;
-    color: var(--muted, #94a69b) !important;
+    color: var(--_mut) !important;
   }
   .la-go-cta.la-go-s01-btn {
     display: flex !important;
@@ -1358,18 +1375,18 @@ HTML;
     min-height: 54px !important;
     padding: 14px 20px !important;
     border-radius: 15px !important;
-    background: linear-gradient(90deg, #ffffff 0%, color-mix(in srgb, var(--accent, #8ee31f) 12%, #ffffff) 100%) !important;
+    background: linear-gradient(90deg, #ffffff 0%, color-mix(in srgb, var(--_a) 12%, #ffffff) 100%) !important;
     color: #0f172a !important;
     font-size: 15.5px !important;
     font-weight: 800 !important;
     text-decoration: none !important;
-    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 28%, rgba(15,23,42,0.10)) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #8ee31f) 24%, transparent), 0 12px 28px rgba(0,0,0,0.28) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 28%, rgba(15,23,42,0.10)) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--_a) 24%, transparent), 0 12px 28px rgba(0,0,0,0.28) !important;
     transition: transform .16s ease, box-shadow .16s ease !important;
   }
   .la-go-cta.la-go-s01-btn:hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #8ee31f) 36%, transparent), 0 16px 34px rgba(0,0,0,0.34) !important;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--_a) 36%, transparent), 0 16px 34px rgba(0,0,0,0.34) !important;
   }
   .la-go-s01-stats {
     display: grid !important;
@@ -1378,18 +1395,18 @@ HTML;
     width: 100% !important;
   }
   .la-go-s01-stat {
-    background: color-mix(in srgb, var(--accent, #8ee31f) 5%, var(--surface, rgba(255,255,255,0.03))) !important;
-    border: 1px solid var(--stroke, rgba(255,255,255,0.10)) !important;
+    background: color-mix(in srgb, var(--_a) 5%, var(--_surf)) !important;
+    border: 1px solid var(--_str) !important;
     border-radius: 14px !important;
     padding: 12px 8px !important;
     min-width: 0 !important;
   }
   html.la-light .la-go-s01-stat {
-    background: var(--surface, #f8fafc) !important;
+    background: var(--_surf) !important;
   }
   .la-go-s01-stat b {
     display: block !important;
-    color: var(--accent, #8ee31f) !important;
+    color: var(--_a) !important;
     font-size: 16px !important;
     font-weight: 800 !important;
     line-height: 1.3 !important;
@@ -1399,17 +1416,17 @@ HTML;
     margin-top: 2px !important;
     font-size: 11.5px !important;
     line-height: 1.35 !important;
-    color: var(--muted, #94a69b) !important;
+    color: var(--_mut) !important;
   }
   .la-go-foot {
     margin: 0 !important;
     padding-top: 14px !important;
     width: 100% !important;
-    border-top: 1px solid var(--stroke, rgba(148,163,184,0.16)) !important;
+    border-top: 1px solid var(--_str) !important;
     font-size: 12.5px !important;
     line-height: 1.5 !important;
     text-align: center !important;
-    color: var(--muted, #94a69b) !important;
+    color: var(--_mut) !important;
   }
 
   /* Hide password form inside Login Modal as well when Google-Only mode is active */
@@ -1531,6 +1548,13 @@ HTML;
 <style id="la-statsbar-s03-style">
   /* STYLE 03: Neon Top-Beam Strip — Stats Bar */
   .la-statsbar.la-sb-s03 {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_c: var(--la-cyan, var(--cyan, #b4f54b));
+    --_card: var(--la-card, var(--card, #0c130e));
+    --_str: var(--la-stroke, var(--stroke, rgba(255,255,255,0.09)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a69b));
     padding: 20px 0 28px !important;
   }
   .la-sb-s03-grid {
@@ -1541,8 +1565,8 @@ HTML;
   .la-sb-s03-card {
     position: relative !important;
     overflow: hidden !important;
-    background: var(--card, #0c130e) !important;
-    border: 1px solid var(--stroke, rgba(255,255,255,0.09)) !important;
+    background: var(--_card) !important;
+    border: 1px solid var(--_str) !important;
     border-radius: 18px !important;
     padding: 22px 20px 18px !important;
     text-align: left !important;
@@ -1560,7 +1584,7 @@ HTML;
   }
   .la-sb-s03-card:hover {
     transform: translateY(-2px) !important;
-    border-color: var(--accent, #8ee31f) !important;
+    border-color: var(--_a) !important;
   }
   .la-sb-s03-card::before {
     content: "";
@@ -1569,20 +1593,20 @@ HTML;
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, var(--accent, #8ee31f), var(--accent2, #4ade80));
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #8ee31f) 70%, transparent);
+    background: linear-gradient(90deg, var(--_a), var(--_a2));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--_a) 70%, transparent);
   }
   .la-sb-s03-card.la-sb-c2::before {
-    background: linear-gradient(90deg, var(--accent2, #5eb516), var(--cyan, #b4f54b));
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent2, #5eb516) 70%, transparent);
+    background: linear-gradient(90deg, var(--_a2), var(--_c));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--_a2) 70%, transparent);
   }
   .la-sb-s03-card.la-sb-c3::before {
-    background: linear-gradient(90deg, var(--cyan, #b4f54b), var(--accent, #8ee31f));
-    box-shadow: 0 0 18px color-mix(in srgb, var(--cyan, #b4f54b) 70%, transparent);
+    background: linear-gradient(90deg, var(--_c), var(--_a));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--_c) 70%, transparent);
   }
   .la-sb-s03-card.la-sb-c4::before {
-    background: linear-gradient(90deg, var(--accent, #8ee31f), var(--cyan, #b4f54b));
-    box-shadow: 0 0 18px color-mix(in srgb, var(--accent, #8ee31f) 70%, transparent);
+    background: linear-gradient(90deg, var(--_a), var(--_c));
+    box-shadow: 0 0 18px color-mix(in srgb, var(--_a) 70%, transparent);
   }
   .la-sb-s03-top {
     display: flex !important;
@@ -1595,7 +1619,7 @@ HTML;
   .la-sb-s03-lbl {
     font-size: 13px !important;
     font-weight: 600 !important;
-    color: var(--muted, #94a69b) !important;
+    color: var(--_mut) !important;
     line-height: 1.4 !important;
   }
   .la-sb-s03-live {
@@ -1609,9 +1633,9 @@ HTML;
     font-size: 10.5px !important;
     font-weight: 800 !important;
     letter-spacing: .04em !important;
-    background: color-mix(in srgb, var(--accent, #8ee31f) 14%, transparent) !important;
-    color: var(--accent, #8ee31f) !important;
-    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 36%, transparent) !important;
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+    color: var(--_a) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 36%, transparent) !important;
     flex-shrink: 0 !important;
   }
   .la-sb-s03-live::before {
@@ -1619,22 +1643,22 @@ HTML;
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--accent, #8ee31f);
-    box-shadow: 0 0 8px var(--accent, #8ee31f);
+    background: var(--_a);
+    box-shadow: 0 0 8px var(--_a);
   }
   .la-sb-s03-num {
     display: block !important;
     font-size: clamp(1.7rem, 2.8vw, 2.15rem) !important;
     font-weight: 800 !important;
     line-height: 1.15 !important;
-    color: var(--text, #f8fafc) !important;
+    color: var(--_txt) !important;
     font-variant-numeric: tabular-nums !important;
     margin: 0 !important;
   }
   .la-sb-s03-sub {
     font-size: 12px !important;
     font-weight: 600 !important;
-    color: var(--accent, #8ee31f) !important;
+    color: var(--_a) !important;
     line-height: 1.45 !important;
     margin-top: 2px !important;
   }
@@ -1743,22 +1767,29 @@ HTML;
 <style id="la-about-s03-style">
   /* STYLE 03: Kinetic Lime Aura Showcase — About Section (#about) */
   .la-section.la-ab-s03 {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_card: var(--la-card, var(--card, #0a110c));
+    --_surf: var(--la-surface, var(--surface, rgba(255,255,255,0.03)));
+    --_str: var(--la-stroke, var(--stroke, rgba(255,255,255,0.12)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a69b));
     padding: 34px 0 46px !important;
     background: transparent !important;
   }
   .la-ab-s03-shell {
     background:
-      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #8ee31f) 22%, transparent), transparent 56%),
-      var(--card, #0a110c) !important;
-    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 28%, var(--stroke, rgba(255,255,255,0.12))) !important;
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--_a) 22%, transparent), transparent 56%),
+      var(--_card) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 28%, var(--_str)) !important;
     border-radius: 26px !important;
     padding: 38px 28px 30px !important;
     box-shadow: 0 22px 52px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.06) !important;
   }
   html.la-light .la-ab-s03-shell {
     background:
-      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--accent, #5eb516) 14%, transparent), transparent 56%),
-      var(--card, #ffffff) !important;
+      radial-gradient(circle at 50% -18%, color-mix(in srgb, var(--_a) 14%, transparent), transparent 56%),
+      var(--_card) !important;
     box-shadow: 0 14px 36px rgba(15,23,42,0.06) !important;
   }
   .la-ab-s03-top {
@@ -1775,9 +1806,9 @@ HTML;
     font-size: 12px !important;
     font-weight: 700 !important;
     line-height: 1.35 !important;
-    color: var(--accent, #8ee31f) !important;
-    background: color-mix(in srgb, var(--accent, #8ee31f) 14%, transparent) !important;
-    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 32%, transparent) !important;
+    color: var(--_a) !important;
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 32%, transparent) !important;
     margin-bottom: 12px !important;
   }
   .la-ab-s03-h2 {
@@ -1785,13 +1816,13 @@ HTML;
     font-size: clamp(1.5rem, 2.8vw, 2rem) !important;
     font-weight: 800 !important;
     line-height: 1.3 !important;
-    color: var(--text, #f8fafc) !important;
+    color: var(--_txt) !important;
   }
   .la-ab-s03-sub {
     margin: 0 !important;
     font-size: 14.5px !important;
     line-height: 1.68 !important;
-    color: var(--muted, #94a69b) !important;
+    color: var(--_mut) !important;
   }
   .la-ab-s03-grid {
     display: grid !important;
@@ -1799,8 +1830,8 @@ HTML;
     gap: 16px !important;
   }
   .la-ab-s03-card {
-    background: color-mix(in srgb, var(--accent, #8ee31f) 4%, var(--surface, rgba(255,255,255,0.03))) !important;
-    border: 1px solid var(--stroke, rgba(255,255,255,0.12)) !important;
+    background: color-mix(in srgb, var(--_a) 4%, var(--_surf)) !important;
+    border: 1px solid var(--_str) !important;
     border-radius: 20px !important;
     padding: 24px 18px 22px !important;
     text-align: center !important;
@@ -1812,23 +1843,23 @@ HTML;
     transition: transform .16s ease, border-color .16s ease !important;
   }
   html.la-light .la-ab-s03-card {
-    background: var(--surface, #f8fafc) !important;
+    background: var(--_surf) !important;
   }
   .la-ab-s03-card:hover {
     transform: translateY(-3px) !important;
-    border-color: var(--accent, #8ee31f) !important;
+    border-color: var(--_a) !important;
   }
   .la-ab-s03-ico {
     width: 52px !important;
     height: 52px !important;
     border-radius: 50% !important;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent, #8ee31f) 24%, transparent), color-mix(in srgb, var(--accent2, #4ade80) 8%, transparent)) !important;
-    border: 1px solid color-mix(in srgb, var(--accent, #8ee31f) 42%, transparent) !important;
-    color: var(--accent, #8ee31f) !important;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--_a) 24%, transparent), color-mix(in srgb, var(--_a2) 8%, transparent)) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 42%, transparent) !important;
+    color: var(--_a) !important;
     display: grid !important;
     place-items: center !important;
     font-size: 22px !important;
-    box-shadow: 0 0 26px color-mix(in srgb, var(--accent, #8ee31f) 22%, transparent) !important;
+    box-shadow: 0 0 26px color-mix(in srgb, var(--_a) 22%, transparent) !important;
     flex-shrink: 0 !important;
   }
   .la-ab-s03-copy {
@@ -1839,13 +1870,13 @@ HTML;
     font-size: 16px !important;
     font-weight: 700 !important;
     line-height: 1.4 !important;
-    color: var(--text, #f8fafc) !important;
+    color: var(--_txt) !important;
   }
   .la-ab-s03-copy p {
     margin: 0 !important;
     font-size: 13.5px !important;
     line-height: 1.65 !important;
-    color: var(--muted, #94a69b) !important;
+    color: var(--_mut) !important;
   }
   @media (max-width: 960px) {
     .la-ab-s03-grid {

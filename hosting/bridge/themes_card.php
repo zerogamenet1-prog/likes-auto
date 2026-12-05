@@ -311,9 +311,9 @@ function la_patch_admin_themes(string $html): string {
         </div>
         <button class="la-btn la-btn-mini" type="submit" name="action" value="save">บันทึกการเลือกธีม</button>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px;">
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap:12px;">
         <?php foreach ($layouts as $hl): $isOn = ($active === $hl['id']); $sw = $hl['swatches']; ?>
-        <label style="display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:12px; border-radius:12px; cursor:pointer; border:2px solid <?= $isOn ? '#3b82f6' : 'rgba(148,163,184,0.22)' ?>; background:<?= $isOn ? 'rgba(59,130,246,0.12)' : 'rgba(15,23,42,0.45)' ?>;">
+        <label style="min-width:0; display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:12px; border-radius:12px; cursor:pointer; border:2px solid <?= $isOn ? '#3b82f6' : 'rgba(148,163,184,0.22)' ?>; background:<?= $isOn ? 'rgba(59,130,246,0.12)' : 'rgba(15,23,42,0.45)' ?>;">
           <div>
             <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
               <span style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700;">
@@ -423,44 +423,73 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
     <link href="<?= htmlspecialchars($sig['font_url']) ?>" rel="stylesheet">
     <?php endif; ?>
     <style>
-      .sig-page { background: <?= $sig['bg'] ?> !important; color: <?= $sig['text'] ?> !important; font-family: <?= $sig['font_family'] ?> !important; min-height: 100vh; padding: 28px 0 64px; }
-      .sig-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; gap: 34px; }
-      .sig-preview-bar { background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['accent'] ?>; border-radius: 14px; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+      .sig-page, .sig-page *, .sig-orig-sections, .sig-orig-sections * { box-sizing: border-box; }
+      .sig-page { background: <?= $sig['bg'] ?> !important; color: <?= $sig['text'] ?> !important; font-family: <?= $sig['font_family'] ?> !important; min-height: 100vh; padding: 28px 0 64px; max-width: 100vw; overflow-x: clip; }
+      .sig-wrap { max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; gap: 34px; }
+      .sig-preview-bar { background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['accent'] ?>; border-radius: 14px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
       .sig-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 30px; align-items: center; }
-      @media (max-width: 900px) { .sig-hero { grid-template-columns: 1fr; } }
-      .sig-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: <?= $sig['badge_bg'] ?>; color: <?= $sig['badge_text'] ?>; border: 1px solid <?= $sig['border'] ?>; margin-bottom: 14px; }
-      .sig-dot { width: 8px; height: 8px; border-radius: 50%; background: <?= $sig['accent'] ?>; display: inline-block; }
-      .sig-h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 800; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.025em; color: <?= $sig['text'] ?>; }
+      .sig-hero > * { min-width: 0; }
+      .sig-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: <?= $sig['badge_bg'] ?>; color: <?= $sig['badge_text'] ?>; border: 1px solid <?= $sig['border'] ?>; margin-bottom: 14px; max-width: 100%; flex-wrap: wrap; }
+      .sig-dot { width: 8px; height: 8px; border-radius: 50%; background: <?= $sig['accent'] ?>; display: inline-block; flex-shrink: 0; }
+      .sig-h1 { font-size: clamp(1.75rem, 4.2vw, 3.1rem); font-weight: 800; line-height: 1.15; margin: 0 0 14px; letter-spacing: -0.025em; color: <?= $sig['text'] ?>; word-break: break-word; }
       .sig-h1 span { color: <?= $sig['accent'] ?>; }
       .sig-lead { font-size: 15px; line-height: 1.65; color: <?= $sig['muted'] ?>; margin: 0 0 22px; max-width: 540px; }
-      .sig-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
-      .sig-btn-pri { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?> !important; border: none; cursor: pointer; }
-      .sig-btn-sec { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?> !important; border: 1px solid <?= $sig['border'] ?>; cursor: pointer; }
+      .sig-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+      .sig-btn-pri { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; min-height: 44px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?> !important; border: none; cursor: pointer; text-align: center; }
+      .sig-btn-sec { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 20px; min-height: 44px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?> !important; border: 1px solid <?= $sig['border'] ?>; cursor: pointer; text-align: center; }
       .sig-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-      .sig-stat { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 16px; padding: 14px; }
-      .sig-stat small { display: block; font-size: 12px; color: <?= $sig['muted'] ?>; }
+      .sig-stat { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 16px; padding: 14px; min-width: 0; }
+      .sig-stat small { display: block; font-size: 12px; color: <?= $sig['muted'] ?>; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .sig-stat strong { display: block; font-size: 18px; font-weight: 800; margin-top: 2px; color: <?= $sig['accent'] ?>; }
-      .sig-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 22px; padding: 22px; backdrop-filter: blur(14px); }
-      .sig-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 14px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; }
-      .sig-tab { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; background: transparent; color: <?= $sig['muted'] ?>; }
+      .sig-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 22px; padding: 22px; backdrop-filter: blur(14px); min-width: 0; }
+      .sig-tabs { display: inline-flex; flex-wrap: nowrap; gap: 6px; padding: 5px; border-radius: 14px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .sig-tabs::-webkit-scrollbar, .sig-filters::-webkit-scrollbar { display: none; }
+      .sig-tab { padding: 9px 14px; min-height: 38px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; background: transparent; color: <?= $sig['muted'] ?>; white-space: nowrap; flex-shrink: 0; }
       .sig-tab.is-on { background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?>; }
       .sig-hub-grid { display: grid; grid-template-columns: 1.4fr 1.1fr 0.9fr; gap: 16px; align-items: center; }
-      @media (max-width: 820px) { .sig-hub-grid { grid-template-columns: 1fr; } }
-      .sig-input { width: 100%; padding: 11px 14px; border-radius: 12px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; color: <?= $sig['text'] ?>; font-family: inherit; font-size: 13px; }
-      .sig-filters { display: flex; flex-wrap: wrap; gap: 8px; }
-      .sig-filter { padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid <?= $sig['border'] ?>; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?>; cursor: pointer; }
+      .sig-hub-grid > * { min-width: 0; }
+      .sig-input { width: 100%; padding: 11px 14px; min-height: 44px; border-radius: 12px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; color: <?= $sig['text'] ?>; font-family: inherit; font-size: 14px; }
+      .sig-filters { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; max-width: 100%; padding-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .sig-filter { padding: 8px 14px; min-height: 36px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid <?= $sig['border'] ?>; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?>; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
       .sig-filter.is-on { background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?>; border-color: transparent; }
       .sig-svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-      @media (max-width: 1024px) { .sig-svc-grid { grid-template-columns: repeat(2, 1fr); } }
-      @media (max-width: 560px) { .sig-svc-grid { grid-template-columns: 1fr; } }
-      .sig-svc-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+      .sig-svc-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; word-break: break-word; }
       .sig-eco { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-      @media (max-width: 900px) { .sig-eco { grid-template-columns: repeat(2, 1fr); } }
-      @media (max-width: 520px) { .sig-eco { grid-template-columns: 1fr; } }
       .sig-faq details { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
       .sig-faq summary { font-weight: 700; font-size: 14px; cursor: pointer; }
       .sig-faq p { margin: 8px 0 0; font-size: 13px; color: <?= $sig['muted'] ?>; line-height: 1.6; }
       .sig-hidden { display: none !important; }
+      @media (max-width: 1024px) {
+        .sig-svc-grid { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 900px) {
+        .sig-hero { grid-template-columns: 1fr; gap: 22px; }
+        .sig-eco { grid-template-columns: repeat(2, 1fr); }
+      }
+      @media (max-width: 820px) {
+        .sig-hub-grid { grid-template-columns: 1fr; gap: 14px; }
+      }
+      @media (max-width: 640px) {
+        .sig-page { padding: 16px 0 48px; }
+        .sig-wrap { padding: 0 14px; gap: 22px; }
+        .sig-card { padding: 16px; border-radius: 18px; }
+        .sig-h1 { font-size: clamp(1.6rem, 7vw, 2.2rem); }
+        .sig-lead { font-size: 14px; margin-bottom: 16px; }
+        .sig-tabs { width: 100%; }
+        .sig-input { font-size: 16px; }
+        .sig-stats { gap: 8px; }
+        .sig-stat { padding: 10px 8px; border-radius: 12px; }
+        .sig-stat small { font-size: 11px; }
+        .sig-stat strong { font-size: 15px; }
+        .sig-svc-grid { grid-template-columns: 1fr; gap: 12px; }
+        .sig-eco { grid-template-columns: 1fr; gap: 10px; }
+      }
+      @media (max-width: 480px) {
+        .sig-actions { flex-direction: column; }
+        .sig-actions .sig-btn-pri, .sig-actions .sig-btn-sec { width: 100%; }
+        .sig-preview-bar { font-size: 12px; padding: 10px 12px; }
+        .sig-preview-bar a { flex: 1; text-align: center; }
+      }
     </style>
 
     <main class="sig-page">
@@ -654,6 +683,7 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
       }
       if (svcSel && qtyInp) { svcSel.addEventListener('change', recalc); qtyInp.addEventListener('input', recalc); recalc(); }
       var filters = document.querySelectorAll('#sigSvcFilters .sig-filter'), grid = document.getElementById('sigSvcGrid');
+      function esc(s){ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
       filters.forEach(function(btn){
         btn.addEventListener('click', function(){
           filters.forEach(function(b){ b.classList.remove('is-on'); });
@@ -665,8 +695,9 @@ function la_patch_home_signature(string $html, string $layoutId, bool $isPreview
               var items = (data && data.items) || [];
               if (!items.length || !grid) return;
               grid.innerHTML = items.map(function(it){
-                var badge = (it.bits && it.bits[0]) ? it.bits[0] : (it.platform || 'SMM');
-                return '<div class="sig-svc-card"><div style="display:flex; justify-content:space-between; font-size:12px;"><span style="padding:3px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;">' + badge + '</span><span style="color:<?= $sig['muted'] ?>;">#' + it.id + '</span></div><div style="font-weight:700; font-size:13.5px; line-height:1.4;">' + (it.name_short || it.name || '') + '</div><div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;"><strong style="font-size:17px; color:<?= $sig['accent'] ?>;">฿' + Number(it.rate || 0).toFixed(2) + ' <small style="font-size:11px; color:<?= $sig['muted'] ?>; font-weight:400;">/1K</small></strong><a href="/neworder?sid=' + it.id + '" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a></div></div>';
+                var badge = esc((it.bits && it.bits[0]) ? it.bits[0] : (it.platform || 'SMM'));
+                var nm = esc(it.name_short || it.name || '');
+                return '<div class="sig-svc-card"><div style="display:flex; justify-content:space-between; font-size:12px;"><span style="padding:3px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;">' + badge + '</span><span style="color:<?= $sig['muted'] ?>;">#' + parseInt(it.id, 10) + '</span></div><div style="font-weight:700; font-size:13.5px; line-height:1.4;">' + nm + '</div><div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;"><strong style="font-size:17px; color:<?= $sig['accent'] ?>;">฿' + Number(it.rate || 0).toFixed(2) + ' <small style="font-size:11px; color:<?= $sig['muted'] ?>; font-weight:400;">/1K</small></strong><a href="/neworder?sid=' + parseInt(it.id, 10) + '" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a></div></div>';
               }).join('');
             }).catch(function(){});
         });
@@ -753,6 +784,34 @@ function la_inject_global_signature_theme(string $html, string $layoutId): strin
     background-attachment: fixed !important;
     color: {$sig['text']} !important;
     font-family: {$sig['font_family']} !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+  @media (max-width: 768px) {
+    /* Prevent iOS Safari fixed-background zoom glitch & guarantee 100% mobile fit */
+    html, body, body.la-theme, body.la-dash, .la-dash-main, .la-dash-body {
+      background-attachment: scroll !important;
+    }
+    .la-wrap, .sig-orig-sections .la-wrap {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+      max-width: 100% !important;
+    }
+    .la-table-wrap, table {
+      max-width: 100% !important;
+    }
+    header.la-header .la-header-inner {
+      padding-left: 12px !important;
+      padding-right: 12px !important;
+      gap: 8px !important;
+    }
+    footer.la-footer .la-foot-shell {
+      padding-left: 14px !important;
+      padding-right: 14px !important;
+    }
+    input.la-input, select.la-input, textarea.la-input {
+      font-size: 16px !important;
+    }
   }
 
   /* ── HEADER / NAVBAR / DASHBOARD TOPBAR / MOBILE DRAWER ── */

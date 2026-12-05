@@ -1239,12 +1239,43 @@ if ($code === 200 && strpos($path, '/admin/tickets') === 0 && stripos($respBody,
     }
 }
 
+// ── Admin Appearance Themes Save Interceptor (11 Homepage Layouts) ──
+if ($method === 'POST' && $path === '/admin/appearance/themes' && isset($_POST['home_layout'])) {
+    $themesFile = __DIR__ . '/themes_card.php';
+    if (is_file($themesFile)) {
+        require_once $themesFile;
+        la_save_home_layout((string)$_POST['home_layout']);
+    }
+}
+
 // ── Admin Payments Modern Desk & Slip Inspector Transform ──
 if ($code === 200 && strpos($path, '/admin/payments') === 0 && stripos($respBody, 'pm-desk-wrap') === false) {
     $patchFile = __DIR__ . '/payments_card.php';
     if (is_file($patchFile)) {
         require_once $patchFile;
         $respBody = la_patch_admin_payments($respBody);
+    }
+}
+
+// ── Admin Appearance Themes 11-Layout Selector Transform ──
+if ($code === 200 && $path === '/admin/appearance/themes') {
+    $themesFile = __DIR__ . '/themes_card.php';
+    if (is_file($themesFile)) {
+        require_once $themesFile;
+        $respBody = la_patch_admin_themes($respBody);
+    }
+}
+
+// ── Homepage 10 Signature Editions Renderer (keeps Classic untouched) ──
+if ($code === 200 && ($path === '/' || $path === '')) {
+    $themesFile = __DIR__ . '/themes_card.php';
+    if (is_file($themesFile)) {
+        require_once $themesFile;
+        $previewLid = trim((string)($_GET['preview_layout'] ?? ''));
+        $targetLid = ($previewLid !== '') ? strtolower($previewLid) : la_get_home_layout();
+        if ($targetLid !== 'classic') {
+            $respBody = la_patch_home_signature($respBody, $targetLid, $previewLid !== '');
+        }
     }
 }
 

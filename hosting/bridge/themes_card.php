@@ -1,0 +1,660 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Likes Auto — 11-Theme Homepage Switcher (Classic + 10 Signature Editions)
+ * Runs directly on Visperhost PHP Bridge (la.php) with zero Render redeploy needed.
+ */
+
+function la_home_layouts(): array {
+    return [
+        'classic' => [
+            'id' => 'classic',
+            'code' => 'CLASSIC',
+            'label' => 'ธีมเดิมปัจจุบัน (Classic Likes Auto)',
+            'hint' => 'คงรูปแบบหน้าแรกเดิมที่ใช้งานอยู่ปัจจุบันไว้ครบทุกส่วน',
+            'font_label' => 'ฟอนต์ระบบเดิม',
+            'font_family' => '',
+            'font_url' => '',
+            'swatches' => ['#080614', '#8ee31f', '#a855f7', '#38bdf8'],
+            'is_light' => false,
+        ],
+        'ed01' => [
+            'id' => 'ed01',
+            'code' => 'EDITION 01',
+            'label' => 'Quantum Liquid Glass (ควอนตัมกระจกเหลว)',
+            'hint' => 'น้ำเงินไพลินลึก + กระจกเหลวโปร่งแสง + ฟังก์ชัน 3-in-1 ครบชุด',
+            'font_label' => 'Prompt + Space Grotesk',
+            'font_family' => "'Prompt', 'Space Grotesk', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap',
+            'swatches' => ['#040b1a', '#0f2140', '#38bdf8', '#a78bfa'],
+            'bg' => 'radial-gradient(circle at 12% 10%, rgba(56,189,248,.22), transparent 38%), radial-gradient(circle at 88% 18%, rgba(167,139,250,.22), transparent 40%), #040b1a',
+            'card' => 'rgba(15,29,58,.72)',
+            'card2' => 'rgba(9,18,38,.88)',
+            'border' => 'rgba(148,163,184,.24)',
+            'text' => '#f8fafc',
+            'muted' => '#94a3b8',
+            'accent' => '#38bdf8',
+            'accent2' => '#a78bfa',
+            'btn_bg' => 'linear-gradient(90deg,#0ea5e9,#8b5cf6)',
+            'btn_text' => '#ffffff',
+            'badge_bg' => 'rgba(56,189,248,.16)',
+            'badge_text' => '#7dd3fc',
+            'is_light' => false,
+        ],
+        'ed02' => [
+            'id' => 'ed02',
+            'code' => 'EDITION 02',
+            'label' => 'Cyber-Tokyo Neon HUD (ไซเบอร์โตเกียว)',
+            'hint' => 'ชมพูเลเซอร์ตัดฟ้าไซอัน กรอบ HUD เหลี่ยมคม ล้ำอนาคต',
+            'font_label' => 'Chakra Petch + Orbitron',
+            'font_family' => "'Chakra Petch', 'Orbitron', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Orbitron:wght@700;800&display=swap',
+            'swatches' => ['#07030f', '#140926', '#ff2a85', '#00f0ff'],
+            'bg' => 'radial-gradient(circle at 85% 5%, rgba(255,42,133,.26), transparent 36%), radial-gradient(circle at 10% 30%, rgba(0,240,255,.18), transparent 38%), #07030f',
+            'card' => 'rgba(20,9,38,.86)',
+            'card2' => 'rgba(11,5,22,.94)',
+            'border' => 'rgba(0,240,255,.32)',
+            'text' => '#ffffff',
+            'muted' => '#c4b5fd',
+            'accent' => '#00f0ff',
+            'accent2' => '#ff2a85',
+            'btn_bg' => 'linear-gradient(90deg,#ff2a85,#00f0ff)',
+            'btn_text' => '#07030f',
+            'badge_bg' => 'rgba(255,42,133,.18)',
+            'badge_text' => '#ff7eb6',
+            'is_light' => false,
+        ],
+        'ed03' => [
+            'id' => 'ed03',
+            'code' => 'EDITION 03',
+            'label' => 'Swiss Ivory & Cobalt (สวิสโมเดิร์น)',
+            'hint' => 'ขาวงาช้างตัดน้ำเงินโคบอลต์ สว่างคลีน น่าเชื่อถือระดับแบรนด์ใหญ่',
+            'font_label' => 'Anuphan + Inter',
+            'font_family' => "'Anuphan', 'Inter', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Inter:wght@600;800&display=swap',
+            'swatches' => ['#f6f4ef', '#ffffff', '#0047ff', '#111111'],
+            'bg' => '#f6f4ef',
+            'card' => '#ffffff',
+            'card2' => '#efede6',
+            'border' => '#dcd8cd',
+            'text' => '#111111',
+            'muted' => '#57534e',
+            'accent' => '#0047ff',
+            'accent2' => '#0ea5e9',
+            'btn_bg' => '#0047ff',
+            'btn_text' => '#ffffff',
+            'badge_bg' => 'rgba(0,71,255,.10)',
+            'badge_text' => '#0047ff',
+            'is_light' => true,
+        ],
+        'ed04' => [
+            'id' => 'ed04',
+            'code' => 'EDITION 04',
+            'label' => 'Royal Emerald & Gold (มรกต-ทอง VIP)',
+            'hint' => 'เขียวมรกตกำมะหยี่ตัดทองแชมเปญ หรูหราระดับพรีเมียม',
+            'font_label' => 'Noto Serif Thai + Playfair',
+            'font_family' => "'Noto Serif Thai', 'Playfair Display', serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Noto+Serif+Thai:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap',
+            'swatches' => ['#031b16', '#072b23', '#e6c373', '#fef3c7'],
+            'bg' => 'radial-gradient(ellipse at top, rgba(230,195,115,.16), transparent 50%), #031b16',
+            'card' => '#072b23',
+            'card2' => '#04211b',
+            'border' => 'rgba(230,195,115,.30)',
+            'text' => '#fefce8',
+            'muted' => '#a7c4bc',
+            'accent' => '#e6c373',
+            'accent2' => '#34d399',
+            'btn_bg' => 'linear-gradient(135deg,#f3d991,#c59738)',
+            'btn_text' => '#031b16',
+            'badge_bg' => 'rgba(230,195,115,.15)',
+            'badge_text' => '#f3d991',
+            'is_light' => false,
+        ],
+        'ed05' => [
+            'id' => 'ed05',
+            'code' => 'EDITION 05',
+            'label' => 'Solar Eclipse Obsidian (ดำ-ส้มเพลิง 3D)',
+            'hint' => 'ดำภูเขาไฟตัดแสงสุริยุปราคาสีส้ม-อำพัน ทรงพลังสายครีเอเตอร์',
+            'font_label' => 'Kanit + Syne',
+            'font_family' => "'Kanit', 'Syne', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700;800&family=Syne:wght@700;800&display=swap',
+            'swatches' => ['#0a0705', '#17110d', '#ff5e00', '#ffb703'],
+            'bg' => 'radial-gradient(circle at 50% -5%, rgba(255,94,0,.35), transparent 46%), #0a0705',
+            'card' => '#17110d',
+            'card2' => '#100c09',
+            'border' => 'rgba(255,138,0,.28)',
+            'text' => '#fff7ed',
+            'muted' => '#c2a895',
+            'accent' => '#ff6d00',
+            'accent2' => '#ffb703',
+            'btn_bg' => 'linear-gradient(90deg,#ff5e00,#ffb703)',
+            'btn_text' => '#0a0705',
+            'badge_bg' => 'rgba(255,94,0,.18)',
+            'badge_text' => '#fdba74',
+            'is_light' => false,
+        ],
+        'ed06' => [
+            'id' => 'ed06',
+            'code' => 'EDITION 06',
+            'label' => 'Arctic Spatial Pearl (เพิร์ลสว่าง visionOS)',
+            'hint' => 'สว่างโปร่งแสงสไตล์ visionOS โทนเพิร์ล-ฟ้าไอซ์บลู สบายตา',
+            'font_label' => 'Sora + Noto Sans Thai',
+            'font_family' => "'Noto Sans Thai', 'Sora', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Sora:wght@600;800&display=swap',
+            'swatches' => ['#eaf2fb', '#ffffff', '#2563eb', '#06b6d4'],
+            'bg' => 'linear-gradient(155deg,#e2eefc 0%,#f8fbff 50%,#e0f7fa 100%)',
+            'card' => 'rgba(255,255,255,.86)',
+            'card2' => 'rgba(255,255,255,.96)',
+            'border' => 'rgba(37,99,235,.18)',
+            'text' => '#0f172a',
+            'muted' => '#475569',
+            'accent' => '#2563eb',
+            'accent2' => '#0891b2',
+            'btn_bg' => 'linear-gradient(90deg,#2563eb,#06b6d4)',
+            'btn_text' => '#ffffff',
+            'badge_bg' => 'rgba(37,99,235,.10)',
+            'badge_text' => '#1d4ed8',
+            'is_light' => true,
+        ],
+        'ed07' => [
+            'id' => 'ed07',
+            'code' => 'EDITION 07',
+            'label' => 'Cosmic Nebula AI (เนบิวลาอวกาศ)',
+            'hint' => 'อวกาศสีม่วงครามตัดแสงชมพูเนบิวลา ลุค AI ออโตเมชันล้ำสมัย',
+            'font_label' => 'Bai Jamjuree + Outfit',
+            'font_family' => "'Bai Jamjuree', 'Outfit', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;600;700&family=Outfit:wght@600;800&display=swap',
+            'swatches' => ['#080418', '#140d30', '#8b5cf6', '#ec4899'],
+            'bg' => 'radial-gradient(circle at 20% 0%, rgba(139,92,246,.32), transparent 45%), radial-gradient(circle at 80% 40%, rgba(236,72,153,.20), transparent 40%), #080418',
+            'card' => 'rgba(20,13,48,.84)',
+            'card2' => 'rgba(12,8,30,.94)',
+            'border' => 'rgba(167,139,250,.28)',
+            'text' => '#f5f3ff',
+            'muted' => '#c4b5fd',
+            'accent' => '#a855f7',
+            'accent2' => '#ec4899',
+            'btn_bg' => 'linear-gradient(90deg,#8b5cf6,#ec4899)',
+            'btn_text' => '#ffffff',
+            'badge_bg' => 'rgba(139,92,246,.20)',
+            'badge_text' => '#ddd6fe',
+            'is_light' => false,
+        ],
+        'ed08' => [
+            'id' => 'ed08',
+            'code' => 'EDITION 08',
+            'label' => 'Carbon Titanium Volt (คาร์บอน-โวลต์)',
+            'hint' => 'เทาคาร์บอนด้านตัดเขียวโวลต์ (#c8ff00) สปอร์ตดุดันสายความเร็ว',
+            'font_label' => 'IBM Plex Sans Thai + Space Grotesk',
+            'font_family' => "'IBM Plex Sans Thai', 'Space Grotesk', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap',
+            'swatches' => ['#0d0f12', '#161a20', '#c8ff00', '#ffffff'],
+            'bg' => '#0d0f12',
+            'card' => '#161a20',
+            'card2' => '#101318',
+            'border' => '#2a303b',
+            'text' => '#f3f4f6',
+            'muted' => '#9ca3af',
+            'accent' => '#c8ff00',
+            'accent2' => '#38bdf8',
+            'btn_bg' => '#c8ff00',
+            'btn_text' => '#0d0f12',
+            'badge_bg' => 'rgba(200,255,0,.14)',
+            'badge_text' => '#c8ff00',
+            'is_light' => false,
+        ],
+        'ed09' => [
+            'id' => 'ed09',
+            'code' => 'EDITION 09',
+            'label' => 'Sakura Rose Quartz (โรสควอตซ์)',
+            'hint' => 'ชมพูโรสควอตซ์ตัดพลัมเข้ม หรูละมุนสายบิวตี้ แฟชั่น และร้านค้า',
+            'font_label' => 'Mitr + Plus Jakarta Sans',
+            'font_family' => "'Mitr', 'Plus Jakarta Sans', sans-serif",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;800&display=swap',
+            'swatches' => ['#fff5f8', '#ffffff', '#e11d48', '#3b0724'],
+            'bg' => 'linear-gradient(180deg,#fff5f8 0%,#ffffff 60%,#fdf2f8 100%)',
+            'card' => '#ffffff',
+            'card2' => '#fff1f5',
+            'border' => '#fbcfe8',
+            'text' => '#3b0724',
+            'muted' => '#831843',
+            'accent' => '#e11d48',
+            'accent2' => '#db2777',
+            'btn_bg' => 'linear-gradient(90deg,#e11d48,#db2777)',
+            'btn_text' => '#ffffff',
+            'badge_bg' => '#ffe4e6',
+            'badge_text' => '#be123c',
+            'is_light' => true,
+        ],
+        'ed10' => [
+            'id' => 'ed10',
+            'code' => 'EDITION 10',
+            'label' => 'Bio-Luminescent Matrix (เขียวอควาเรืองแสง)',
+            'hint' => 'ดำมรกตลึกตัดเขียวนีออนอควา (#00ffc8) ลุคห้องแล็บอนาคต',
+            'font_label' => 'IBM Plex Sans Thai + JetBrains Mono',
+            'font_family' => "'IBM Plex Sans Thai', 'JetBrains Mono', monospace",
+            'font_url' => 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=JetBrains+Mono:wght@600;700&display=swap',
+            'swatches' => ['#02100e', '#071f1b', '#00ffc8', '#38bdf8'],
+            'bg' => 'radial-gradient(circle at 80% 0%, rgba(0,255,200,.18), transparent 42%), #02100e',
+            'card' => '#071f1b',
+            'card2' => '#041613',
+            'border' => 'rgba(0,255,200,.25)',
+            'text' => '#ecfdf5',
+            'muted' => '#6ee7b7',
+            'accent' => '#00ffc8',
+            'accent2' => '#38bdf8',
+            'btn_bg' => '#00ffc8',
+            'btn_text' => '#02100e',
+            'badge_bg' => 'rgba(0,255,200,.14)',
+            'badge_text' => '#00ffc8',
+            'is_light' => false,
+        ],
+    ];
+}
+
+function la_get_home_layout(): string {
+    $layouts = la_home_layouts();
+    $jsonFile = __DIR__ . '/home_layout.json';
+    if (is_file($jsonFile)) {
+        $data = json_decode((string)@file_get_contents($jsonFile), true);
+        $val = strtolower(trim((string)($data['home_layout'] ?? '')));
+        if ($val !== '' && isset($layouts[$val])) {
+            return $val;
+        }
+    }
+    return 'classic';
+}
+
+function la_save_home_layout(string $layoutId): string {
+    $layouts = la_home_layouts();
+    $clean = strtolower(trim($layoutId));
+    if (!isset($layouts[$clean])) {
+        $clean = 'classic';
+    }
+    @file_put_contents(
+        __DIR__ . '/home_layout.json',
+        json_encode(['home_layout' => $clean, 'updated_at' => date('c')], JSON_PRETTY_PRINT)
+    );
+    $dbPaths = [
+        __DIR__ . '/.la-db-restore-latest.db',
+        __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db',
+    ];
+    foreach ($dbPaths as $p) {
+        if (is_file($p) && class_exists('SQLite3')) {
+            try {
+                $db = new SQLite3($p, SQLITE3_OPEN_READWRITE);
+                $db->busyTimeout(5000);
+                $st = $db->prepare("INSERT INTO settings(key,value) VALUES('home_layout',:v) ON CONFLICT(key) DO UPDATE SET value=excluded.value");
+                $st->bindValue(':v', $clean, SQLITE3_TEXT);
+                @$st->execute();
+                $db->close();
+            } catch (\Throwable $e) {}
+        }
+    }
+    return $clean;
+}
+
+function la_patch_admin_themes(string $html): string {
+    if (stripos($html, 'name="home_layout"') !== false) {
+        return $html;
+    }
+    $layouts = la_home_layouts();
+    $active = la_get_home_layout();
+
+    ob_start();
+    ?>
+    <section class="adm-card" style="margin-bottom:20px; padding:18px;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0 0 4px; font-size:16px;">✨ เลือกรูปแบบหน้าแรก (ธีมเดิม + 10 Signature Editions ใหม่)</h3>
+          <p class="adm-muted" style="margin:0; font-size:12.5px;">สลับได้ทันทีตลอดเวลา และยังคงธีมเดิมปัจจุบันไว้ให้เลือกกลับได้เสมอ กด "ดูตัวอย่าง" เพื่อชมก่อนบันทึก</p>
+        </div>
+        <button class="la-btn la-btn-mini" type="submit" name="action" value="save">บันทึกการเลือกธีม</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:12px;">
+        <?php foreach ($layouts as $hl): $isOn = ($active === $hl['id']); $sw = $hl['swatches']; ?>
+        <label style="display:flex; flex-direction:column; justify-content:space-between; gap:8px; padding:12px; border-radius:12px; cursor:pointer; border:2px solid <?= $isOn ? '#3b82f6' : 'rgba(148,163,184,0.22)' ?>; background:<?= $isOn ? 'rgba(59,130,246,0.12)' : 'rgba(15,23,42,0.45)' ?>;">
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+              <span style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700;">
+                <input type="radio" name="home_layout" value="<?= htmlspecialchars($hl['id']) ?>" <?= $isOn ? 'checked' : '' ?>>
+                <span style="padding:2px 8px; border-radius:999px; background:rgba(59,130,246,0.18); color:#93c5fd;"><?= htmlspecialchars($hl['code']) ?></span>
+              </span>
+              <span style="display:inline-flex; gap:4px;">
+                <?php foreach ($sw as $hex): ?>
+                <span style="width:12px; height:12px; border-radius:50%; background:<?= htmlspecialchars($hex) ?>; border:1px solid rgba(255,255,255,0.25);"></span>
+                <?php endforeach; ?>
+              </span>
+            </div>
+            <div style="height:26px; border-radius:8px; margin-bottom:8px; background:linear-gradient(120deg, <?= htmlspecialchars($sw[0]) ?> 0%, <?= htmlspecialchars($sw[2]) ?> 60%, <?= htmlspecialchars($sw[3]) ?> 100%);"></div>
+            <div style="font-weight:700; font-size:13px; margin-bottom:3px;"><?= htmlspecialchars($hl['label']) ?></div>
+            <div style="font-size:11.5px; opacity:0.8; line-height:1.45;"><?= htmlspecialchars($hl['hint']) ?></div>
+            <div style="font-size:11px; opacity:0.65; margin-top:4px;">Aa <?= htmlspecialchars($hl['font_label']) ?></div>
+          </div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px solid rgba(148,163,184,0.15);">
+            <span style="font-size:11px; font-weight:700; color:<?= $isOn ? '#4ade80' : '#94a3b8' ?>;"><?= $isOn ? '● กำลังใช้งาน' : 'คลิกเพื่อเลือก' ?></span>
+            <a href="/?preview_layout=<?= urlencode($hl['id']) ?>" target="_blank" rel="noopener" class="la-btn la-btn-mini la-btn-ghost" onclick="event.stopPropagation();" style="padding:4px 10px; font-size:11px;">ดูตัวอย่าง ↗</a>
+          </div>
+        </label>
+        <?php endforeach; ?>
+      </div>
+    </section>
+    <?php
+    $inject = ob_get_clean();
+
+    $anchor = '<label class="theme-switch-row">';
+    $pos = strpos($html, $anchor);
+    if ($pos !== false) {
+        return substr($html, 0, $pos) . $inject . "\n" . substr($html, $pos);
+    }
+    return $html;
+}
+
+function la_patch_home_signature(string $html, string $layoutId, bool $isPreview = false): string {
+    $layouts = la_home_layouts();
+    if ($layoutId === 'classic' || !isset($layouts[$layoutId])) {
+        return $html;
+    }
+    $sig = $layouts[$layoutId];
+
+    // Fetch live verified services & stats from Visperhost SQLite
+    $services = [];
+    $statsClients = 98;
+    $statsServices = 5592;
+    $dbFile = is_file(__DIR__ . '/.la-db-restore-latest.db')
+        ? __DIR__ . '/.la-db-restore-latest.db'
+        : __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db';
+    if (is_file($dbFile) && class_exists('SQLite3')) {
+        try {
+            $db = new SQLite3($dbFile, SQLITE3_OPEN_READONLY);
+            $statsClients = (int)(@$db->querySingle('SELECT COUNT(*) FROM clients') ?: 98);
+            $statsServices = (int)(@$db->querySingle("SELECT COUNT(*) FROM services WHERE status='active'") ?: 5592);
+            $res = @$db->query("
+                SELECT s.id, s.platform, s.name, s.rate
+                FROM services s
+                LEFT JOIN (
+                    SELECT service_id,
+                           SUM(CASE WHEN LOWER(IFNULL(status,'')) = 'completed' THEN 1 ELSE 0 END) AS ok_n,
+                           SUM(CASE WHEN LOWER(IFNULL(status,'')) IN ('canceled','cancelled','refunded') THEN 1 ELSE 0 END) AS can_n
+                    FROM orders WHERE service_id IS NOT NULL GROUP BY service_id
+                ) os ON os.service_id = s.id
+                WHERE s.status = 'active'
+                  AND UPPER(IFNULL(s.name,'')) NOT LIKE '%HIGH DROP%'
+                  AND UPPER(IFNULL(s.name,'')) NOT LIKE '%HUGE DROP%'
+                  AND UPPER(IFNULL(s.name,'')) NOT LIKE '%PRANK%'
+                  AND s.platform IN ('TikTok','Instagram','Facebook','YouTube','Twitter / X')
+                ORDER BY CASE WHEN COALESCE(os.ok_n,0) > 0 AND COALESCE(os.can_n,0) = 0 THEN 0 ELSE 1 END ASC, s.rate ASC
+                LIMIT 8
+            ");
+            if ($res) {
+                while ($r = $res->fetchArray(SQLITE3_ASSOC)) {
+                    $services[] = $r;
+                }
+            }
+            $db->close();
+        } catch (\Throwable $e) {}
+    }
+
+    $svgSurface = $sig['is_light'] ? '#ffffff' : '#0b1120';
+    $svgSub = $sig['is_light'] ? '#f1f5f9' : 'rgba(255,255,255,0.06)';
+    $svgStroke = $sig['is_light'] ? '#e2e8f0' : 'rgba(255,255,255,0.14)';
+
+    ob_start();
+    ?>
+    <?php if (!empty($sig['font_url'])): ?>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="<?= htmlspecialchars($sig['font_url']) ?>" rel="stylesheet">
+    <?php endif; ?>
+    <style>
+      .sig-page { background: <?= $sig['bg'] ?> !important; color: <?= $sig['text'] ?> !important; font-family: <?= $sig['font_family'] ?> !important; min-height: 100vh; padding: 28px 0 64px; }
+      .sig-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: flex; flex-direction: column; gap: 34px; }
+      .sig-preview-bar { background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['accent'] ?>; border-radius: 14px; padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; }
+      .sig-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 30px; align-items: center; }
+      @media (max-width: 900px) { .sig-hero { grid-template-columns: 1fr; } }
+      .sig-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; background: <?= $sig['badge_bg'] ?>; color: <?= $sig['badge_text'] ?>; border: 1px solid <?= $sig['border'] ?>; margin-bottom: 14px; }
+      .sig-dot { width: 8px; height: 8px; border-radius: 50%; background: <?= $sig['accent'] ?>; display: inline-block; }
+      .sig-h1 { font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 800; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.025em; color: <?= $sig['text'] ?>; }
+      .sig-h1 span { color: <?= $sig['accent'] ?>; }
+      .sig-lead { font-size: 15px; line-height: 1.65; color: <?= $sig['muted'] ?>; margin: 0 0 22px; max-width: 540px; }
+      .sig-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+      .sig-btn-pri { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?> !important; border: none; cursor: pointer; }
+      .sig-btn-sec { display: inline-flex; align-items: center; gap: 8px; padding: 13px 20px; border-radius: 14px; font-weight: 700; font-size: 14px; text-decoration: none; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?> !important; border: 1px solid <?= $sig['border'] ?>; cursor: pointer; }
+      .sig-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      .sig-stat { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 16px; padding: 14px; }
+      .sig-stat small { display: block; font-size: 12px; color: <?= $sig['muted'] ?>; }
+      .sig-stat strong { display: block; font-size: 18px; font-weight: 800; margin-top: 2px; color: <?= $sig['accent'] ?>; }
+      .sig-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 22px; padding: 22px; backdrop-filter: blur(14px); }
+      .sig-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 14px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; }
+      .sig-tab { padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; border: none; cursor: pointer; background: transparent; color: <?= $sig['muted'] ?>; }
+      .sig-tab.is-on { background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?>; }
+      .sig-hub-grid { display: grid; grid-template-columns: 1.4fr 1.1fr 0.9fr; gap: 16px; align-items: center; }
+      @media (max-width: 820px) { .sig-hub-grid { grid-template-columns: 1fr; } }
+      .sig-input { width: 100%; padding: 11px 14px; border-radius: 12px; background: <?= $sig['card2'] ?>; border: 1px solid <?= $sig['border'] ?>; color: <?= $sig['text'] ?>; font-family: inherit; font-size: 13px; }
+      .sig-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+      .sig-filter { padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid <?= $sig['border'] ?>; background: <?= $sig['card'] ?>; color: <?= $sig['text'] ?>; cursor: pointer; }
+      .sig-filter.is-on { background: <?= $sig['btn_bg'] ?>; color: <?= $sig['btn_text'] ?>; border-color: transparent; }
+      .sig-svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      @media (max-width: 1024px) { .sig-svc-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 560px) { .sig-svc-grid { grid-template-columns: 1fr; } }
+      .sig-svc-card { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+      .sig-eco { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      @media (max-width: 900px) { .sig-eco { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 520px) { .sig-eco { grid-template-columns: 1fr; } }
+      .sig-faq details { background: <?= $sig['card'] ?>; border: 1px solid <?= $sig['border'] ?>; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+      .sig-faq summary { font-weight: 700; font-size: 14px; cursor: pointer; }
+      .sig-faq p { margin: 8px 0 0; font-size: 13px; color: <?= $sig['muted'] ?>; line-height: 1.6; }
+      .sig-hidden { display: none !important; }
+    </style>
+
+    <main class="sig-page">
+      <div class="sig-wrap">
+        <?php if ($isPreview): ?>
+        <div class="sig-preview-bar">
+          <div><strong>โหมดดูตัวอย่างธีม:</strong> <?= htmlspecialchars($sig['code']) ?> — <?= htmlspecialchars($sig['label']) ?> (<?= htmlspecialchars($sig['font_label']) ?>)</div>
+          <div style="display:flex; gap:10px;">
+            <a class="sig-btn-sec" style="padding:7px 14px; font-size:12px;" href="/admin/appearance/themes">← กลับไปหน้าเลือกธีมแอดมิน</a>
+            <a class="sig-btn-pri" style="padding:7px 14px; font-size:12px;" href="/">ดูธีมที่ใช้งานจริง</a>
+          </div>
+        </div>
+        <?php endif; ?>
+
+        <section class="sig-hero">
+          <div>
+            <div class="sig-badge"><span class="sig-dot"></span> ระบบออโต้ 24 ชม. · คัดเฉพาะบริการใช้ได้จริง <?= number_format($statsServices) ?> รายการ</div>
+            <h1 class="sig-h1">ปั้นยอดวิว ไลก์ ผู้ติดตาม<br><span>เห็นผลจริง ออโต้ใน 10 วิ</span></h1>
+            <p class="sig-lead">แพลตฟอร์มเพิ่มยอดโซเชียลครบวงจรสำหรับครีเอเตอร์ ร้านค้า และตัวแทน API เติมเงินสแกน QR PromptPay เข้ากระเป๋าใน 5 วินาที ไม่ขอรหัสผ่าน พร้อมคืนเงินอัตโนมัติ</p>
+            <div class="sig-actions">
+              <a class="sig-btn-pri" href="/google-login">เข้าสู่ระบบด้วย Google ทันที →</a>
+              <a class="sig-btn-sec" href="/signin">เข้าสู่ระบบ</a>
+              <a class="sig-btn-sec" href="/services">ดูราคาทั้งหมด</a>
+            </div>
+            <div class="sig-stats">
+              <div class="sig-stat"><small>เริ่มต้น / 1,000</small><strong>฿1.31</strong></div>
+              <div class="sig-stat"><small>ตรวจสลิป QR</small><strong>5 วินาที</strong></div>
+              <div class="sig-stat"><small>สมาชิกใช้งาน</small><strong><?= number_format($statsClients) ?>+</strong></div>
+            </div>
+          </div>
+
+          <div>
+            <svg viewBox="0 0 460 285" style="width:100%; height:auto; display:block; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.22));" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sigGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="<?= $sig['accent'] ?>" stop-opacity="0.35"/><stop offset="100%" stop-color="<?= $sig['accent2'] ?>" stop-opacity="0.06"/></linearGradient>
+                <linearGradient id="sigLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="<?= $sig['accent'] ?>"/><stop offset="100%" stop-color="<?= $sig['accent2'] ?>"/></linearGradient>
+                <linearGradient id="sigArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="<?= $sig['accent'] ?>" stop-opacity="0.36"/><stop offset="100%" stop-color="<?= $sig['accent'] ?>" stop-opacity="0.0"/></linearGradient>
+              </defs>
+              <rect x="6" y="6" width="448" height="273" rx="22" fill="<?= $svgSurface ?>" stroke="<?= $svgStroke ?>" stroke-width="1.5"/>
+              <circle cx="385" cy="52" r="78" fill="url(#sigGlow)"/>
+              <circle cx="30" cy="32" r="5" fill="#ef4444"/><circle cx="46" cy="32" r="5" fill="#f59e0b"/><circle cx="62" cy="32" r="5" fill="#22c55e"/>
+              <rect x="86" y="23" width="160" height="18" rx="9" fill="<?= $svgSub ?>"/>
+              <text x="100" y="36" fill="<?= $sig['muted'] ?>" font-size="10" font-weight="600">REAL-TIME GROWTH ENGINE</text>
+              <rect x="350" y="21" width="86" height="22" rx="11" fill="<?= $sig['badge_bg'] ?>"/>
+              <text x="364" y="36" fill="<?= $sig['accent'] ?>" font-size="10" font-weight="700">● 24/7 AUTO</text>
+              <path d="M 28 214 C 80 208, 110 176, 160 166 C 210 156, 245 112, 300 96 C 345 83, 385 68, 428 56 L 428 218 L 28 218 Z" fill="url(#sigArea)"/>
+              <path d="M 28 214 C 80 208, 110 176, 160 166 C 210 156, 245 112, 300 96 C 345 83, 385 68, 428 56" fill="none" stroke="url(#sigLine)" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="428" cy="56" r="6" fill="<?= $sig['accent'] ?>"/>
+              <rect x="26" y="64" width="174" height="64" rx="14" fill="<?= $svgSub ?>" stroke="<?= $svgStroke ?>" stroke-width="1"/>
+              <text x="40" y="86" fill="<?= $sig['muted'] ?>" font-size="11" font-weight="600">TikTok Views Delivered</text>
+              <text x="40" y="112" fill="<?= $sig['text'] ?>" font-size="20" font-weight="800">+52,400</text>
+              <text x="138" y="111" fill="<?= $sig['accent'] ?>" font-size="11" font-weight="700">100%</text>
+              <rect x="256" y="130" width="174" height="60" rx="14" fill="<?= $svgSub ?>" stroke="<?= $svgStroke ?>" stroke-width="1"/>
+              <text x="270" y="152" fill="<?= $sig['muted'] ?>" font-size="11" font-weight="600">Auto-Refill &amp; Refund</text>
+              <text x="270" y="175" fill="<?= $sig['text'] ?>" font-size="15" font-weight="800">รับประกันเติม 30 วัน</text>
+              <rect x="26" y="230" width="408" height="32" rx="10" fill="<?= $svgSub ?>"/>
+              <text x="40" y="250" fill="<?= $sig['text'] ?>" font-size="11" font-weight="700">LIKES-AUTO ENGINE</text>
+              <text x="168" y="250" fill="<?= $sig['muted'] ?>" font-size="11">ส่งงานอัตโนมัติทันที · คัดบริการเสียออกแล้ว</text>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 3-in-1 Hub -->
+        <section class="sig-card">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;">
+            <div style="font-size:16px; font-weight:800;">⚡ ศูนย์คำสั่งอัตโนมัติ (คำนวณราคา · เช็กออเดอร์ · เติมเงิน QR)</div>
+            <div class="sig-tabs" id="sigHubTabs">
+              <button type="button" class="sig-tab is-on" data-tab="calc">⚡ คำนวณราคาสด</button>
+              <button type="button" class="sig-tab" data-tab="track">🔎 เช็กสถานะออเดอร์</button>
+              <button type="button" class="sig-tab" data-tab="qr">💳 เติมเงิน QR</button>
+            </div>
+          </div>
+          <div id="sigPanelCalc" class="sig-hub-grid">
+            <div>
+              <label style="display:block; font-size:12px; color:<?= $sig['muted'] ?>; margin-bottom:6px;">เลือกบริการยอดนิยม</label>
+              <select id="sigCalcSvc" class="sig-input">
+                <option value="1.31|3463">🎵 TikTok เพิ่มวิวไว 10M/วัน (฿1.31 / 1K)</option>
+                <option value="2.01|3431">🎵 TikTok วิวรับประกัน 30 วัน (฿2.01 / 1K)</option>
+                <option value="8.60|1386">📸 Instagram ไลก์ประกัน 30 วัน (฿8.60 / 1K)</option>
+                <option value="28.03|323">📘 Facebook ไลก์เพจ + ฟอล (฿28.03 / 1K)</option>
+                <option value="10.95|4126">𝕏 Twitter / X รีทวีตใช้ได้จริง (฿10.95 / 1K)</option>
+              </select>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px;">
+                <span style="color:<?= $sig['muted'] ?>;">จำนวนที่ต้องการ</span>
+                <strong id="sigCalcQtyLbl" style="color:<?= $sig['accent'] ?>;">10,000</strong>
+              </div>
+              <input id="sigCalcQty" type="range" min="1000" max="100000" step="1000" value="10000" style="width:100%; accent-color:<?= $sig['accent'] ?>;">
+            </div>
+            <div style="background:<?= $sig['card2'] ?>; border:1px solid <?= $sig['border'] ?>; border-radius:14px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+              <div>
+                <div style="font-size:11px; color:<?= $sig['muted'] ?>;">ราคารวมสุทธิ</div>
+                <div id="sigCalcPrice" style="font-size:20px; font-weight:800; color:<?= $sig['accent'] ?>;">฿13.10</div>
+              </div>
+              <a id="sigCalcGo" href="/neworder?sid=3463" class="sig-btn-pri" style="padding:10px 16px; font-size:13px;">สั่งเลย →</a>
+            </div>
+          </div>
+          <div id="sigPanelTrack" class="sig-hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+            <div>
+              <div style="font-size:14px; font-weight:700; margin-bottom:4px;">ตรวจสอบความคืบหน้าออเดอร์แบบเรียลไทม์</div>
+              <div style="font-size:13px; color:<?= $sig['muted'] ?>;">ดูจำนวนเริ่มนับ คงเหลือ และสถานะจาก API ตลอด 24 ชม.</div>
+            </div>
+            <a href="/orders" class="sig-btn-pri">เปิดหน้าติดตามออเดอร์ →</a>
+          </div>
+          <div id="sigPanelQr" class="sig-hidden" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+            <div>
+              <div style="font-size:14px; font-weight:700; margin-bottom:4px;">สแกน QR PromptPay ตรวจสลิปอัตโนมัติใน 5 วินาที</div>
+              <div style="font-size:13px; color:<?= $sig['muted'] ?>;">รองรับทุกธนาคารไทย ฟรีค่าธรรมเนียม พร้อมโบนัสเครดิตเพิ่มอัตโนมัติ</div>
+            </div>
+            <a href="/addfunds" class="sig-btn-pri">ไปหน้าเติมเงิน QR ทันที →</a>
+          </div>
+        </section>
+
+        <!-- Verified Services -->
+        <section>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px;">
+            <div>
+              <h2 style="font-size:20px; font-weight:800; margin:0 0 4px;">🔥 บริการคัดเกรด ใช้ได้จริง 100%</h2>
+              <p style="font-size:13px; color:<?= $sig['muted'] ?>; margin:0;">คัดบริการที่โดนยกเลิกบ่อยออกอัตโนมัติ เหลือเฉพาะตัวที่เสถียรที่สุด</p>
+            </div>
+            <div class="sig-filters" id="sigSvcFilters">
+              <button type="button" class="sig-filter is-on" data-plat="">ทั้งหมด</button>
+              <button type="button" class="sig-filter" data-plat="TikTok">🎵 TikTok</button>
+              <button type="button" class="sig-filter" data-plat="Instagram">📸 Instagram</button>
+              <button type="button" class="sig-filter" data-plat="Facebook">📘 Facebook</button>
+              <button type="button" class="sig-filter" data-plat="YouTube">▶️ YouTube</button>
+            </div>
+          </div>
+          <div class="sig-svc-grid" id="sigSvcGrid">
+            <?php foreach ($services as $item): ?>
+            <div class="sig-svc-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+                <span style="padding:3px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;"><?= htmlspecialchars((string)$item['platform']) ?></span>
+                <span style="color:<?= $sig['muted'] ?>;">#<?= (int)$item['id'] ?></span>
+              </div>
+              <div style="font-weight:700; font-size:13.5px; line-height:1.4;"><?= htmlspecialchars(mb_substr((string)$item['name'], 0, 56)) ?></div>
+              <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;">
+                <strong style="font-size:17px; color:<?= $sig['accent'] ?>;">฿<?= number_format((float)$item['rate'], 2) ?> <small style="font-size:11px; color:<?= $sig['muted'] ?>; font-weight:400;">/1K</small></strong>
+                <a href="/neworder?sid=<?= (int)$item['id'] ?>" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a>
+              </div>
+            </div>
+            <?php endforeach; ?>
+          </div>
+        </section>
+
+        <!-- Ecosystem + FAQ -->
+        <section class="sig-eco">
+          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">💳 เติมเงิน QR ออโต้ 5 วิ</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">รองรับทุกธนาคารไทย ตรวจสลิปเข้าทันที ไม่มีค่าธรรมเนียม</div></div>
+          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">🛡️ คืนเงินอัตโนมัติ 100%</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">หากออเดอร์ถูกยกเลิกหรือส่งไม่ครบ คืนเครดิตเข้ากระเป๋าทันที</div></div>
+          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">🎬 LikesAuto Studio</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">เชื่อมต่อระบบสร้างคลิปและดันยอดโซเชียลครบจบในบัญชีเดียว</div></div>
+          <div class="sig-card" style="padding:18px;"><div style="font-weight:800; font-size:14px; color:<?= $sig['accent'] ?>; margin-bottom:6px;">🌐 API v2 &amp; เปิดเว็บลูก</div><div style="font-size:12.5px; color:<?= $sig['muted'] ?>;">รองรับตัวแทนเชื่อมต่อ <a href="/api" style="color:<?= $sig['accent'] ?>;">API</a> หรือ <a href="/panels" style="color:<?= $sig['accent'] ?>;">เปิดเว็บลูก</a></div></div>
+        </section>
+
+        <section class="sig-faq">
+          <h3 style="font-size:17px; font-weight:800; margin:0 0 12px;">❓ คำถามที่พบบ่อย</h3>
+          <details open><summary>ต้องให้รหัสผ่านบัญชีโซเชียลไหม?</summary><p>ไม่ต้องครับ ใช้เพียงลิงก์โพสต์หรือลิงก์ช่องที่เป็นสาธารณะ ปลอดภัย 100%</p></details>
+          <details><summary>เติมเงินแล้วรอนานไหม?</summary><p>สแกน QR PromptPay ตรวจสลิปอัตโนมัติเข้ากระเป๋าใน 5 วินาทีตลอด 24 ชม.</p></details>
+          <details><summary>ถ้าออเดอร์โดนยกเลิกจะได้เงินคืนไหม?</summary><p>ระบบคืนเงินเข้ากระเป๋าเครดิตให้อัตโนมัติเต็มจำนวน (หรือตามส่วนที่เหลือ) ทันทีครับ</p></details>
+        </section>
+      </div>
+    </main>
+
+    <script>
+    (function(){
+      var tabs = document.querySelectorAll('#sigHubTabs .sig-tab');
+      var pCalc = document.getElementById('sigPanelCalc'), pTrack = document.getElementById('sigPanelTrack'), pQr = document.getElementById('sigPanelQr');
+      tabs.forEach(function(btn){
+        btn.addEventListener('click', function(){
+          tabs.forEach(function(b){ b.classList.remove('is-on'); });
+          btn.classList.add('is-on');
+          var t = btn.getAttribute('data-tab');
+          pCalc.classList.toggle('sig-hidden', t !== 'calc');
+          pTrack.classList.toggle('sig-hidden', t !== 'track');
+          pQr.classList.toggle('sig-hidden', t !== 'qr');
+        });
+      });
+      var svcSel = document.getElementById('sigCalcSvc'), qtyInp = document.getElementById('sigCalcQty'), qtyLbl = document.getElementById('sigCalcQtyLbl'), priceEl = document.getElementById('sigCalcPrice'), goBtn = document.getElementById('sigCalcGo');
+      function recalc(){
+        if (!svcSel || !qtyInp) return;
+        var p = svcSel.value.split('|'), rate = parseFloat(p[0] || '1.31'), sid = p[1] || '3463', qty = parseInt(qtyInp.value || '10000', 10);
+        qtyLbl.textContent = qty.toLocaleString();
+        priceEl.textContent = '฿' + ((qty / 1000) * rate).toFixed(2);
+        if (goBtn) goBtn.href = '/neworder?sid=' + encodeURIComponent(sid);
+      }
+      if (svcSel && qtyInp) { svcSel.addEventListener('change', recalc); qtyInp.addEventListener('input', recalc); recalc(); }
+      var filters = document.querySelectorAll('#sigSvcFilters .sig-filter'), grid = document.getElementById('sigSvcGrid');
+      filters.forEach(function(btn){
+        btn.addEventListener('click', function(){
+          filters.forEach(function(b){ b.classList.remove('is-on'); });
+          btn.classList.add('is-on');
+          var plat = btn.getAttribute('data-plat') || '';
+          fetch('/shop/services.json?platform=' + encodeURIComponent(plat) + '&limit=8')
+            .then(function(r){ return r.json(); })
+            .then(function(data){
+              var items = (data && data.items) || [];
+              if (!items.length || !grid) return;
+              grid.innerHTML = items.map(function(it){
+                var badge = (it.bits && it.bits[0]) ? it.bits[0] : (it.platform || 'SMM');
+                return '<div class="sig-svc-card"><div style="display:flex; justify-content:space-between; font-size:12px;"><span style="padding:3px 10px; border-radius:999px; font-weight:700; background:<?= $sig['badge_bg'] ?>; color:<?= $sig['badge_text'] ?>;">' + badge + '</span><span style="color:<?= $sig['muted'] ?>;">#' + it.id + '</span></div><div style="font-weight:700; font-size:13.5px; line-height:1.4;">' + (it.name_short || it.name || '') + '</div><div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;"><strong style="font-size:17px; color:<?= $sig['accent'] ?>;">฿' + Number(it.rate || 0).toFixed(2) + ' <small style="font-size:11px; color:<?= $sig['muted'] ?>; font-weight:400;">/1K</small></strong><a href="/neworder?sid=' + it.id + '" class="sig-btn-pri" style="padding:7px 14px; font-size:12px;">สั่งเลย</a></div></div>';
+              }).join('');
+            }).catch(function(){});
+        });
+      });
+    })();
+    </script>
+    <?php
+    $replacement = ob_get_clean();
+
+    // Replace <main class="la-home ...">...</main> inside original homepage HTML
+    $patched = preg_replace('#<main\b[^>]*class="[^"]*la-home[^"]*"[^>]*>.*?</main>#s', $replacement, $html, 1);
+    return is_string($patched) ? $patched : $html;
+}

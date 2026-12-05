@@ -1662,7 +1662,7 @@ CSS;
 }
 
 function la_patch_about_style01(string $html): string {
-    if (stripos($html, 'id="about"') === false || stripos($html, 'la-ab-s01') !== false) {
+    if (stripos($html, 'id="about"') === false || stripos($html, 'la-ab-s03') !== false) {
         return $html;
     }
 
@@ -1694,19 +1694,11 @@ function la_patch_about_style01(string $html): string {
         return $html;
     }
 
-    $beams = [
-        ['#8ee31f', '#4ade80'],
-        ['#4ade80', '#2dd4bf'],
-        ['#38bdf8', '#818cf8'],
-        ['#facc15', '#8ee31f'],
-    ];
-
     $cardsHtml = '';
-    foreach ($cards as $idx => $c) {
-        $b = $beams[$idx % count($beams)];
-        $cardsHtml .= '<article class="la-about-card la-ab-s01-card" style="--ab-c1:' . $b[0] . '; --ab-c2:' . $b[1] . ';">'
-            . '<div class="la-about-ico la-ab-s01-ico">' . $c['ico'] . '</div>'
-            . '<div class="la-about-copy la-ab-s01-copy">'
+    foreach ($cards as $c) {
+        $cardsHtml .= '<article class="la-about-card la-ab-s03-card">'
+            . '<div class="la-about-ico la-ab-s03-ico">' . $c['ico'] . '</div>'
+            . '<div class="la-about-copy la-ab-s03-copy">'
             . '<h3>' . $c['title'] . '</h3>'
             . '<p>' . $c['desc'] . '</p>'
             . '</div>'
@@ -1714,17 +1706,17 @@ function la_patch_about_style01(string $html): string {
     }
 
     $newSection = <<<HTML
-<section class="la-section la-about-band la-ab-s01" id="about">
+<section class="la-section la-about-band la-ab-s03" id="about">
     <div class="la-wrap">
-      <div class="la-ab-s01-head">
-        <div>
-          <div class="la-kicker la-ab-s01-kicker">{$kicker}</div>
-          <h2 class="la-ab-s01-h2">{$h2}</h2>
+      <div class="la-ab-s03-shell">
+        <header class="la-ab-s03-top">
+          <div class="la-kicker la-ab-s03-kicker">{$kicker}</div>
+          <h2 class="la-ab-s03-h2">{$h2}</h2>
+          <p class="sub la-ab-s03-sub">{$sub}</p>
+        </header>
+        <div class="la-about-grid la-ab-s03-grid">
+          {$cardsHtml}
         </div>
-        <p class="sub la-ab-s01-sub">{$sub}</p>
-      </div>
-      <div class="la-about-grid la-ab-s01-grid">
-        {$cardsHtml}
       </div>
     </div>
   </section>
@@ -1732,27 +1724,39 @@ HTML;
 
     $html = str_replace($mSec[0], $newSection, $html);
 
-    if (stripos($html, 'id="la-about-s01-style"') === false) {
+    if (stripos($html, 'id="la-about-s03-style"') === false) {
         $abCss = <<<'CSS'
-<style id="la-about-s01-style">
-  /* STYLE 01: Neon Top-Beam Bento — About Section (#about) */
-  .la-section.la-ab-s01 {
+<style id="la-about-s03-style">
+  /* STYLE 03: Kinetic Lime Aura Showcase — About Section (#about) */
+  .la-section.la-ab-s03 {
     padding: 34px 0 46px !important;
     background: transparent !important;
   }
-  .la-ab-s01-head {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: flex-end !important;
-    justify-content: space-between !important;
-    gap: 12px 24px !important;
-    margin-bottom: 20px !important;
+  .la-ab-s03-shell {
+    background:
+      radial-gradient(circle at 50% -18%, rgba(142,227,31,0.22), transparent 56%),
+      var(--card, #0a110c) !important;
+    border: 1px solid var(--stroke, rgba(142,227,31,0.26)) !important;
+    border-radius: 26px !important;
+    padding: 38px 28px 30px !important;
+    box-shadow: 0 22px 52px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.06) !important;
   }
-  .la-ab-s01-kicker {
+  html.la-light .la-ab-s03-shell {
+    background:
+      radial-gradient(circle at 50% -18%, rgba(37,99,235,0.12), transparent 56%),
+      var(--card, #ffffff) !important;
+    box-shadow: 0 14px 36px rgba(15,23,42,0.06) !important;
+  }
+  .la-ab-s03-top {
+    text-align: center !important;
+    max-width: 580px !important;
+    margin: 0 auto 28px !important;
+  }
+  .la-ab-s03-kicker {
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
-    padding: 5px 13px !important;
+    padding: 5px 14px !important;
     border-radius: 999px !important;
     font-size: 12px !important;
     font-weight: 700 !important;
@@ -1760,110 +1764,104 @@ HTML;
     color: var(--accent, #8ee31f) !important;
     background: var(--soft, rgba(142,227,31,0.12)) !important;
     border: 1px solid var(--stroke, rgba(142,227,31,0.28)) !important;
-    margin-bottom: 10px !important;
+    margin-bottom: 12px !important;
   }
-  .la-ab-s01-h2 {
-    margin: 0 !important;
-    font-size: clamp(1.45rem, 2.8vw, 1.95rem) !important;
+  .la-ab-s03-h2 {
+    margin: 0 0 8px !important;
+    font-size: clamp(1.5rem, 2.8vw, 2rem) !important;
     font-weight: 800 !important;
     line-height: 1.3 !important;
     color: var(--text, #f8fafc) !important;
   }
-  .la-ab-s01-sub {
+  .la-ab-s03-sub {
     margin: 0 !important;
     font-size: 14.5px !important;
-    line-height: 1.65 !important;
+    line-height: 1.68 !important;
     color: var(--muted, #94a69b) !important;
   }
-  .la-ab-s01-grid {
+  .la-ab-s03-grid {
     display: grid !important;
     grid-template-columns: repeat(4, 1fr) !important;
     gap: 16px !important;
   }
-  .la-ab-s01-card {
-    position: relative !important;
-    overflow: hidden !important;
-    background: var(--card, #0c130e) !important;
-    border: 1px solid var(--stroke, rgba(255,255,255,0.09)) !important;
+  .la-ab-s03-card {
+    background: rgba(255,255,255,0.03) !important;
+    border: 1px solid var(--stroke, rgba(142,227,31,0.18)) !important;
     border-radius: 20px !important;
-    padding: 24px 20px 22px !important;
+    padding: 24px 18px 22px !important;
+    text-align: center !important;
     display: flex !important;
     flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 14px !important;
+    align-items: center !important;
+    gap: 12px !important;
     min-width: 0 !important;
-    box-shadow: 0 16px 36px rgba(0,0,0,0.30) !important;
     transition: transform .16s ease, border-color .16s ease !important;
   }
-  html.la-light .la-ab-s01-card {
-    box-shadow: 0 10px 26px rgba(15,23,42,0.06) !important;
+  html.la-light .la-ab-s03-card {
+    background: var(--surface, #f8fafc) !important;
   }
-  .la-ab-s01-card:hover {
-    transform: translateY(-2px) !important;
-    border-color: var(--ab-c1, #8ee31f) !important;
+  .la-ab-s03-card:hover {
+    transform: translateY(-3px) !important;
+    border-color: var(--accent, #8ee31f) !important;
   }
-  .la-ab-s01-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--ab-c1, #8ee31f), var(--ab-c2, #4ade80));
-    box-shadow: 0 0 16px var(--ab-c1, #8ee31f);
-  }
-  .la-ab-s01-ico {
-    width: 46px !important;
-    height: 46px !important;
-    border-radius: 14px !important;
-    background: var(--soft, rgba(142,227,31,0.12)) !important;
-    border: 1px solid var(--stroke, rgba(142,227,31,0.28)) !important;
+  .la-ab-s03-ico {
+    width: 52px !important;
+    height: 52px !important;
+    border-radius: 50% !important;
+    background: linear-gradient(135deg, var(--soft, rgba(142,227,31,0.24)), rgba(74,222,128,0.06)) !important;
+    border: 1px solid var(--stroke, rgba(142,227,31,0.40)) !important;
     color: var(--accent, #8ee31f) !important;
     display: grid !important;
     place-items: center !important;
-    font-size: 21px !important;
+    font-size: 22px !important;
+    box-shadow: 0 0 26px rgba(142,227,31,0.18) !important;
     flex-shrink: 0 !important;
   }
-  .la-ab-s01-copy {
+  .la-ab-s03-copy {
     min-width: 0 !important;
   }
-  .la-ab-s01-copy h3 {
+  .la-ab-s03-copy h3 {
     margin: 0 0 6px !important;
     font-size: 16px !important;
     font-weight: 700 !important;
     line-height: 1.4 !important;
     color: var(--text, #f8fafc) !important;
   }
-  .la-ab-s01-copy p {
+  .la-ab-s03-copy p {
     margin: 0 !important;
     font-size: 13.5px !important;
     line-height: 1.65 !important;
     color: var(--muted, #94a69b) !important;
   }
   @media (max-width: 960px) {
-    .la-ab-s01-grid {
+    .la-ab-s03-grid {
       grid-template-columns: repeat(2, 1fr) !important;
       gap: 14px !important;
     }
   }
   @media (max-width: 560px) {
-    .la-section.la-ab-s01 {
+    .la-section.la-ab-s03 {
       padding: 24px 0 34px !important;
     }
-    .la-ab-s01-grid {
+    .la-ab-s03-shell {
+      padding: 26px 16px 20px !important;
+      border-radius: 20px !important;
+    }
+    .la-ab-s03-top {
+      margin-bottom: 20px !important;
+    }
+    .la-ab-s03-grid {
       grid-template-columns: 1fr !important;
       gap: 12px !important;
     }
-    .la-ab-s01-card {
-      padding: 20px 18px 18px !important;
+    .la-ab-s03-card {
+      padding: 18px 16px !important;
       border-radius: 16px !important;
-      flex-direction: row !important;
-      align-items: flex-start !important;
     }
-    .la-ab-s01-ico {
-      width: 42px !important;
-      height: 42px !important;
-      font-size: 19px !important;
+    .la-ab-s03-ico {
+      width: 46px !important;
+      height: 46px !important;
+      font-size: 20px !important;
     }
   }
 </style>

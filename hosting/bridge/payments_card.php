@@ -1048,6 +1048,279 @@ function la_patch_admin_payments(string $html): string {
         object-fit: contain;
         border-radius: 5px;
       }
+
+      /* ── STYLE 01: Stripe Pro Payments Table + Inline Slip & Mobile Cards ── */
+      .pm-s01-wrap {
+        width: 100% !important;
+      }
+      .pm-s01-tblwrap {
+        width: 100% !important;
+        overflow-x: auto !important;
+        background: #0e1522 !important;
+        border: 1px solid rgba(148,163,184,0.16) !important;
+        border-radius: 18px !important;
+        box-shadow: 0 20px 50px -26px rgba(0,0,0,0.55) !important;
+      }
+      table.pm-s01-tbl {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 13px !important;
+        min-width: 860px !important;
+      }
+      table.pm-s01-tbl thead th {
+        text-align: left !important;
+        padding: 13px 15px !important;
+        background: #141e30 !important;
+        color: #94a3b8 !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.02em !important;
+        border-bottom: 1px solid rgba(148,163,184,0.16) !important;
+        white-space: nowrap !important;
+      }
+      table.pm-s01-tbl tbody tr.pm-s01-row {
+        cursor: pointer !important;
+        transition: background .15s ease !important;
+      }
+      table.pm-s01-tbl tbody tr.pm-s01-row td {
+        padding: 12px 15px !important;
+        border-bottom: 1px solid rgba(148,163,184,0.11) !important;
+        vertical-align: middle !important;
+        color: #f1f5f9 !important;
+      }
+      table.pm-s01-tbl tbody tr.pm-s01-row:hover td {
+        background: rgba(56,189,248,0.06) !important;
+      }
+      table.pm-s01-tbl tbody tr.pm-s01-row.is-open td {
+        background: rgba(56,189,248,0.09) !important;
+        border-bottom-color: transparent !important;
+      }
+      .pm-s01-sub {
+        font-size: 11.5px !important;
+        color: #94a3b8 !important;
+        margin-top: 3px !important;
+        white-space: nowrap !important;
+      }
+      .pm-s01-user a {
+        color: #f8fafc !important;
+        font-weight: 800 !important;
+        text-decoration: none !important;
+        font-size: 13px !important;
+      }
+      .pm-s01-user a:hover {
+        color: #38bdf8 !important;
+      }
+      .pm-s01-slipcell {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-width: 210px !important;
+      }
+      .pm-s01-thumb {
+        width: 40px !important;
+        height: 48px !important;
+        border-radius: 9px !important;
+        overflow: hidden !important;
+        flex-shrink: 0 !important;
+        border: 1px solid rgba(148,163,184,0.28) !important;
+        background: #141e30 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: #64748b !important;
+        font-size: 17px !important;
+        position: relative !important;
+        cursor: pointer !important;
+      }
+      .pm-s01-thumb img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        display: block !important;
+      }
+      .pm-s01-thumb.has-img:hover {
+        border-color: #38bdf8 !important;
+        transform: scale(1.05) !important;
+      }
+      .pm-s01-method {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        padding: 2px 8px !important;
+        border-radius: 6px !important;
+        background: rgba(56,189,248,0.14) !important;
+        color: #38bdf8 !important;
+      }
+      .pm-s01-note {
+        font-size: 11.5px !important;
+        color: #94a3b8 !important;
+        margin-top: 3px !important;
+        max-width: 220px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+      .pm-s01-amt {
+        font-weight: 900 !important;
+        font-size: 15px !important;
+        color: #22c55e !important;
+        font-variant-numeric: tabular-nums !important;
+        white-space: nowrap !important;
+      }
+      .pm-s01-row.status-pending .pm-s01-amt {
+        color: #fbbf24 !important;
+      }
+      .pm-s01-row.status-canceled .pm-s01-amt {
+        color: #94a3b8 !important;
+      }
+      .pm-s01-acts {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
+      }
+      .pm-s01-btn-ok {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 4px !important;
+        height: 32px !important;
+        padding: 0 11px !important;
+        border-radius: 9px !important;
+        border: 0 !important;
+        background: linear-gradient(135deg, #22c55e, #16a34a) !important;
+        color: #ffffff !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+      }
+      .pm-s01-btn-ok:hover {
+        filter: brightness(1.08) !important;
+      }
+      .pm-s01-ibtn {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 9px !important;
+        border: 1px solid rgba(148,163,184,0.20) !important;
+        background: #141e30 !important;
+        color: #e2e8f0 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        font-size: 15px !important;
+        transition: all .15s ease !important;
+      }
+      .pm-s01-ibtn:hover {
+        border-color: #38bdf8 !important;
+        color: #38bdf8 !important;
+      }
+      .pm-s01-ibtn.is-ocr {
+        color: #f59e0b !important;
+        border-color: rgba(245,158,11,0.35) !important;
+      }
+      .pm-s01-ibtn.is-rej {
+        color: #f43f5e !important;
+        border-color: rgba(244,63,94,0.35) !important;
+      }
+      tr.pm-s01-row.is-open .pm-s01-ibtn.is-exp i {
+        transform: rotate(180deg) !important;
+      }
+      tr.pm-s01-drawer-row {
+        display: none !important;
+      }
+      tr.pm-s01-drawer-row.is-open {
+        display: table-row !important;
+      }
+      tr.pm-s01-drawer-row td.pm-s01-drawer-cell {
+        padding: 0 15px 16px !important;
+        background: rgba(15,23,42,0.72) !important;
+        border-bottom: 1px solid rgba(148,163,184,0.16) !important;
+      }
+      tr.pm-s01-drawer-row.is-open .pm-drawer {
+        display: block !important;
+        border-top: 1px dashed rgba(148,163,184,0.18) !important;
+        padding-top: 14px !important;
+      }
+
+      @media (max-width: 860px) {
+        .pm-s01-tblwrap {
+          background: transparent !important;
+          border: 0 !important;
+          box-shadow: none !important;
+          overflow: visible !important;
+        }
+        table.pm-s01-tbl,
+        table.pm-s01-tbl tbody {
+          display: block !important;
+          width: 100% !important;
+          min-width: 0 !important;
+        }
+        table.pm-s01-tbl thead {
+          display: none !important;
+        }
+        table.pm-s01-tbl tbody tr.pm-s01-row {
+          display: grid !important;
+          grid-template-columns: 1fr auto !important;
+          gap: 8px 12px !important;
+          background: #0e1522 !important;
+          border: 1px solid rgba(148,163,184,0.18) !important;
+          border-radius: 16px !important;
+          padding: 14px !important;
+          margin-bottom: 10px !important;
+        }
+        table.pm-s01-tbl tbody tr.pm-s01-row.is-open {
+          border-bottom-left-radius: 0 !important;
+          border-bottom-right-radius: 0 !important;
+          margin-bottom: 0 !important;
+        }
+        table.pm-s01-tbl tbody tr.pm-s01-row td {
+          display: block !important;
+          padding: 0 !important;
+          border: 0 !important;
+          background: transparent !important;
+        }
+        .pm-s01-c-id { grid-column: 1 / 2 !important; }
+        .pm-s01-c-amt { grid-column: 2 / 3 !important; text-align: right !important; }
+        .pm-s01-c-user,
+        .pm-s01-c-slip,
+        .pm-s01-c-st,
+        .pm-s01-c-act {
+          grid-column: 1 / -1 !important;
+        }
+        .pm-s01-note {
+          max-width: 100% !important;
+        }
+        .pm-s01-acts {
+          width: 100% !important;
+          justify-content: flex-end !important;
+          padding-top: 8px !important;
+          border-top: 1px dashed rgba(148,163,184,0.14) !important;
+        }
+        .pm-s01-btn-ok {
+          flex: 1 !important;
+          justify-content: center !important;
+          height: 36px !important;
+        }
+        .pm-s01-ibtn {
+          width: 38px !important;
+          height: 36px !important;
+        }
+        tr.pm-s01-drawer-row.is-open {
+          display: block !important;
+          margin-bottom: 10px !important;
+        }
+        tr.pm-s01-drawer-row td.pm-s01-drawer-cell {
+          display: block !important;
+          border-radius: 0 0 16px 16px !important;
+          border: 1px solid rgba(148,163,184,0.18) !important;
+          border-top: 0 !important;
+          padding: 10px 12px 14px !important;
+        }
+      }
     </style>
 
     <div class="pm-desk-wrap">
@@ -1153,16 +1426,28 @@ function la_patch_admin_payments(string $html): string {
         </div>
       </div>
 
-      <!-- Payment Cards Accordion List -->
-      <div class="pm-cards-list" id="pmCardsContainer">
+      <!-- STYLE 01: Stripe Pro Payments Table -->
+      <div class="pm-s01-wrap" id="pmCardsContainer">
         <?php if (empty($payments)): ?>
-          <div style="background:#141c2b; border:1px solid #1f2d45; border-radius:10px; padding:2.5rem 1.5rem; text-align:center; color:#94a3b8;">
+          <div style="background:#0e1522; border:1px solid rgba(148,163,184,0.16); border-radius:16px; padding:2.5rem 1.5rem; text-align:center; color:#94a3b8;">
             <i class="ri-inbox-line" style="font-size:2.2rem; color:#475569; display:block; margin-bottom:0.5rem;"></i>
             <h3 style="color:#f8fafc; font-size:1rem; margin-bottom:0.2rem;">ไม่พบรายการเติมเงิน</h3>
             <p style="font-size:0.8rem;">ยังไม่มีรายการที่ตรงกับเงื่อนไขการค้นหาหรือตัวกรองในขณะนี้</p>
           </div>
-        <?php endif; ?>
-
+        <?php else: ?>
+        <div class="pm-s01-tblwrap">
+          <table class="pm-s01-tbl">
+            <thead>
+              <tr>
+                <th>#ID / เวลา</th>
+                <th>ลูกค้า / Ref</th>
+                <th>สลิป &amp; ช่องทาง</th>
+                <th>ยอดโอน</th>
+                <th>สถานะ</th>
+                <th style="text-align:right;">จัดการ 1 คลิก</th>
+              </tr>
+            </thead>
+            <tbody>
         <?php foreach ($payments as $p): ?>
           <?php
             $pid = (int)$p['id'];
@@ -1216,64 +1501,94 @@ function la_patch_admin_payments(string $html): string {
                     }
                 }
             }
+            $summaryNote = $note !== '' ? $note : ($transRef !== '' ? ('Ref: ' . $transRef) : ($hasPhysicalSlip ? 'แนบภาพสลิปแล้ว (คลิกซูม)' : 'รอแนบสลิป'));
           ?>
-          <article class="pm-card status-<?= $st ?> <?= $st === 'pending' ? 'is-open' : '' ?>"
-                   id="pmCard-<?= $pid ?>"
-                   data-pid="<?= $pid ?>"
-                   data-status="<?= $st ?>"
-                   data-client="<?= htmlspecialchars(mb_strtolower($cl)) ?>"
-                   data-method="<?= htmlspecialchars(mb_strtolower($m)) ?>"
-                   data-search="<?= htmlspecialchars(mb_strtolower($pid . ' ' . $cl . ' ' . $amt . ' ' . $m . ' ' . $refCode . ' ' . $transRef . ' ' . $note)) ?>">
+          <tr class="pm-s01-row pm-card status-<?= $st ?>"
+              id="pmCard-<?= $pid ?>"
+              data-pid="<?= $pid ?>"
+              data-status="<?= $st ?>"
+              data-client="<?= htmlspecialchars(mb_strtolower($cl)) ?>"
+              data-method="<?= htmlspecialchars(mb_strtolower($m)) ?>"
+              data-search="<?= htmlspecialchars(mb_strtolower($pid . ' ' . $cl . ' ' . $amt . ' ' . $m . ' ' . $refCode . ' ' . $transRef . ' ' . $note)) ?>"
+              onclick="togglePmDrawer(<?= $pid ?>)">
 
-            <!-- Card Header: Row 1 = Badges + Amount + Toggle Button; Row 2 = Metadata -->
-            <div class="pm-card-header" onclick="togglePmDrawer(<?= $pid ?>)">
-              <div class="pm-hdr-top">
-                <div class="pm-hdr-badges">
-                  <span class="pm-id-badge">#<?= $pid ?></span>
-                  <?php if ($st === 'pending'): ?>
-                    <span class="pm-status-pill pm-st-pending"><i class="ri-time-line"></i> รอตรวจ</span>
-                  <?php elseif ($st === 'paid'): ?>
-                    <span class="pm-status-pill pm-st-paid"><i class="ri-checkbox-circle-fill"></i> อนุมัติแล้ว</span>
-                  <?php else: ?>
-                    <span class="pm-status-pill pm-st-canceled"><i class="ri-close-circle-fill"></i> ปฏิเสธ</span>
-                  <?php endif; ?>
-                  <div class="pm-amt-box">
-                    <span class="pm-amt-num">฿<?= number_format($amt, 2) ?></span>
-                    <span class="pm-amt-unit">บาท</span>
-                  </div>
-                </div>
-                <div class="pm-toggle-btn" aria-label="ดูรายละเอียด">
-                  <i class="ri-arrow-down-s-line"></i>
-                </div>
-              </div>
+            <!-- Col 1: #ID / Time -->
+            <td class="pm-s01-c-id">
+              <span class="pm-id-badge">#<?= $pid ?></span>
+              <div class="pm-s01-sub"><?= htmlspecialchars($createdAt) ?></div>
+            </td>
 
-              <div class="pm-hdr-sub">
-                <div class="pm-client-tag">
-                  <i class="ri-user-3-line" style="color:#64748b;"></i>
-                  <a href="/admin/clients?q=<?= urlencode($cl) ?>" onclick="event.stopPropagation()"><b><?= htmlspecialchars($cl) ?></b></a>
-                  <?php if ($cBal !== null): ?>
-                    <span class="pm-bal-tag">คงเหลือ ฿<?= number_format($cBal, 2) ?></span>
-                  <?php endif; ?>
-                </div>
-
-                <?php if ($refCode !== ''): ?>
-                  <span class="pm-ref-tag"><?= htmlspecialchars($refCode) ?></span>
+            <!-- Col 2: Client / Ref -->
+            <td class="pm-s01-c-user">
+              <div class="pm-s01-user">
+                <a href="/admin/clients?q=<?= urlencode($cl) ?>" onclick="event.stopPropagation()">@<?= htmlspecialchars($cl) ?></a>
+                <?php if ($cBal !== null): ?>
+                  <span class="pm-bal-tag" style="margin-left:4px;">฿<?= number_format($cBal, 2) ?></span>
                 <?php endif; ?>
+              </div>
+              <div class="pm-s01-sub"><?= htmlspecialchars($refCode ?: ('LA' . $pid)) ?></div>
+            </td>
 
-                <span class="pm-meta-txt"><i class="ri-qr-code-line"></i> <?= htmlspecialchars($m) ?></span>
-                <span class="pm-meta-txt"><i class="ri-time-line"></i> <?= htmlspecialchars($createdAt) ?></span>
-
+            <!-- Col 3: Slip Thumb & Channel -->
+            <td class="pm-s01-c-slip">
+              <div class="pm-s01-slipcell">
                 <?php if ($hasPhysicalSlip): ?>
-                  <span class="pm-slip-badge pm-slip-has"><i class="ri-image-line"></i> มีสลิป</span>
-                <?php elseif ($transRef !== ''): ?>
-                  <span class="pm-slip-badge pm-slip-digi"><i class="ri-file-shield-line"></i> สลิปดิจิทัล</span>
+                  <div class="pm-s01-thumb has-img" onclick="event.stopPropagation(); openPmLighbox('<?= htmlspecialchars($slip) ?>', <?= $pid ?>, '<?= htmlspecialchars($cl) ?>', '<?= number_format($amt,2) ?>')" title="คลิกดูภาพสลิปขนาดใหญ่">
+                    <img src="<?= htmlspecialchars($slip) ?>" alt="สลิป #<?= $pid ?>" loading="lazy">
+                  </div>
                 <?php else: ?>
-                  <span class="pm-slip-badge pm-slip-empty"><i class="ri-attachment-line"></i> รอสลิป</span>
+                  <div class="pm-s01-thumb" title="ยังไม่มีภาพสลิป"><i class="<?= $transRef !== '' ? 'ri-file-shield-2-line' : 'ri-attachment-line' ?>"></i></div>
                 <?php endif; ?>
+                <div style="min-width:0;">
+                  <span class="pm-s01-method"><i class="ri-qr-code-line"></i> <?= htmlspecialchars($m) ?></span>
+                  <div class="pm-s01-note" title="<?= htmlspecialchars($summaryNote) ?>"><?= htmlspecialchars($summaryNote) ?></div>
+                </div>
               </div>
-            </div>
+            </td>
 
-            <!-- Card Drawer -->
+            <!-- Col 4: Amount -->
+            <td class="pm-s01-c-amt">
+              <div class="pm-s01-amt">฿<?= number_format($amt, 2) ?></div>
+            </td>
+
+            <!-- Col 5: Status -->
+            <td class="pm-s01-c-st">
+              <?php if ($st === 'pending'): ?>
+                <span class="pm-status-pill pm-st-pending"><i class="ri-time-line"></i> รอตรวจ</span>
+              <?php elseif ($st === 'paid'): ?>
+                <span class="pm-status-pill pm-st-paid"><i class="ri-checkbox-circle-fill"></i> อนุมัติแล้ว</span>
+              <?php else: ?>
+                <span class="pm-status-pill pm-st-canceled"><i class="ri-close-circle-fill"></i> ปฏิเสธ</span>
+              <?php endif; ?>
+            </td>
+
+            <!-- Col 6: 1-Click Actions -->
+            <td class="pm-s01-c-act" style="text-align:right;" onclick="event.stopPropagation()">
+              <div class="pm-s01-acts">
+                <?php if ($st === 'pending'): ?>
+                  <form method="post" action="/admin/payments/<?= $pid ?>/approve" style="display:inline;" onsubmit="return confirm('ยืนยันอนุมัติและเติมเงิน ฿<?= number_format($amt,2) ?> เข้ากระเป๋า @<?= htmlspecialchars($cl) ?> ?')">
+                    <input type="hidden" name="next" value="<?= htmlspecialchars($statusFilter) ?>">
+                    <button type="submit" class="pm-s01-btn-ok" title="อนุมัติและเติมเครดิตทันที"><i class="ri-check-line"></i> อนุมัติ</button>
+                  </form>
+                  <form method="post" action="/admin/payments/<?= $pid ?>/recheck" style="display:inline;">
+                    <input type="hidden" name="next" value="<?= htmlspecialchars($statusFilter) ?>">
+                    <button type="submit" class="pm-s01-ibtn is-ocr" title="ตรวจสลิป OCR ใหม่"><i class="ri-refresh-line"></i></button>
+                  </form>
+                  <form method="post" action="/admin/payments/<?= $pid ?>/reject" style="display:inline;" onsubmit="return confirm('ยืนยันปฏิเสธรายการเติมเงิน #<?= $pid ?> ?')">
+                    <input type="hidden" name="next" value="<?= htmlspecialchars($statusFilter) ?>">
+                    <button type="submit" class="pm-s01-ibtn is-rej" title="ปฏิเสธรายการ"><i class="ri-close-line"></i></button>
+                  </form>
+                <?php elseif ($hasPhysicalSlip): ?>
+                  <button type="button" class="pm-s01-ibtn" onclick="openPmLighbox('<?= htmlspecialchars($slip) ?>', <?= $pid ?>, '<?= htmlspecialchars($cl) ?>', '<?= number_format($amt,2) ?>')" title="ดูภาพสลิป"><i class="ri-zoom-in-line"></i></button>
+                <?php endif; ?>
+                <button type="button" class="pm-s01-ibtn is-exp" onclick="togglePmDrawer(<?= $pid ?>)" title="ดูรายละเอียดและเครื่องมือเพิ่มเติม"><i class="ri-arrow-down-s-line"></i></button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Expandable 3-Box Inspection Drawer Row -->
+          <tr class="pm-s01-drawer-row" id="pmDrawerRow-<?= $pid ?>">
+            <td colspan="6" class="pm-s01-drawer-cell">
             <div class="pm-drawer">
               <div class="pm-drawer-grid">
 
@@ -1477,8 +1792,13 @@ function la_patch_admin_payments(string $html): string {
 
               </div>
             </div>
-          </article>
+            </td>
+          </tr>
         <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+        <?php endif; ?>
       </div>
     </div>
 
@@ -1504,10 +1824,10 @@ function la_patch_admin_payments(string $html): string {
 
     <script>
     function togglePmDrawer(pid) {
-      var card = document.getElementById('pmCard-' + pid);
-      if (card) {
-        card.classList.toggle('is-open');
-      }
+      var row = document.getElementById('pmCard-' + pid);
+      var dr = document.getElementById('pmDrawerRow-' + pid);
+      if (row) row.classList.toggle('is-open');
+      if (dr) dr.classList.toggle('is-open');
     }
 
     function openPmLighbox(url, pid, client, amount) {
@@ -1554,26 +1874,32 @@ function la_patch_admin_payments(string $html): string {
 
     function onPmLiveSearch(query) {
       var q = (query || '').toLowerCase().trim();
-      var cards = document.querySelectorAll('.pm-card');
-      cards.forEach(function(card) {
-        var sData = card.getAttribute('data-search') || '';
-        if (!q || sData.indexOf(q) !== -1) {
-          card.style.display = '';
-        } else {
-          card.style.display = 'none';
+      var rows = document.querySelectorAll('.pm-s01-row');
+      rows.forEach(function(row) {
+        var pid = row.getAttribute('data-pid');
+        var dr = pid ? document.getElementById('pmDrawerRow-' + pid) : null;
+        var sData = row.getAttribute('data-search') || '';
+        var show = (!q || sData.indexOf(q) !== -1);
+        row.style.display = show ? '' : 'none';
+        if (dr && !show) {
+          row.classList.remove('is-open');
+          dr.classList.remove('is-open');
         }
       });
     }
 
     function onPmMethodFilter(method) {
       var m = (method || '').toLowerCase().trim();
-      var cards = document.querySelectorAll('.pm-card');
-      cards.forEach(function(card) {
-        var cMethod = (card.getAttribute('data-method') || '').toLowerCase().trim();
-        if (!m || cMethod === m) {
-          card.style.display = '';
-        } else {
-          card.style.display = 'none';
+      var rows = document.querySelectorAll('.pm-s01-row');
+      rows.forEach(function(row) {
+        var pid = row.getAttribute('data-pid');
+        var dr = pid ? document.getElementById('pmDrawerRow-' + pid) : null;
+        var cMethod = (row.getAttribute('data-method') || '').toLowerCase().trim();
+        var show = (!m || cMethod === m);
+        row.style.display = show ? '' : 'none';
+        if (dr && !show) {
+          row.classList.remove('is-open');
+          dr.classList.remove('is-open');
         }
       });
     }

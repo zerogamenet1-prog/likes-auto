@@ -2035,3 +2035,457 @@ CSS;
     return $html . "\n" . $badgeCss;
 }
 
+function la_patch_addfunds_style03(string $html): string {
+    if (stripos($html, 'class="la-credit-card"') === false || stripos($html, 'id="la-addfunds-s03-style"') !== false) {
+        return $html;
+    }
+
+    // Extract current user balance from header (.la-dash-bal) if present
+    $balText = '฿0.00';
+    if (preg_match('#class="[^"]*la-dash-bal[^"]*"[^>]*>(.*?)</a>#s', $html, $mBal)
+        || preg_match('#class="[^"]*la-dash-bal[^"]*"[^>]*>(.*?)</span>#s', $html, $mBal)) {
+        $cleanBal = trim(strip_tags($mBal[1]));
+        if ($cleanBal !== '') {
+            $balText = $cleanBal;
+        }
+    }
+
+    // 1) Inject Mobile Banking Balance Card right at top of .la-credit-card
+    $balCard = '<div class="la-af3-bal">'
+        . '<div><div class="la-af3-bal-lbl">กระเป๋าเครดิตของคุณ</div><div class="la-af3-bal-val">' . htmlspecialchars($balText, ENT_QUOTES) . '</div></div>'
+        . '<div class="la-af3-qr-badge"><i class="ri-qr-code-line"></i><span>PromptPay</span></div>'
+        . '</div>';
+
+    $html = preg_replace(
+        '#(<section class="la-credit-card"[^>]*>)#',
+        '$1' . "\n" . $balCard,
+        $html,
+        1
+    );
+
+    // 2) Wrap #laAmt input with big centered currency box + 6 quick-tap chips right inside .la-credit-form
+    $quickUi = '<div class="la-af3-amount-box">'
+        . '<span class="la-af3-baht">฿</span>'
+        . '$1'
+        . '</div>'
+        . '<div class="la-af3-chips" id="laAf3Chips" aria-label="เลือกยอดด่วน">'
+        . '<button type="button" class="la-af3-chip" data-amt="20">฿20</button>'
+        . '<button type="button" class="la-af3-chip" data-amt="50">฿50</button>'
+        . '<button type="button" class="la-af3-chip" data-amt="100">฿100</button>'
+        . '<button type="button" class="la-af3-chip" data-amt="200">฿200</button>'
+        . '<button type="button" class="la-af3-chip" data-amt="500">฿500</button>'
+        . '<button type="button" class="la-af3-chip" data-amt="1000">฿1,000</button>'
+        . '</div>';
+
+    $html = preg_replace(
+        '#(<input\b[^>]*id="laAmt"[^>]*>)#',
+        $quickUi,
+        $html,
+        1
+    );
+
+    // Update submit button text to clean banking CTA
+    $html = str_replace(
+        '>ยืนยันการทำรายการ</button>',
+        '>ถัดไป · สร้างคิวอาร์โค้ดพร้อมเพย์ →</button>',
+        $html
+    );
+
+    // 3) Inject STYLE 03 Mobile Banking App Sheet CSS + interactive chip script
+    $afCss = <<<'HTML'
+<style id="la-addfunds-s03-style">
+  /* STYLE 03: Mobile Banking App Sheet — Responsive Top-Up (/addfunds) */
+  main.la-page.la-credit {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_card: var(--la-card, var(--card, #0b110d));
+    --_surf: var(--la-surface, var(--surface, #111914));
+    --_str: var(--la-stroke, var(--stroke, rgba(255,255,255,0.12)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a69b));
+    --_btn: var(--la-btn, var(--grad, linear-gradient(90deg, var(--_a), var(--_a2))));
+    --_btxt: var(--la-btn-text, var(--btn-text, #071009));
+    padding: 24px 16px 64px !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+  main.la-page.la-credit,
+  main.la-page.la-credit * {
+    box-sizing: border-box !important;
+  }
+  .la-credit-wrap {
+    max-width: 540px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 18px !important;
+  }
+  .la-credit-wrap > h1 {
+    margin: 0 !important;
+    font-size: clamp(1.55rem, 4.5vw, 2rem) !important;
+    font-weight: 800 !important;
+    text-align: center !important;
+    line-height: 1.3 !important;
+    color: var(--_txt) !important;
+  }
+  .la-credit-bc {
+    margin: -10px 0 4px !important;
+    text-align: center !important;
+    font-size: 12.5px !important;
+    color: var(--_mut) !important;
+  }
+  .la-credit-bc a {
+    color: var(--_a) !important;
+    text-decoration: none !important;
+  }
+
+  /* Main App Sheet Card */
+  .la-credit-card {
+    background: var(--_card) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 26%, var(--_str)) !important;
+    border-radius: 26px !important;
+    padding: 22px !important;
+    box-shadow: 0 22px 52px rgba(0,0,0,0.34) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    margin: 0 !important;
+  }
+  html.la-light .la-credit-card {
+    box-shadow: 0 14px 36px rgba(15,23,42,0.08) !important;
+  }
+
+  /* Balance Banner inside Sheet */
+  .la-af3-bal {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--_a) 20%, var(--_surf)), var(--_surf)) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 34%, var(--_str)) !important;
+    border-radius: 18px !important;
+    padding: 16px 18px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+  }
+  .la-af3-bal-lbl {
+    font-size: 12px !important;
+    color: var(--_mut) !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+  }
+  .la-af3-bal-val {
+    font-size: clamp(1.35rem, 5vw, 1.7rem) !important;
+    font-weight: 800 !important;
+    color: var(--_a) !important;
+    line-height: 1.25 !important;
+    margin-top: 2px !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .la-af3-qr-badge {
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    padding: 9px 13px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg, #0a4d9c, #0ea5e9) !important;
+    color: #ffffff !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    flex-shrink: 0 !important;
+  }
+  .la-af3-qr-badge i {
+    font-size: 20px !important;
+    line-height: 1 !important;
+  }
+
+  /* Hide redundant old brand header since balance banner shows PromptPay cleanly */
+  .la-credit-brand {
+    display: none !important;
+  }
+
+  /* Order form & Big Centered Amount Input */
+  .la-credit-form {
+    order: 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    margin: 0 !important;
+  }
+  .la-credit-label {
+    text-align: center !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--_mut) !important;
+    margin: 0 !important;
+  }
+  .la-af3-amount-box {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 12px 14px 16px !important;
+    border-bottom: 1.5px dashed color-mix(in srgb, var(--_a) 32%, var(--_str)) !important;
+  }
+  .la-af3-baht {
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    color: var(--_mut) !important;
+    line-height: 1 !important;
+  }
+  #laAmt.la-credit-input {
+    width: 190px !important;
+    max-width: 75% !important;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    text-align: center !important;
+    font-size: 40px !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    color: var(--_a) !important;
+    padding: 2px 4px !important;
+    margin: 0 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  #laAmt.la-credit-input::placeholder {
+    color: color-mix(in srgb, var(--_mut) 45%, transparent) !important;
+  }
+
+  /* Quick Amount Chips Grid */
+  .la-af3-chips {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 8px !important;
+  }
+  .la-af3-chip {
+    min-height: 44px !important;
+    padding: 8px 6px !important;
+    border-radius: 12px !important;
+    background: color-mix(in srgb, var(--_a) 5%, var(--_surf)) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: transform .12s ease, border-color .15s ease, background .15s ease !important;
+  }
+  .la-af3-chip:active {
+    transform: scale(0.97) !important;
+  }
+  .la-af3-chip:hover,
+  .la-af3-chip.is-on {
+    background: color-mix(in srgb, var(--_a) 18%, transparent) !important;
+    border-color: var(--_a) !important;
+    color: var(--_a) !important;
+  }
+
+  /* Primary Submit CTA */
+  .la-credit-go {
+    width: 100% !important;
+    min-height: 54px !important;
+    padding: 14px 20px !important;
+    border-radius: 15px !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    border: none !important;
+    font-family: inherit !important;
+    font-size: 15.5px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--_a) 26%, transparent) !important;
+    transition: transform .15s ease, opacity .15s ease !important;
+    margin-top: 4px !important;
+  }
+  .la-credit-go:hover {
+    transform: translateY(-1px) !important;
+    opacity: .95 !important;
+  }
+
+  /* Compact Points & Warning Below Form */
+  .la-credit-points {
+    order: 3 !important;
+    margin: 2px 0 0 !important;
+    padding: 12px 14px !important;
+    list-style: none !important;
+    background: color-mix(in srgb, var(--_a) 4%, var(--_surf)) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 14px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
+    color: var(--_mut) !important;
+  }
+  .la-credit-points li {
+    padding-left: 16px !important;
+    position: relative !important;
+  }
+  .la-credit-points li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--_a);
+    font-weight: 800;
+  }
+  .la-credit-warn {
+    order: 4 !important;
+    margin: 0 !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    background: rgba(248, 113, 113, 0.09) !important;
+    border: 1px solid rgba(248, 113, 113, 0.24) !important;
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    color: #fca5a5 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+  html.la-light .la-credit-warn {
+    color: #b91c1c !important;
+  }
+
+  /* Pending Bar & History Card */
+  .la-credit-pending,
+  .la-credit-hist {
+    background: var(--_card) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 22px !important;
+    padding: 18px !important;
+    margin: 0 !important;
+  }
+  .la-pend-acts {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .la-pend-btn {
+    min-height: 42px !important;
+    border-radius: 12px !important;
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+  }
+  .la-pend-btn.is-main {
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    border: none !important;
+  }
+  .la-hist-head {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 12px !important;
+  }
+  .la-hist-head h2 {
+    margin: 0 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: var(--_txt) !important;
+  }
+  .la-hist-item {
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 14px !important;
+    padding: 13px 14px !important;
+  }
+  .la-hist-amt {
+    color: var(--_txt) !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+  }
+  .la-hist-main small {
+    color: var(--_mut) !important;
+  }
+
+  /* QR Modal Mobile Fit */
+  .la-qr-dialog {
+    background: var(--_card) !important;
+    color: var(--_txt) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 30%, var(--_str)) !important;
+    border-radius: 24px !important;
+    max-width: min(420px, calc(100vw - 24px)) !important;
+    width: 100% !important;
+    padding: 24px 20px !important;
+  }
+  .la-qr-img, #laQr img, #laQr canvas {
+    max-width: 100% !important;
+    height: auto !important;
+    border-radius: 14px !important;
+  }
+  .la-qr-slip {
+    width: 100% !important;
+    min-height: 50px !important;
+    border-radius: 14px !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    font-weight: 800 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  @media (max-width: 520px) {
+    main.la-page.la-credit {
+      padding: 16px 12px 54px !important;
+    }
+    .la-credit-card {
+      padding: 16px !important;
+      border-radius: 22px !important;
+      gap: 14px !important;
+    }
+    .la-af3-bal {
+      padding: 14px 14px !important;
+    }
+    #laAmt.la-credit-input {
+      font-size: 34px !important;
+      width: 165px !important;
+    }
+    .la-af3-chip {
+      min-height: 42px !important;
+      font-size: 13.5px !important;
+    }
+    .la-credit-go {
+      min-height: 50px !important;
+      font-size: 15px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  var inp = document.getElementById('laAmt');
+  var box = document.getElementById('laAf3Chips');
+  if (!inp) return;
+  inp.setAttribute('inputmode', 'decimal');
+  if (!inp.getAttribute('placeholder')) inp.setAttribute('placeholder', '100');
+  if (box) {
+    var btns = box.querySelectorAll('.la-af3-chip');
+    function syncActive() {
+      var cur = String(inp.value || '').trim();
+      btns.forEach(function(b){ b.classList.toggle('is-on', b.getAttribute('data-amt') === cur); });
+    }
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        inp.value = btn.getAttribute('data-amt') || '';
+        syncActive();
+        inp.focus();
+      });
+    });
+    inp.addEventListener('input', syncActive);
+    syncActive();
+  }
+})();
+</script>
+HTML;
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $afCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $afCss;
+}
+

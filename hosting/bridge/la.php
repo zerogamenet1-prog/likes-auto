@@ -1282,6 +1282,15 @@ if ($code === 200 && $path === '/admin/appearance/themes') {
     }
 }
 
+// ── Admin Sidebar Unanswered Ticket Count Badge (All /admin/* Pages) ──
+if ($code === 200 && strpos($path, '/admin') === 0 && stripos($respBody, 'class="dash-side"') !== false) {
+    $themesFile = __DIR__ . '/themes_card.php';
+    if (is_file($themesFile)) {
+        require_once $themesFile;
+        $respBody = la_patch_admin_ticket_badge($respBody);
+    }
+}
+
 // ── Site-Wide Signature Editions Theme Engine (All Public & Customer Pages) ──
 if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</head>') !== false) {
     $themesFile = __DIR__ . '/themes_card.php';

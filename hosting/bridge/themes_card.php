@@ -1922,3 +1922,116 @@ CSS;
     return $html;
 }
 
+function la_patch_admin_ticket_badge(string $html): string {
+    if (stripos($html, 'class="dash-side"') === false || stripos($html, 'id="la-admin-ticket-badge-style"') !== false) {
+        return $html;
+    }
+
+    // 1) Read live unanswered ticket count from Render's alert menu first (most real-time)
+    $openCount = null;
+    if (preg_match('#<a\s+href="/admin/tickets"[^>]*>\s*ตั๋วเปิด\s+(\d+)\s*</a>#u', $html, $mAlert)) {
+        $openCount = (int)$mAlert[1];
+    }
+
+    // 2) Fallback to Visperhost SQLite if alert menu didn't contain it
+    if ($openCount === null) {
+        $openCount = 0;
+        $dbFile = is_file(__DIR__ . '/.la-db-restore-latest.db')
+            ? __DIR__ . '/.la-db-restore-latest.db'
+            : __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db';
+        if (is_file($dbFile) && class_exists('SQLite3')) {
+            try {
+                $db = new SQLite3($dbFile, SQLITE3_OPEN_READONLY);
+                $openCount = (int)(@$db->querySingle("SELECT COUNT(*) FROM tickets WHERE LOWER(TRIM(IFNULL(status,''))) IN ('open','pending')") ?: 0);
+                $db->close();
+            } catch (\Throwable $e) {}
+        }
+    }
+
+    // 3) Inject badge CSS (always present so badge styling works cleanly)
+    $badgeCss = <<<'CSS'
+<style id="la-admin-ticket-badge-style">
+  .dash-side a[href="/admin/tickets"] {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  .la-nav-badge {
+    margin-left: auto !important;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff !important;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 22px;
+    text-align: center;
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    animation: laTicketPulse 2.2s infinite;
+  }
+  @keyframes laTicketPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+    50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  }
+  .dash-menu-btn {
+    position: relative !important;
+  }
+  .la-menu-ticket-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.6);
+    pointer-events: none;
+  }
+</style>
+CSS;
+
+    // 4) Patch sidebar link <a href="/admin/tickets" ...>...</a> if count > 0 and badge not already rendered
+    if ($openCount > 0 && stripos($html, 'class="la-nav-badge"') === false) {
+        $badgeHtml = '<span class="la-nav-badge" title="ตั๋วที่ยังไม่ได้ตอบ ' . $openCount . ' รายการ">' . $openCount . '</span>';
+        $html = preg_replace_callback(
+            '#(<aside class="dash-side">.*?</aside>)#s',
+            function ($mAside) use ($badgeHtml) {
+                return preg_replace(
+                    '#(<a\s+href="/admin/tickets"[^>]*>)(.*?)(</a>)#s',
+                    '$1$2 ' . $badgeHtml . '$3',
+                    $mAside[1],
+                    1
+                );
+            },
+            $html,
+            1
+        );
+
+        // Also show count dot on mobile hamburger menu button
+        $html = preg_replace(
+            '#(<button\b[^>]*class="[^"]*dash-menu-btn[^"]*"[^>]*>)(.*?)(</button>)#s',
+            '$1$2<span class="la-menu-ticket-dot" title="ตั๋วที่ยังไม่ได้ตอบ ' . $openCount . ' รายการ">' . $openCount . '</span>$3',
+            $html,
+            1
+        );
+    }
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $badgeCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $badgeCss;
+}
+

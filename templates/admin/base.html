@@ -33,7 +33,7 @@
       {% for group, items in nav_groups %}
       <p class="dash-nav-label">{{ group }}</p>
       {% for key, href, label, icon in items %}
-      <a href="{{ href }}" class="{% if section == key %}active{% endif %}"><i class="{{ icon }}"></i> {{ label }}</a>
+      <a href="{{ href }}" class="{% if section == key %}active{% endif %}"><i class="{{ icon }}"></i> <span>{{ label }}</span>{% if key == 'tickets' and alerts and (alerts.open_tickets or 0) > 0 %}<span class="la-nav-badge" title="ตั๋วที่ยังไม่ได้ตอบ {{ alerts.open_tickets }} รายการ">{{ alerts.open_tickets }}</span>{% endif %}</a>
       {% endfor %}
       {% endfor %}
       <div class="dash-side-foot">

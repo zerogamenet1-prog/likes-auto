@@ -4171,3 +4171,209 @@ CSS;
     return $html . "\n" . $hdrCss;
 }
 
+function la_patch_seo_guide_style01(string $html): string {
+    if (stripos($html, 'id="seo-guide"') === false || stripos($html, 'id="la-seo-s01-style"') !== false) {
+        return $html;
+    }
+
+    if (!preg_match('#<section class="la-section" id="seo-guide"[^>]*>(.*?)</section>#s', $html, $mSec)) {
+        return $html;
+    }
+    $inner = $mSec[1];
+
+    $kicker = 'เว็บปั้มไลค์';
+    $h2 = 'เว็บปั้มไลค์ ปั้มฟอล ปั้มวิว จากแผงไทย';
+    if (preg_match('#<div class="la-kicker">(.*?)</div>#s', $inner, $m)) { $kicker = trim($m[1]); }
+    if (preg_match('#<h2>(.*?)</h2>#s', $inner, $m)) { $h2 = trim($m[1]); }
+
+    $parasHtml = '';
+    if (preg_match_all('#<p[^>]*>.*?</p>#s', $inner, $mPs)) {
+        foreach ($mPs[0] as $pTag) {
+            $parasHtml .= $pTag . "\n";
+        }
+    }
+
+    $linksHtml = '';
+    if (preg_match('#<div class="la-seo-links"[^>]*>(.*?)</div>#s', $inner, $mLinks)) {
+        $linksHtml = trim($mLinks[1]);
+    }
+
+    $newSection = <<<HTML
+<section class="la-section la-seo-s01" id="seo-guide">
+    <div class="la-wrap">
+      <div class="la-seo1-card">
+        <div class="la-seo1-left">
+          <div class="la-kicker la-seo1-kicker">{$kicker}</div>
+          <h2 class="la-seo1-h2">{$h2}</h2>
+          <div class="la-seo1-copy">
+            {$parasHtml}
+          </div>
+        </div>
+        <aside class="la-seo1-right" aria-label="หมวดหมู่บริการและคู่มือ">
+          <div class="la-seo1-rtitle"><i class="ri-links-line"></i> หมวดหมู่บริการ &amp; คู่มือ</div>
+          <div class="la-seo-links la-seo1-links">
+            {$linksHtml}
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+HTML;
+
+    $html = str_replace($mSec[0], $newSection, $html);
+
+    $seoCss = <<<'CSS'
+<style id="la-seo-s01-style">
+  /* STYLE 01: Split Knowledge Card + Quick-Link Dock (#seo-guide) */
+  .la-section.la-seo-s01 {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_card: var(--la-card, var(--card, #0e1628));
+    --_surf: var(--la-surface, var(--surface, #152038));
+    --_str: var(--la-stroke, var(--stroke, rgba(148,163,184,0.18)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a3b8));
+    padding: 36px 0 46px !important;
+    background: transparent !important;
+  }
+  .la-seo-s01 .la-seo1-card {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr) !important;
+    gap: 24px !important;
+    align-items: start !important;
+    background: var(--_card) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 22%, var(--_str)) !important;
+    border-radius: 24px !important;
+    padding: 30px 28px !important;
+    box-shadow: 0 20px 46px rgba(0,0,0,0.28) !important;
+  }
+  html.la-light .la-seo-s01 .la-seo1-card,
+  html[data-la-pack="light"] .la-seo-s01 .la-seo1-card {
+    box-shadow: 0 12px 32px rgba(15,23,42,0.06) !important;
+  }
+  .la-seo1-kicker {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 13px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.35 !important;
+    color: var(--_a) !important;
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 30%, transparent) !important;
+    margin-bottom: 10px !important;
+  }
+  .la-seo1-h2 {
+    margin: 0 0 14px !important;
+    font-size: clamp(1.38rem, 2.6vw, 1.85rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.32 !important;
+    color: var(--_txt) !important;
+  }
+  .la-seo1-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .la-seo1-copy p {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.72 !important;
+    color: var(--_mut) !important;
+  }
+  html.la-light .la-seo1-copy p,
+  html[data-la-pack="light"] .la-seo1-copy p {
+    color: #334155 !important;
+  }
+
+  /* Right Quick-Link Dock */
+  .la-seo1-right {
+    background: color-mix(in srgb, var(--_a) 5%, var(--_surf)) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 18px !important;
+    padding: 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+  }
+  .la-seo1-rtitle {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    color: var(--_a) !important;
+    line-height: 1.4 !important;
+  }
+  .la-seo1-links {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin: 0 !important;
+  }
+  .la-seo1-links a {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: 36px !important;
+    padding: 6px 13px !important;
+    border-radius: 999px !important;
+    background: var(--_card) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.35 !important;
+    text-decoration: none !important;
+    transition: border-color .15s ease, color .15s ease, transform .12s ease !important;
+  }
+  .la-seo1-links a:hover {
+    border-color: var(--_a) !important;
+    color: var(--_a) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  @media (max-width: 860px) {
+    .la-seo-s01 .la-seo1-card {
+      grid-template-columns: 1fr !important;
+      gap: 18px !important;
+      padding: 22px 18px !important;
+      border-radius: 20px !important;
+    }
+  }
+  @media (max-width: 560px) {
+    .la-section.la-seo-s01 {
+      padding: 24px 0 34px !important;
+    }
+    .la-seo-s01 .la-seo1-card {
+      padding: 18px 15px !important;
+      border-radius: 18px !important;
+      gap: 16px !important;
+    }
+    .la-seo1-copy p {
+      font-size: 13.5px !important;
+      line-height: 1.68 !important;
+    }
+    .la-seo1-right {
+      padding: 14px !important;
+      border-radius: 15px !important;
+    }
+    .la-seo1-links {
+      gap: 7px !important;
+    }
+    .la-seo1-links a {
+      padding: 6px 11px !important;
+      font-size: 12px !important;
+    }
+  }
+</style>
+CSS;
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $seoCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $seoCss;
+}
+

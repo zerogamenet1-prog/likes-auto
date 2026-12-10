@@ -3913,3 +3913,261 @@ CSS;
     return $html . "\n" . $sbCss;
 }
 
+function la_patch_header_style03(string $html): string {
+    if (stripos($html, 'class="la-header') === false || stripos($html, 'id="la-header-s03-style"') !== false) {
+        return $html;
+    }
+
+    // 1) Inject Top Announcement Ribbon + Desktop Center Nav inside <header class="la-header ...">
+    $ribbon = '<div class="la-hdr3-ribbon">'
+        . '<span class="la-hdr3-rib-full">⚡ ระบบเพิ่มยอดโซเชียลอัตโนมัติ 24 ชม. · เติมเงินสแกน QR PromptPay เข้ากระเป๋าใน 5 วินาที</span>'
+        . '<span class="la-hdr3-rib-mob">⚡ ออโต้ 24 ชม. · เติมเงิน QR เข้าใน 5 วิ</span>'
+        . '</div>';
+
+    $html = preg_replace(
+        '#(<header\b[^>]*class="[^"]*la-header[^"]*"[^>]*>)#s',
+        '$1' . "\n" . $ribbon,
+        $html,
+        1
+    );
+
+    // Inject clean desktop center nav right before <div class="la-tools"> inside header
+    if (stripos($html, 'class="la-hdr3-nav"') === false) {
+        $centerNav = '<nav class="la-hdr3-nav" aria-label="เมนูหลัก">'
+            . '<a href="/">หน้าแรก</a>'
+            . '<a href="/services">ราคาบริการ</a>'
+            . '<a href="/faq">FAQ</a>'
+            . '<a href="/api">API</a>'
+            . '</nav>';
+        $html = preg_replace(
+            '#(<div class="la-tools")(?![^<]*la-hdr3-nav)#s',
+            $centerNav . "\n" . '$1',
+            $html,
+            1
+        );
+    }
+
+    $hdrCss = <<<'CSS'
+<style id="la-header-s03-style">
+  /* STYLE 03: Dual-Layer Command Header (100% Theme-Synced + Zero Mobile Overflow) */
+  header.la-header {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_nav: var(--la-nav, var(--nav, rgba(8, 12, 22, 0.94)));
+    --_str: var(--la-stroke, var(--stroke, rgba(148, 163, 184, 0.18)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a3b8));
+    --_btn: var(--la-btn, var(--grad, linear-gradient(90deg, var(--_a), var(--_a2))));
+    --_btxt: var(--la-btn-text, var(--btn-text, #071009));
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 90 !important;
+    background: var(--_nav) !important;
+    border-bottom: 1px solid var(--_str) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    padding: 0 !important;
+    max-width: 100vw !important;
+    overflow-x: clip !important;
+  }
+  header.la-header,
+  header.la-header * {
+    box-sizing: border-box !important;
+  }
+
+  /* Top Announcement Ribbon */
+  .la-hdr3-ribbon {
+    width: 100% !important;
+    padding: 6px 14px !important;
+    text-align: center !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 1.4 !important;
+    color: var(--_txt) !important;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--_a) 22%, var(--_nav)), color-mix(in srgb, var(--_a2) 18%, var(--_nav))) !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--_a) 24%, var(--_str)) !important;
+  }
+  html.la-light .la-hdr3-ribbon,
+  html[data-la-pack="light"] .la-hdr3-ribbon {
+    color: #0f172a !important;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--_a) 16%, #ffffff), color-mix(in srgb, var(--_a2) 12%, #ffffff)) !important;
+  }
+  .la-hdr3-rib-mob {
+    display: none !important;
+  }
+
+  /* Main Navbar Row */
+  header.la-header .la-header-inner {
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 10px 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 14px !important;
+    min-height: 60px !important;
+  }
+  header.la-header .la-header-left {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Theme-Synced Brand Logo (Fixes Green-Stuck Logo in Navy/Violet/Light!) */
+  header.la-header .la-brand-mark,
+  header.la-header .pk-brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--_a) 34%, transparent) !important;
+    display: grid !important;
+    place-items: center !important;
+    flex-shrink: 0 !important;
+  }
+  header.la-header .la-brand-mark i,
+  header.la-header .pk-brand-mark i {
+    color: var(--_btxt) !important;
+  }
+  header.la-header .la-brand-text,
+  header.la-header .pk-brand-text {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.015em !important;
+    color: var(--_txt) !important;
+    text-shadow: none !important;
+  }
+  header.la-header .la-brand-text span,
+  header.la-header .pk-brand-text span {
+    color: var(--_a) !important;
+    text-shadow: 0 0 14px color-mix(in srgb, var(--_a) 34%, transparent) !important;
+  }
+
+  /* Desktop Center Nav Links */
+  .la-hdr3-nav {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 4px 6px !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--_a) 6%, transparent) !important;
+    border: 1px solid var(--_str) !important;
+  }
+  .la-hdr3-nav a {
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--_mut) !important;
+    text-decoration: none !important;
+    transition: background .15s ease, color .15s ease !important;
+    white-space: nowrap !important;
+  }
+  .la-hdr3-nav a:hover {
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+    color: var(--_txt) !important;
+  }
+  html.la-light .la-hdr3-nav a,
+  html[data-la-pack="light"] .la-hdr3-nav a {
+    color: #334155 !important;
+  }
+
+  /* Right Tools */
+  header.la-header .la-tools {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  header.la-header .la-nav-login {
+    padding: 8px 14px !important;
+    border-radius: 11px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+  }
+  header.la-header .pk-signup-btn,
+  header.la-header .la-btn-mini {
+    padding: 8px 15px !important;
+    border-radius: 11px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    border: none !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--_a) 28%, transparent) !important;
+    white-space: nowrap !important;
+  }
+
+  /* Tablet & Mobile Responsive (Zero Overflow on 320px–860px) */
+  @media (max-width: 880px) {
+    .la-hdr3-nav {
+      display: none !important;
+    }
+  }
+  @media (max-width: 640px) {
+    .la-hdr3-ribbon {
+      padding: 5px 10px !important;
+      font-size: 11.5px !important;
+    }
+    .la-hdr3-rib-full {
+      display: none !important;
+    }
+    .la-hdr3-rib-mob {
+      display: inline !important;
+    }
+    header.la-header .la-header-inner {
+      padding: 8px 12px !important;
+      min-height: 52px !important;
+      gap: 6px !important;
+    }
+    header.la-header .la-brand-mark,
+    header.la-header .pk-brand-mark {
+      width: 28px !important;
+      height: 28px !important;
+      border-radius: 8px !important;
+      font-size: 13px !important;
+    }
+    header.la-header .la-brand-text,
+    header.la-header .pk-brand-text {
+      font-size: 15px !important;
+    }
+    header.la-header .la-tools {
+      gap: 6px !important;
+    }
+    header.la-header .la-nav-login {
+      padding: 6px 10px !important;
+      font-size: 12px !important;
+    }
+    header.la-header .pk-signup-btn,
+    header.la-header .la-btn-mini {
+      padding: 6px 11px !important;
+      font-size: 12px !important;
+    }
+  }
+  @media (max-width: 440px) {
+    header.la-header .la-nav-login {
+      display: none !important;
+    }
+    header.la-header .la-pack-switch > i,
+    header.la-header .pk-theme-strip > i {
+      display: none !important;
+    }
+  }
+</style>
+CSS;
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $hdrCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $hdrCss;
+}
+

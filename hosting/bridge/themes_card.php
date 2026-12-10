@@ -4441,7 +4441,7 @@ function la_patch_cta_style10(string $html): string
 
             $actsHtml = '<a class="la-btn" href="/signup">สมัครใช้งานฟรี</a>'
                 . '<a class="la-btn la-btn-ghost" href="/signin" onclick="laOpenLogin(event)">เข้าสู่ระบบ</a>';
-            if (preg_match('#<div\b[^>]*class="[^"]*la-cta\b[^"]*"[^>]*>(.*?)</div>#s', $inner, $ma)) {
+            if (preg_match('#<div\b[^>]*class="(?:[^"]*\s)?la-cta(?:\s[^"]*)?"[^>]*>(.*?)</div>#s', $inner, $ma)) {
                 $actsHtml = trim($ma[1]);
             }
 

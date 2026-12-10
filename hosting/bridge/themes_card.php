@@ -2100,6 +2100,52 @@ function la_patch_addfunds_style03(string $html): string {
         $html
     );
 
+    // 2b) Upgrade #laPendingBox to STYLE 08: Inline QR Preview + Actions
+    if (preg_match('#<section class="la-credit-pending" id="laPendingBox"[^>]*>(.*?)</section>#s', $html, $mPend)) {
+        $pInner = $mPend[1];
+        $pAmt = '';
+        if (preg_match('#<b>([^<]+)</b>#', $pInner, $mA)) {
+            $pAmt = trim($mA[1]);
+        }
+        $pId = 0;
+        if (preg_match('#/addfunds/pay/(\d+)/cancel#', $pInner, $mPid)) {
+            $pId = (int)$mPid[1];
+        }
+        $hasSave = (stripos($pInner, 'id="laSaveQrBar"') !== false);
+        $qrThumb = $pId > 0
+            ? '<button type="button" class="la-pend8-qr" id="laOpenQr" title="แตะเพื่อขยาย QR">'
+              . '<img src="/addfunds/pay/' . $pId . '/qr.png" alt="PromptPay QR" width="110" height="110">'
+              . '<span><i class="ri-zoom-in-line"></i> แตะขยาย QR</span>'
+              . '</button>'
+            : '<button type="button" class="la-pend8-qr" id="laOpenQr"><i class="ri-qr-code-line" style="font-size:32px;"></i><span>เปิด QR</span></button>';
+
+        $saveBtn = $hasSave
+            ? '<button class="la-pend8-sec" type="button" id="laSaveQrBar"><i class="ri-download-2-line"></i> บันทึก QR</button>'
+            : '';
+        $cancelForm = $pId > 0
+            ? '<form method="post" action="/addfunds/pay/' . $pId . '/cancel" data-confirm="ยกเลิกรายการนี้?" style="margin:0; display:flex;">'
+              . '<button class="la-pend8-del" type="submit"><i class="ri-close-line"></i> ยกเลิก</button>'
+              . '</form>'
+            : '';
+
+        $newPend = '<section class="la-credit-pending la-pend8" id="laPendingBox">'
+            . '<div class="la-pend8-wrap">'
+            . $qrThumb
+            . '<div class="la-pend8-info">'
+            . '<div class="la-pend8-top">'
+            . '<span class="la-pend8-pill">● รอชำระเงิน</span>'
+            . '<strong class="la-pend8-amt">' . htmlspecialchars($pAmt, ENT_QUOTES, 'UTF-8') . '</strong>'
+            . '</div>'
+            . '<p class="la-pend8-sub">โอนตรงยอดทุกสตางค์ แล้วกดแนบสลิปด้านล่าง</p>'
+            . '<label class="la-pend8-slip" for="laSlipFile"><i class="ri-upload-2-line"></i> แนบสลิปโอนเงิน</label>'
+            . '<div class="la-pend8-row">' . $saveBtn . $cancelForm . '</div>'
+            . '</div>'
+            . '</div>'
+            . '</section>';
+
+        $html = str_replace($mPend[0], $newPend, $html);
+    }
+
     // 3) Inject STYLE 03 Mobile Banking App Sheet CSS + interactive chip script
     $afCss = <<<'HTML'
 <style id="la-addfunds-s03-style">
@@ -2419,7 +2465,7 @@ function la_patch_addfunds_style03(string $html): string {
     color: #b91c1c !important;
   }
 
-  /* Pending Bar & History Card */
+  /* Pending Bar (STYLE 08: Inline QR Preview + Actions) & History Card */
   .la-credit-pending,
   .la-credit-hist {
     background: var(--_card) !important;
@@ -2428,21 +2474,166 @@ function la_patch_addfunds_style03(string $html): string {
     padding: 18px !important;
     margin: 0 !important;
   }
-  .la-pend-acts {
+  .la-credit-pending.la-pend8 {
+    border-color: color-mix(in srgb, var(--_a) 32%, var(--_str)) !important;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.24) !important;
+  }
+  html.la-light .la-credit-pending.la-pend8 {
+    box-shadow: 0 10px 26px rgba(15,23,42,0.06) !important;
+  }
+  .la-pend8-wrap {
+    display: grid !important;
+    grid-template-columns: 118px 1fr !important;
+    gap: 16px !important;
+    align-items: center !important;
+  }
+  .la-pend8-qr {
+    width: 118px !important;
+    padding: 8px 8px 6px !important;
+    border-radius: 16px !important;
+    background: #ffffff !important;
+    border: 2px solid var(--_a) !important;
     display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 5px !important;
+    cursor: pointer !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--_a) 22%, transparent) !important;
+    transition: transform .15s ease !important;
+  }
+  .la-pend8-qr:hover {
+    transform: scale(1.03) !important;
+  }
+  .la-pend8-qr img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    display: block !important;
+    border-radius: 8px !important;
+    object-fit: contain !important;
+  }
+  .la-pend8-qr span {
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    line-height: 1.2 !important;
+  }
+  .la-pend8-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+  }
+  .la-pend8-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     flex-wrap: wrap !important;
-    gap: 8px !important;
+    gap: 6px !important;
   }
-  .la-pend-btn {
-    min-height: 42px !important;
-    border-radius: 12px !important;
-    flex: 1 1 auto !important;
+  .la-pend8-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    background: rgba(251, 191, 36, 0.15) !important;
+    color: #f59e0b !important;
+    border: 1px solid rgba(251, 191, 36, 0.34) !important;
+  }
+  .la-pend8-amt {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: var(--_a) !important;
+    font-variant-numeric: tabular-nums !important;
+    line-height: 1.2 !important;
+  }
+  .la-pend8-sub {
+    margin: 0 !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+    color: var(--_mut) !important;
+  }
+  html.la-light .la-pend8-sub,
+  html[data-la-pack="light"] .la-pend8-sub {
+    color: #475569 !important;
+  }
+  .la-pend8-slip {
+    display: inline-flex !important;
+    align-items: center !important;
     justify-content: center !important;
-  }
-  .la-pend-btn.is-main {
+    gap: 7px !important;
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 14px !important;
+    border-radius: 13px !important;
     background: var(--_btn) !important;
     color: var(--_btxt) !important;
-    border: none !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    cursor: pointer !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--_a) 24%, transparent) !important;
+  }
+  .la-pend8-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+  .la-pend8-sec {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 7px 10px !important;
+    border-radius: 11px !important;
+    background: var(--_surf) !important;
+    color: var(--_txt) !important;
+    border: 1px solid var(--_str) !important;
+    font-family: inherit !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  .la-pend8-del {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 7px 10px !important;
+    border-radius: 11px !important;
+    background: rgba(248, 113, 113, 0.11) !important;
+    color: #f87171 !important;
+    border: 1px solid rgba(248, 113, 113, 0.28) !important;
+    font-family: inherit !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  html.la-light .la-pend8-del,
+  html[data-la-pack="light"] .la-pend8-del {
+    color: #dc2626 !important;
+  }
+  @media (max-width: 420px) {
+    .la-pend8-wrap {
+      grid-template-columns: 96px 1fr !important;
+      gap: 12px !important;
+    }
+    .la-pend8-qr {
+      width: 96px !important;
+      padding: 6px !important;
+    }
+    .la-pend8-amt {
+      font-size: 18px !important;
+    }
   }
   .la-hist-head {
     display: flex !important;

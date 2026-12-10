@@ -1818,6 +1818,9 @@ if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</body
             $respBody = la_patch_addfunds_style03($respBody);
         } elseif (strpos($path, '/neworder') === 0) {
             $respBody = la_patch_neworder_style01($respBody);
+        } elseif ($path === '/' || $path === '') {
+            // Remove hamburger menu button from homepage header only
+            $respBody = preg_replace('#<button\b[^>]*class="[^"]*la-menu-btn[^"]*"[^>]*>.*?</button>#s', '', $respBody, 1);
         }
     }
 }

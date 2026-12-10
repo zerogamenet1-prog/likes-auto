@@ -3148,16 +3148,16 @@ function la_patch_neworder_style01(string $html): string {
     align-items: start !important;
   }
 
-  /* Main Mobile Banking Order Sheet */
+  /* Main Mobile Banking Order Sheet (Tight STYLE 01 Rhythm — No Label/Input Double Gap) */
   .la-order-page .la-order-card {
     background: var(--_card) !important;
     border: 1px solid color-mix(in srgb, var(--_a) 22%, var(--_str)) !important;
     border-radius: 24px !important;
-    padding: 24px !important;
+    padding: 20px 22px !important;
     box-shadow: 0 20px 48px rgba(0,0,0,0.28) !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 14px !important;
+    gap: 0 !important;
     min-width: 0 !important;
   }
   html.la-light .la-order-page .la-order-card,
@@ -3166,24 +3166,41 @@ function la_patch_neworder_style01(string $html): string {
   }
   .la-order-page .la-field {
     display: block !important;
-    font-size: 13px !important;
+    font-size: 12.5px !important;
     font-weight: 700 !important;
-    color: var(--_txt) !important;
-    margin: 2px 0 6px !important;
+    color: var(--_mut) !important;
+    margin: 14px 0 6px !important;
+    line-height: 1.35 !important;
+  }
+  html.la-light .la-order-page .la-field,
+  html[data-la-pack="light"] .la-order-page .la-field {
+    color: #475569 !important;
+  }
+  .la-order-page .la-order-card > .la-field:first-child,
+  .la-order-page #link-wrap .la-field,
+  .la-order-page .la-metrics .la-field,
+  .la-order-page #comments-wrap .la-field {
+    margin-top: 0 !important;
+  }
+  .la-order-page #link-wrap,
+  .la-order-page .la-metrics,
+  .la-order-page #comments-wrap {
+    margin-top: 14px !important;
   }
   .la-order-page .la-input,
   .la-order-page select.la-input,
   .la-order-page textarea.la-input {
     width: 100% !important;
-    min-height: 46px !important;
-    padding: 10px 14px !important;
-    border-radius: 13px !important;
+    min-height: 44px !important;
+    padding: 9px 13px !important;
+    border-radius: 12px !important;
     background: var(--_surf) !important;
     border: 1px solid var(--_str) !important;
     color: var(--_txt) !important;
     font-family: inherit !important;
-    font-size: 14.5px !important;
-    line-height: 1.45 !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
     transition: border-color .15s ease !important;
   }
   .la-order-page .la-input:focus {
@@ -3195,39 +3212,50 @@ function la_patch_neworder_style01(string $html): string {
     color: var(--_txt) !important;
   }
 
-  /* Service Description Box (#svc-explain) — Preserved & Polished */
+  /* Service Description Box (#svc-explain) — Compact & Clean */
   .la-order-page .la-explain {
     background: color-mix(in srgb, var(--_a) 5%, var(--_surf)) !important;
     border: 1px solid var(--_str) !important;
-    border-radius: 15px !important;
-    padding: 14px 16px !important;
-    font-size: 13.5px !important;
-    line-height: 1.68 !important;
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
     color: var(--_txt) !important;
     word-break: break-word !important;
+    margin: 0 !important;
   }
   .la-order-page .la-explain p,
   .la-order-page .la-explain li {
     color: var(--_mut) !important;
-    line-height: 1.65 !important;
+    line-height: 1.52 !important;
+    margin-top: 3px !important;
+    margin-bottom: 3px !important;
   }
   html.la-light .la-order-page .la-explain,
   html[data-la-pack="light"] .la-order-page .la-explain,
   html.la-light .la-order-page .la-explain p,
-  html[data-la-pack="light"] .la-order-page .la-explain p {
+  html[data-la-pack="light"] .la-order-page .la-explain p,
+  html.la-light .la-order-page .la-explain li,
+  html[data-la-pack="light"] .la-order-page .la-explain li {
     color: #334155 !important;
   }
 
-  /* Link Input + Paste Button */
+  /* Link Input + Paste Button (Clean Side-by-Side, Zero Overlap) */
   .la-order-page .la-linkrow {
     display: flex !important;
     gap: 8px !important;
     align-items: stretch !important;
   }
+  .la-order-page .la-linkrow .la-input {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
   .la-order-page .la-paste {
-    padding: 0 16px !important;
-    min-height: 46px !important;
-    border-radius: 13px !important;
+    position: static !important;
+    transform: none !important;
+    padding: 0 15px !important;
+    min-height: 44px !important;
+    border-radius: 12px !important;
     background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
     border: 1px solid color-mix(in srgb, var(--_a) 34%, transparent) !important;
     color: var(--_a) !important;
@@ -3247,15 +3275,15 @@ function la_patch_neworder_style01(string $html): string {
   }
   .la-order-page #charge-preview {
     font-weight: 800 !important;
-    font-size: 16.5px !important;
+    font-size: 16px !important;
     color: var(--_a) !important;
     border-color: color-mix(in srgb, var(--_a) 36%, var(--_str)) !important;
     background: color-mix(in srgb, var(--_a) 9%, var(--_surf)) !important;
     font-variant-numeric: tabular-nums !important;
   }
   .la-order-page .la-qty-hint {
-    margin: -4px 0 0 !important;
-    font-size: 12.5px !important;
+    margin: 6px 0 0 !important;
+    font-size: 12px !important;
     color: var(--_mut) !important;
   }
   html.la-light .la-order-page .la-qty-hint,
@@ -3267,17 +3295,18 @@ function la_patch_neworder_style01(string $html): string {
   .la-order-page .la-chips {
     display: flex !important;
     flex-wrap: wrap !important;
-    gap: 8px !important;
+    gap: 7px !important;
+    margin-top: 8px !important;
   }
   .la-order-page .la-chips button {
-    min-height: 38px !important;
-    padding: 6px 14px !important;
-    border-radius: 11px !important;
+    min-height: 36px !important;
+    padding: 5px 13px !important;
+    border-radius: 10px !important;
     background: var(--_surf) !important;
     border: 1px solid var(--_str) !important;
     color: var(--_txt) !important;
     font-family: inherit !important;
-    font-size: 13px !important;
+    font-size: 12.5px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
   }
@@ -3291,17 +3320,17 @@ function la_patch_neworder_style01(string $html): string {
   /* Primary Submit Button */
   .la-order-page .la-order-card button[type="submit"] {
     width: 100% !important;
-    min-height: 54px !important;
-    border-radius: 15px !important;
+    min-height: 50px !important;
+    border-radius: 14px !important;
     background: var(--_btn) !important;
     color: var(--_btxt) !important;
     border: none !important;
     font-family: inherit !important;
-    font-size: 16px !important;
+    font-size: 15.5px !important;
     font-weight: 800 !important;
     box-shadow: 0 12px 28px color-mix(in srgb, var(--_a) 26%, transparent) !important;
     cursor: pointer !important;
-    margin-top: 4px !important;
+    margin-top: 16px !important;
   }
 
   /* 4) Sidebar Cards (Help + Announcement + Recent Orders) */

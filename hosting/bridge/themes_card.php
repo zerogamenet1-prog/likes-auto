@@ -4702,4 +4702,400 @@ CSS;
     return $html . "\n" . $ctaCss;
 }
 
+/**
+ * STYLE 01: Balanced Bento Pro Footer (#site-footer)
+ * - Moves the 4 payment chips cleanly into .la-foot-brand under the live status pill.
+ * - Splits the 16-link "บริการ" column into a balanced 2-column sub-grid.
+ * - Preserves 100% of links, icons, logged-in/logged-out account links, quick pills, and copyright.
+ * - Adapts dynamically to all Classic 4 packs + 10 Signature themes (including Light) and fits mobile 100%.
+ */
+function la_patch_footer_style01(string $html): string
+{
+    if (stripos($html, 'id="la-footer-s01-style"') !== false) {
+        return $html;
+    }
+    if (stripos($html, 'id="site-footer"') === false) {
+        return $html;
+    }
+
+    $html = preg_replace_callback(
+        '#<footer\b([^>]*\bid="site-footer"[^>]*)>(.*?)</footer>#s',
+        function ($m) {
+            $attrs = $m[1];
+            $inner = $m[2];
+
+            if (preg_match('/class="([^"]*)"/', $attrs)) {
+                $attrs = preg_replace('/class="([^"]*)"/', 'class="$1 la-foot-s01"', $attrs, 1);
+            } else {
+                $attrs .= ' class="la-foot-s01"';
+            }
+
+            // Extract payment <span> chips from the "ชำระเงิน" column and place them neatly inside .la-foot-brand
+            $payChipsHtml = '';
+            if (preg_match('#<nav\b[^>]*aria-label="ชำระเงิน"[^>]*>(.*?)</nav>#s', $inner, $mp)) {
+                if (preg_match_all('#<span\b[^>]*>.*?</span>#s', $mp[1], $mSpans)) {
+                    foreach ($mSpans[0] as $sp) {
+                        $payChipsHtml .= '<span class="la-f01-pay">' . preg_replace('#^<span\b[^>]*>|</span>$#s', '', $sp) . '</span>';
+                    }
+                }
+                if ($payChipsHtml !== '') {
+                    // Remove the standalone payment column so .la-foot-nav has 3 balanced columns
+                    $inner = str_replace($mp[0], '', $inner);
+                    // Inject payment chips at the end of .la-foot-brand
+                    $inner = preg_replace(
+                        '#(<div\b[^>]*class="[^"]*la-foot-brand[^"]*"[^>]*>.*?)(</div>)#s',
+                        '$1<div class="la-f01-pays">' . $payChipsHtml . '</div>$2',
+                        $inner,
+                        1
+                    );
+                }
+            }
+
+            // Wrap links inside "บริการ" nav into a 2-column sub-grid while keeping <h5> as heading
+            $inner = preg_replace_callback(
+                '#(<nav\b[^>]*aria-label="บริการ"[^>]*>\s*<h5\b[^>]*>.*?</h5>)(.*?)(</nav>)#s',
+                function ($ms) {
+                    return $ms[1] . '<div class="la-f01-svc2">' . trim($ms[2]) . '</div>' . $ms[3];
+                },
+                $inner,
+                1
+            );
+
+            return '<footer' . $attrs . '>' . $inner . '</footer>';
+        },
+        $html,
+        1
+    );
+
+    $footCss = <<<'CSS'
+<style id="la-footer-s01-style">
+  /* STYLE 01: Balanced Bento Pro Footer (#site-footer.la-foot-s01) */
+  footer.la-footer.la-foot-s01 {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_card: var(--la-card, var(--card, #0e151f));
+    --_surf: var(--la-surface, var(--surface, #131c29));
+    --_str: var(--la-stroke, var(--stroke, rgba(148,163,184,0.16)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a3b8));
+    --_btn: var(--la-btn, var(--grad, linear-gradient(135deg, var(--_a), var(--_a2))));
+    --_btxt: var(--la-btn-text, var(--btn-text, #071108));
+    background: transparent !important;
+    border-top: 0 !important;
+    padding: 12px 16px 36px !important;
+  }
+  footer.la-foot-s01,
+  footer.la-foot-s01 * {
+    box-sizing: border-box !important;
+  }
+  footer.la-foot-s01 .la-foot-shell {
+    max-width: 1180px !important;
+    margin: 0 auto !important;
+    background: var(--_card) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 26px !important;
+    padding: 36px 36px 24px !important;
+    box-shadow: 0 24px 60px -30px rgba(0,0,0,0.55) !important;
+    display: grid !important;
+    grid-template-columns: 1.05fr 2.45fr !important;
+    column-gap: 32px !important;
+    row-gap: 0 !important;
+    align-items: start !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-shell,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-shell {
+    background: #ffffff !important;
+    border-color: rgba(15,23,42,0.10) !important;
+    box-shadow: 0 18px 46px -26px rgba(15,23,42,0.14) !important;
+  }
+
+  /* Brand Column */
+  footer.la-foot-s01 .la-foot-brand {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding-bottom: 24px !important;
+  }
+  footer.la-foot-s01 .la-brand {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-decoration: none !important;
+  }
+  footer.la-foot-s01 .la-brand-mark {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+    display: grid !important;
+    place-items: center !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    font-size: 18px !important;
+    box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--_a) 55%, transparent) !important;
+  }
+  footer.la-foot-s01 .la-brand-text {
+    font-size: 19px !important;
+    font-weight: 900 !important;
+    color: var(--_txt) !important;
+    letter-spacing: -0.01em !important;
+  }
+  footer.la-foot-s01 .la-brand-text em {
+    font-style: normal !important;
+    color: var(--_a) !important;
+  }
+  html.la-light footer.la-foot-s01 .la-brand-text,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-brand-text {
+    color: #0f172a !important;
+  }
+  footer.la-foot-s01 .la-foot-lead {
+    margin: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+    color: var(--_mut) !important;
+    max-width: 290px !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-lead,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-lead {
+    color: #475569 !important;
+  }
+  footer.la-foot-s01 .la-foot-live {
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--_a) 13%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 30%, transparent) !important;
+    color: var(--_a) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+  footer.la-foot-s01 .la-foot-live i {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: var(--_a) !important;
+    box-shadow: 0 0 8px var(--_a) !important;
+    display: inline-block !important;
+  }
+  footer.la-foot-s01 .la-f01-pays {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+    margin-top: 4px !important;
+  }
+  footer.la-foot-s01 .la-f01-pay {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 5px 10px !important;
+    border-radius: 9px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: var(--_txt) !important;
+  }
+  footer.la-foot-s01 .la-f01-pay i {
+    color: var(--_a) !important;
+    font-size: 13px !important;
+  }
+  html.la-light footer.la-foot-s01 .la-f01-pay,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-f01-pay {
+    background: #f8fafc !important;
+    border-color: rgba(15,23,42,0.10) !important;
+    color: #1e293b !important;
+  }
+
+  /* 3 Balanced Nav Columns (Services 2-col + Help + Account) */
+  footer.la-foot-s01 .la-foot-nav {
+    display: grid !important;
+    grid-template-columns: 1.55fr 0.85fr 0.75fr !important;
+    gap: 24px !important;
+    padding-bottom: 24px !important;
+  }
+  footer.la-foot-s01 .la-foot-col {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+  }
+  footer.la-foot-s01 .la-foot-col h5 {
+    margin: 0 0 6px !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: var(--_txt) !important;
+    letter-spacing: 0.01em !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-col h5,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-col h5 {
+    color: #0f172a !important;
+  }
+  footer.la-foot-s01 .la-f01-svc2 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px 14px !important;
+  }
+  footer.la-foot-s01 .la-foot-col a {
+    color: var(--_mut) !important;
+    text-decoration: none !important;
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+    transition: color .15s ease !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  footer.la-foot-s01 .la-foot-col a:hover {
+    color: var(--_a) !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-col a,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-col a {
+    color: #475569 !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-col a:hover,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-col a:hover {
+    color: var(--_a) !important;
+  }
+
+  /* Quick Action Strip (Full Width Row 2) */
+  footer.la-foot-s01 .la-foot-quick {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 9px !important;
+    padding: 18px 0 !important;
+    border-top: 1px solid var(--_str) !important;
+    border-bottom: 1px solid var(--_str) !important;
+    margin: 0 !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-quick,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-quick {
+    border-color: rgba(15,23,42,0.10) !important;
+  }
+  footer.la-foot-s01 .la-foot-quick a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    min-height: 38px !important;
+    padding: 7px 14px !important;
+    border-radius: 11px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    text-decoration: none !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    transition: border-color .15s ease, color .15s ease, transform .12s ease !important;
+  }
+  footer.la-foot-s01 .la-foot-quick a i {
+    color: var(--_a) !important;
+    font-size: 14px !important;
+  }
+  footer.la-foot-s01 .la-foot-quick a:hover {
+    border-color: var(--_a) !important;
+    color: var(--_a) !important;
+    transform: translateY(-1px) !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-quick a,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-quick a {
+    background: #f8fafc !important;
+    border-color: rgba(15,23,42,0.10) !important;
+    color: #0f172a !important;
+  }
+
+  /* Copyright Bar (Full Width Row 3) */
+  footer.la-foot-s01 .la-foot-copy {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: wrap !important;
+    gap: 8px 16px !important;
+    padding-top: 16px !important;
+    margin: 0 !important;
+    border-top: 0 !important;
+    font-size: 12px !important;
+    color: var(--_mut) !important;
+    line-height: 1.55 !important;
+  }
+  html.la-light footer.la-foot-s01 .la-foot-copy,
+  html[data-la-pack="light"] footer.la-foot-s01 .la-foot-copy {
+    color: #64748b !important;
+  }
+
+  /* Tablet */
+  @media (max-width: 960px) {
+    footer.la-foot-s01 .la-foot-shell {
+      grid-template-columns: 1fr !important;
+      padding: 28px 24px 20px !important;
+    }
+    footer.la-foot-s01 .la-foot-brand {
+      padding-bottom: 20px !important;
+      border-bottom: 1px solid var(--_str) !important;
+      margin-bottom: 20px !important;
+    }
+    footer.la-foot-s01 .la-foot-nav {
+      grid-template-columns: 1.4fr 0.8fr 0.8fr !important;
+      gap: 20px !important;
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    footer.la-footer.la-foot-s01 {
+      padding: 8px 12px 26px !important;
+    }
+    footer.la-foot-s01 .la-foot-shell {
+      border-radius: 20px !important;
+      padding: 22px 16px 18px !important;
+    }
+    footer.la-foot-s01 .la-foot-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 20px 14px !important;
+      padding-bottom: 18px !important;
+    }
+    footer.la-foot-s01 .la-foot-col[aria-label="บริการ"] {
+      grid-column: 1 / -1 !important;
+    }
+    footer.la-foot-s01 .la-f01-svc2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 7px 12px !important;
+    }
+    footer.la-foot-s01 .la-foot-col a {
+      font-size: 12.5px !important;
+    }
+    footer.la-foot-s01 .la-foot-quick {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 8px !important;
+      padding: 14px 0 !important;
+    }
+    footer.la-foot-s01 .la-foot-quick a {
+      width: 100% !important;
+      min-height: 40px !important;
+      font-size: 12.5px !important;
+    }
+    footer.la-foot-s01 .la-foot-copy {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      font-size: 11.5px !important;
+      padding-top: 14px !important;
+    }
+  }
+</style>
+CSS;
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $footCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $footCss;
+}
+
+
 

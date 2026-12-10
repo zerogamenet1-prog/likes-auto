@@ -2917,6 +2917,60 @@ function la_patch_neworder_style01(string $html): string {
         return $html;
     }
 
+    // Safety net: if #platBar only has "ทั้งหมด", populate ALL active platforms from #cat-pick with crisp SVG app icons
+    if (preg_match('#(<div class="la-platbar" id="platBar"[^>]*>)(.*?)(</div>)#s', $html, $mPb)) {
+        $btnCount = substr_count($mPb[2], '<button');
+        if ($btnCount <= 1 && preg_match_all('#data-plat="([^"]+)"#', $html, $mPlats)) {
+            $seen = [];
+            $iconMap = [
+                'tiktok' => 'tiktok.svg',
+                'instagram' => 'instagram.svg',
+                'facebook' => 'facebook.svg',
+                'youtube' => 'youtube.svg',
+                'twitter' => 'x.svg',
+                'x' => 'x.svg',
+                'telegram' => 'telegram.svg',
+                'spotify' => 'spotify.svg',
+                'shopee' => 'shopee.svg',
+                'lazada' => 'lazada.svg',
+                'line' => 'line.svg',
+                'threads' => 'threads.svg',
+                'twitch' => 'twitch.svg',
+                'discord' => 'discord.svg',
+                'soundcloud' => 'soundcloud.svg',
+                'google' => 'google.svg',
+                'linkedin' => 'linkedin.svg',
+                'pinterest' => 'pinterest.svg',
+                'reddit' => 'reddit.svg',
+                'snapchat' => 'snapchat.svg',
+                'whatsapp' => 'whatsapp.svg',
+                'website' => 'website.svg',
+                'traffic' => 'website.svg',
+            ];
+            $extraBtns = '';
+            foreach ($mPlats[1] as $rawPlat) {
+                $pName = html_entity_decode(trim($rawPlat), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if ($pName === '' || isset($seen[$pName])) {
+                    continue;
+                }
+                $seen[$pName] = true;
+                $low = strtolower($pName);
+                $svg = 'app.svg';
+                foreach ($iconMap as $kw => $file) {
+                    if ($low === $kw || strpos($low, $kw) !== false) {
+                        $svg = $file;
+                        break;
+                    }
+                }
+                $ePlat = htmlspecialchars($pName, ENT_QUOTES, 'UTF-8');
+                $extraBtns .= "\n    <button type=\"button\" data-cat=\"{$ePlat}\"><img class=\"la-platlogo\" src=\"/static/assets/plats/{$svg}\" alt=\"{$ePlat}\"><span>{$ePlat}</span></button>";
+            }
+            if ($extraBtns !== '') {
+                $html = str_replace($mPb[0], $mPb[1] . $mPb[2] . $extraBtns . "\n  " . $mPb[3], $html);
+            }
+        }
+    }
+
     $noCss = <<<'CSS'
 <style id="la-neworder-s01-style">
   /* STYLE 01: Mobile Banking Pro Sheet — /neworder (Keeps #svc-explain & .la-platlogo 100%) */
@@ -3003,40 +3057,51 @@ function la_patch_neworder_style01(string $html): string {
     flex-shrink: 0 !important;
   }
 
-  /* 2) Platform App Pill Bar (Keeps .la-platlogo Crisp!) */
+  /* 2) Platform App Icon Grid (Shows ALL Available Apps at a Glance!) */
   .la-order-page .la-platbar {
-    display: flex !important;
-    flex-wrap: nowrap !important;
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)) !important;
     gap: 8px !important;
-    overflow-x: auto !important;
-    padding: 4px 2px 10px !important;
-    margin-bottom: 14px !important;
-    -webkit-overflow-scrolling: touch !important;
-    scrollbar-width: none !important;
-  }
-  .la-order-page .la-platbar::-webkit-scrollbar {
-    display: none !important;
+    overflow: visible !important;
+    padding: 4px 0 6px !important;
+    margin-bottom: 16px !important;
   }
   .la-order-page .la-platbar button {
-    display: inline-flex !important;
+    display: flex !important;
+    flex-direction: row !important;
     align-items: center !important;
-    gap: 8px !important;
-    min-height: 40px !important;
-    padding: 7px 14px !important;
-    border-radius: 999px !important;
+    justify-content: flex-start !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+    border-radius: 13px !important;
     background: var(--_card) !important;
     border: 1px solid var(--_str) !important;
     color: var(--_txt) !important;
     font-family: inherit !important;
     font-size: 13px !important;
     font-weight: 700 !important;
+    text-align: left !important;
     white-space: nowrap !important;
-    flex-shrink: 0 !important;
     cursor: pointer !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.14) !important;
     transition: border-color .15s ease, transform .12s ease !important;
+  }
+  html.la-light .la-order-page .la-platbar button,
+  html[data-la-pack="light"] .la-order-page .la-platbar button {
+    box-shadow: 0 4px 12px rgba(15,23,42,0.05) !important;
+  }
+  .la-order-page .la-platbar button span {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    min-width: 0 !important;
   }
   .la-order-page .la-platbar button:hover {
     border-color: var(--_a) !important;
+    transform: translateY(-1px) !important;
   }
   .la-order-page .la-platbar button.is-on {
     background: var(--_btn) !important;
@@ -3044,12 +3109,35 @@ function la_patch_neworder_style01(string $html): string {
     border-color: transparent !important;
     box-shadow: 0 6px 18px color-mix(in srgb, var(--_a) 26%, transparent) !important;
   }
-  .la-order-page .la-platbar .la-platlogo {
-    width: 20px !important;
-    height: 20px !important;
-    border-radius: 5px !important;
+  .la-order-page .la-platbar .la-platlogo,
+  .la-order-page .la-platbar button i {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 18px !important;
+    line-height: 22px !important;
+    text-align: center !important;
+    border-radius: 6px !important;
     object-fit: contain !important;
     flex-shrink: 0 !important;
+  }
+  @media (max-width: 560px) {
+    .la-order-page .la-platbar {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 7px !important;
+    }
+    .la-order-page .la-platbar button {
+      padding: 8px 8px !important;
+      gap: 6px !important;
+      font-size: 12px !important;
+      min-height: 40px !important;
+    }
+    .la-order-page .la-platbar .la-platlogo,
+    .la-order-page .la-platbar button i {
+      width: 18px !important;
+      height: 18px !important;
+      font-size: 16px !important;
+      line-height: 18px !important;
+    }
   }
 
   /* 3) Main 2-Column Workspace Grid */

@@ -276,24 +276,17 @@ function la_patch_admin_orders(string $html): string {
                 </button>
               </form>
 
-              <!-- Send Pending Button -->
-              <form method="post" action="/admin/crons/orders" class="om-inline-form" onsubmit="if(!confirm('ส่งออเดอร์ที่ค้างส่งไปยังผู้ให้บริการทันที?')) return false; var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> กำลังส่ง...'; } return true;">
-                <button type="submit" class="om-btn om-btn-send-all" title="ส่งออเดอร์ค้างส่งทั้งหมดไปยัง API ทันที">
-                  <i class="ri-send-plane-2-fill"></i> ส่งออเดอร์ค้างทันที
-                </button>
-              </form>
-
               <!-- Live Heartbeat Indicator -->
-              <div class="om-live-badge" title="ระบบซิงค์อัตโนมัติทำงานร่วมกับ JustAnotherPanel API และ DirectAdmin Linux Crontab ตลอด 24 ชม.">
+              <div class="om-live-badge" title="ระบบส่งออเดอร์และซิงค์สถานะอัตโนมัติทำงานตลอด 24 ชม.">
                 <span class="om-pulse-dot"></span>
-                <span>ซิงค์สด 24 ชม.</span>
+                <span>ส่ง &amp; ซิงค์ออโต้ 24 ชม.</span>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ── 3. Orders Cards List ── -->
-        <div class="om-cards-list" id="omCardsContainer">
+        <!-- ── 3. STYLE 01: Stripe / Linear Pro Data Table ── -->
+        <div class="om-s01-wrap" id="omCardsContainer">
           <?php if (empty($orders)): ?>
             <div class="om-empty-card">
               <div class="om-empty-icon"><i class="ri-inbox-line"></i></div>
@@ -304,6 +297,19 @@ function la_patch_admin_orders(string $html): string {
               <?php endif; ?>
             </div>
           <?php else: ?>
+            <div class="om-s01-tblwrap">
+              <table class="om-s01-tbl">
+                <thead>
+                  <tr>
+                    <th>#ID / เวลา</th>
+                    <th>ลูกค้า / API</th>
+                    <th>บริการ &amp; ลิงก์</th>
+                    <th>จำนวน / ราคา</th>
+                    <th>สถานะ API</th>
+                    <th style="text-align:right;">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody>
             <?php foreach ($orders as $ord): 
               $oid = (int)$ord['id'];
               $st = strtolower(trim((string)$ord['status']));
@@ -315,7 +321,10 @@ function la_patch_admin_orders(string $html): string {
               $startCnt = (string)($ord['start_count'] ?? '-');
               $remains = (string)($ord['remains'] ?? '-');
               $hasErr = !empty($ord['api_error']) && $ord['api_error'] !== '-';
-              
+              $svcLabel = (string)($ord['svc_name'] ?? $ord['service']);
+              $linkStr = trim((string)($ord['link'] ?? ''));
+              $createdShort = substr((string)($ord['created_at'] ?? ''), 0, 16);
+
               // Progress calculation
               $progPct = 0;
               if ($st === 'completed') {
@@ -325,12 +334,14 @@ function la_patch_admin_orders(string $html): string {
                   $remVal = (float)$remains;
                   $doneVal = max(0, $qty - $remVal);
                   $progPct = (int)round(($doneVal / $qty) * 100);
-                  $progPct = max(5, min(95, $progPct));
+                  $progPct = max(8, min(95, $progPct));
                 } else {
                   $progPct = 35;
                 }
+              } elseif ($st === 'pending') {
+                $progPct = $hasApi ? 15 : 5;
               } elseif ($st === 'partial') {
-                $progPct = 50;
+                $progPct = 55;
               }
 
               // Provider Live Status string
@@ -343,263 +354,216 @@ function la_patch_admin_orders(string $html): string {
                 elseif ($st === 'canceled') $apiSt = 'Canceled';
               }
 
-              // Status meta
+              // Compact Status Pill for Stripe Table
               if ($hasApi) {
                 if ($st === 'completed') {
-                  $stInfo = ['สำเร็จ (API: Completed)', 'om-st-completed', 'ri-checkbox-circle-fill'];
+                  $stInfo = ['สำเร็จ', 'om-st-completed', 'ri-checkbox-circle-fill'];
                 } elseif ($st === 'processing') {
-                  $stInfo = ['กำลังทำ (API: ' . ($apiSt ?: 'In progress') . ')', 'om-st-processing', 'ri-loader-4-line om-spin'];
+                  $stInfo = ['กำลังทำ', 'om-st-processing', 'ri-loader-4-line om-spin'];
                 } elseif ($st === 'pending') {
-                  $stInfo = ['ในคิว (API: ' . ($apiSt ?: 'Pending') . ')', 'om-st-pending', 'ri-time-line'];
+                  $stInfo = ['ในคิว API', 'om-st-pending', 'ri-time-line'];
                 } elseif ($st === 'partial') {
-                  $stInfo = ['บางส่วน (API: ' . ($apiSt ?: 'Partial') . ')', 'om-st-partial', 'ri-pie-chart-line'];
+                  $stInfo = ['บางส่วน', 'om-st-partial', 'ri-pie-chart-line'];
                 } elseif ($st === 'canceled') {
-                  $stInfo = ['ยกเลิก (API: ' . ($apiSt ?: 'Canceled') . ')', 'om-st-canceled', 'ri-close-circle-line'];
+                  $stInfo = ['ยกเลิก', 'om-st-canceled', 'ri-close-circle-line'];
                 } else {
-                  $stInfo = [$st . ($apiSt ? ' (API: ' . $apiSt . ')' : ''), 'om-st-pending', 'ri-information-line'];
+                  $stInfo = [$st, 'om-st-pending', 'ri-information-line'];
                 }
               } else {
-                $stInfo = ['รอส่งไป API (คอนจ็อปส่งออโต้)', 'om-st-pending om-pill-unsent', 'ri-send-plane-fill om-pulse'];
+                $stInfo = ['กำลังส่งออโต้', 'om-st-pending om-pill-unsent', 'ri-send-plane-fill om-pulse'];
               }
             ?>
-              <article class="om-card status-<?= $st ?> <?= $hasErr ? 'is-err' : '' ?>" id="omCard-<?= $oid ?>">
-                
-                <!-- Card Header: 2-Tier Structure (Always Clean on PC & Mobile) -->
-                <div class="om-card-header" onclick="toggleOmDrawer(<?= $oid ?>)">
-                  
-                  <!-- Tier 1: ID, Status, Amount, and Toggle Arrow -->
-                  <div class="om-hdr-top">
-                    <div class="om-hdr-badges">
-                      <span class="om-id-badge">#<?= $oid ?></span>
-                      <span class="om-status-pill <?= $stInfo[1] ?>">
-                        <i class="<?= $stInfo[2] ?>"></i> <?= $stInfo[0] ?>
-                      </span>
-                      <div class="om-amt-box">
-                        <span class="om-amt-num">฿<?= number_format($charge, 2) ?></span>
-                        <span class="om-amt-unit">บาท</span>
-                      </div>
-                    </div>
-                    <div class="om-toggle-btn" aria-label="ดูรายละเอียด">
-                      <i class="ri-arrow-down-s-line"></i>
-                    </div>
-                  </div>
-
-                  <!-- Tier 2: Metadata (Client, Service, Quantity, API ID, Date) -->
-                  <div class="om-hdr-sub">
-                    <span class="om-meta-item om-meta-user" title="ชื่อลูกค้าผู้สั่งซื้อ">
-                      <i class="ri-user-3-line"></i> <strong><?= htmlspecialchars((string)$ord['client']) ?></strong>
-                    </span>
-                    <span class="om-meta-item om-meta-svc" title="<?= htmlspecialchars((string)($ord['svc_name'] ?? $ord['service'])) ?>">
-                      <i class="ri-shopping-cart-2-line"></i> <?= htmlspecialchars((string)($ord['svc_name'] ?? $ord['service'])) ?>
-                    </span>
-                    <span class="om-meta-item om-meta-qty" title="จำนวนที่สั่ง">
-                      <i class="ri-stack-line"></i> <?= number_format($qty) ?> ชิ้น
-                    </span>
-                    <?php if ($hasApi): ?>
-                      <span class="om-meta-item om-meta-api" title="รหัสอ้างอิงบน Provider API">
-                        <i class="ri-cloud-line"></i> API: <strong>#<?= htmlspecialchars($apiOid) ?></strong>
-                      </span>
-                      <?php if (!empty($apiSt)): ?>
-                        <span class="om-meta-item om-meta-apistatus" title="สถานะสดจากเว็บผู้ให้บริการ">
-                          <i class="ri-pulse-line"></i> สถานะเว็บ: <strong class="om-apist-txt-<?= strtolower($apiSt) ?>"><?= htmlspecialchars($apiSt) ?></strong>
-                        </span>
-                      <?php endif; ?>
-                    <?php else: ?>
-                      <span class="om-meta-item om-meta-noapi text-warn">
-                        <i class="ri-time-line om-pulse"></i> คอนจ็อปกำลังส่งออเดอร์ไป API อัตโนมัติ
-                      </span>
-                    <?php endif; ?>
-                    <span class="om-meta-item om-meta-time" title="วันเวลาที่สั่งซื้อ">
-                      <i class="ri-calendar-line"></i> <?= htmlspecialchars(substr((string)($ord['created_at'] ?? ''), 0, 16)) ?>
-                    </span>
-                    <?php if ($hasErr): ?>
-                      <span class="om-meta-item om-meta-err" title="พบข้อผิดพลาด">
-                        <i class="ri-alert-fill"></i> มีข้อความแจ้งเตือน
-                      </span>
-                    <?php endif; ?>
-                  </div>
-
-                  <!-- Live Progress Strip (for processing/completed) -->
-                  <?php if ($st === 'processing' || $st === 'completed'): ?>
-                    <div class="om-hdr-prog">
-                      <div class="om-hdr-prog-bar <?= $st === 'completed' ? 'is-done' : '' ?>" style="width: <?= $progPct ?>%;"></div>
-                    </div>
-                  <?php endif; ?>
-                </div>
-
-                <!-- ── Accordion Drawer: 3 Inspection Boxes ── -->
-                <div class="om-drawer" id="omDrawer-<?= $oid ?>">
-                  <div class="om-drawer-grid">
-                    
-                    <!-- Box 1: Order Details -->
-                    <div class="om-drawer-box om-box-details">
-                      <div class="om-box-head">
-                        <i class="ri-file-list-3-line"></i>
-                        <h4>ข้อมูลคำสั่งซื้อ (#<?= $oid ?>)</h4>
-                      </div>
-                      <div class="om-kv-list">
-                        <div class="om-kv-row">
-                          <span class="om-kv-k">รหัสรายการ:</span>
-                          <span class="om-kv-v"><strong>#<?= $oid ?></strong></span>
-                        </div>
-                        <div class="om-kv-row">
-                          <span class="om-kv-k">ลูกค้า:</span>
-                          <span class="om-kv-v text-blue">@<?= htmlspecialchars((string)$ord['client']) ?></span>
-                        </div>
-                        <div class="om-kv-row">
-                          <span class="om-kv-k">บริการ:</span>
-                          <span class="om-kv-v om-wrap-text"><?= htmlspecialchars((string)($ord['svc_name'] ?? $ord['service'])) ?></span>
-                        </div>
-                        <div class="om-kv-row">
-                          <span class="om-kv-k">ลิงก์เป้าหมาย:</span>
-                          <span class="om-kv-v om-wrap-text">
-                            <?php if (!empty($ord['link'])): ?>
-                              <a href="<?= htmlspecialchars((string)$ord['link']) ?>" target="_blank" rel="noopener noreferrer" class="om-link-out">
-                                <i class="ri-external-link-line"></i> <?= htmlspecialchars((string)$ord['link']) ?>
-                              </a>
-                            <?php else: ?>
-                              <span class="text-muted">-</span>
-                            <?php endif; ?>
-                          </span>
-                        </div>
-                        <div class="om-kv-row">
-                          <span class="om-kv-k">จำนวน:</span>
-                          <span class="om-kv-v"><strong><?= number_format($qty) ?></strong> หน่วย</span>
-                        </div>
-                        <div class="om-kv-row">
-                          <span class="om-kv-k">ยอดเงินตัดกระเป๋า:</span>
-                          <span class="om-kv-v text-ok"><strong>฿<?= number_format($charge, 2) ?></strong></span>
-                        </div>
-                        <div class="om-kv-row">
-                          <span class="om-kv-k">วันเวลาสั่งซื้อ:</span>
-                          <span class="om-kv-v text-muted"><?= htmlspecialchars((string)($ord['created_at'] ?? '-')) ?></span>
-                        </div>
-                        <?php if (!empty($ord['comments'])): ?>
-                          <div class="om-kv-row">
-                            <span class="om-kv-k">คอมเมนต์:</span>
-                            <span class="om-kv-v om-wrap-text text-muted"><?= nl2br(htmlspecialchars((string)$ord['comments'])) ?></span>
-                          </div>
-                        <?php endif; ?>
-                      </div>
-                    </div>
-
-                    <!-- Box 2: Provider API & Live Progress -->
-                    <div class="om-drawer-box om-box-provider">
-                      <div class="om-box-head">
-                        <i class="ri-cloud-line"></i>
-                        <h4>สถานะผู้ให้บริการ (API Provider)</h4>
-                      </div>
-                      <div class="om-prov-body">
-                        <div class="om-prov-status-row">
-                          <span class="om-prov-tag"><i class="ri-server-line"></i> JustAnotherPanel</span>
-                          <?php if ($hasApi): ?>
-                            <span class="om-prov-id">Order ID: <strong>#<?= htmlspecialchars($apiOid) ?></strong></span>
-                          <?php else: ?>
-                            <span class="om-prov-id text-warn"><i class="ri-time-line om-pulse"></i> รอดำเนินการส่ง API อัตโนมัติ</span>
-                          <?php endif; ?>
-                        </div>
-
-                        <?php if ($hasApi): ?>
-                          <div class="om-api-live-row">
-                            <span class="om-api-live-lbl"><i class="ri-global-line"></i> สถานะสดจากเว็บ API:</span>
-                            <span class="om-api-live-pill is-<?= strtolower($apiSt ?: $st) ?>">
-                              <span class="om-pulse-dot-sm"></span> <strong><?= htmlspecialchars($apiSt ?: ucfirst($st)) ?></strong>
-                            </span>
-                          </div>
-                        <?php endif; ?>
-
-                        <!-- Progress Section -->
-                        <div class="om-prog-container">
-                          <div class="om-prog-labels">
-                            <span>ความคืบหน้าของงาน</span>
-                            <strong><?= $progPct ?>%</strong>
-                          </div>
-                          <div class="om-prog-track">
-                            <div class="om-prog-fill <?= $st === 'completed' ? 'is-done' : '' ?>" style="width: <?= $progPct ?>%;"></div>
-                          </div>
-                          <div class="om-prog-counts">
-                            <span>เริ่มนับ (Start): <strong><?= htmlspecialchars($startCnt) ?></strong></span>
-                            <span>คงเหลือ (Remains): <strong class="<?= $remains === '0' ? 'text-ok' : 'text-warn' ?>"><?= htmlspecialchars($remains) ?></strong></span>
-                          </div>
-                        </div>
-
+                  <tr class="om-s01-row status-<?= $st ?> <?= $hasErr ? 'is-err' : '' ?>" id="omCard-<?= $oid ?>" onclick="toggleOmDrawer(<?= $oid ?>)">
+                    <!-- Col 1: #ID / Time -->
+                    <td class="om-s01-c-id" data-label="#ID / เวลา">
+                      <div class="om-s01-idline">
+                        <span class="om-id-badge">#<?= $oid ?></span>
                         <?php if ($hasErr): ?>
-                          <div class="om-err-notice">
-                            <i class="ri-error-warning-fill"></i>
-                            <div>
-                              <strong>ข้อความแจ้งจาก API:</strong>
-                              <p><?= htmlspecialchars((string)$ord['api_error']) ?></p>
-                            </div>
-                          </div>
+                          <span class="om-s01-errdot" title="<?= htmlspecialchars((string)$ord['api_error']) ?>"><i class="ri-alert-fill"></i></span>
                         <?php endif; ?>
+                      </div>
+                      <div class="om-s01-sub"><?= htmlspecialchars($createdShort) ?></div>
+                    </td>
 
-                        <!-- Quick Single Sync Button inside Provider box -->
+                    <!-- Col 2: Client / API -->
+                    <td class="om-s01-c-user" data-label="ลูกค้า / API">
+                      <div class="om-s01-user">@<?= htmlspecialchars((string)$ord['client']) ?></div>
+                      <div class="om-s01-sub">
                         <?php if ($hasApi): ?>
-                          <form method="post" action="/admin/orders/<?= $oid ?>/sync" class="om-box-sync-form" onsubmit="var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> กำลังดึงสถานะ...'; }">
-                            <button type="submit" class="om-btn om-btn-ghost om-btn-block">
-                              <i class="ri-refresh-line"></i> ดึงสถานะออเดอร์นี้จาก Provider แบบเดี่ยว
-                            </button>
-                          </form>
+                          API #<?= htmlspecialchars($apiOid) ?>
+                        <?php else: ?>
+                          <span class="text-warn">รอเลข API</span>
                         <?php endif; ?>
                       </div>
-                    </div>
+                    </td>
 
-                    <!-- Box 3: Admin Action Tools -->
-                    <div class="om-drawer-box om-box-actions">
-                      <div class="om-box-head">
-                        <i class="ri-tools-line"></i>
-                        <h4>เครื่องมือจัดการ &amp; แอ็กชั่น</h4>
+                    <!-- Col 3: Service & Link -->
+                    <td class="om-s01-c-svc" data-label="บริการ & ลิงก์">
+                      <div class="om-s01-svc" title="<?= htmlspecialchars($svcLabel) ?>"><?= htmlspecialchars($svcLabel) ?></div>
+                      <?php if ($linkStr !== ''): ?>
+                        <a href="<?= htmlspecialchars($linkStr) ?>" target="_blank" rel="noopener noreferrer" class="om-s01-link" onclick="event.stopPropagation();" title="<?= htmlspecialchars($linkStr) ?>">
+                          <i class="ri-external-link-line"></i> <?= htmlspecialchars($linkStr) ?>
+                        </a>
+                      <?php else: ?>
+                        <div class="om-s01-sub">-</div>
+                      <?php endif; ?>
+                    </td>
+
+                    <!-- Col 4: Qty / Price -->
+                    <td class="om-s01-c-qty" data-label="จำนวน / ราคา">
+                      <div class="om-s01-qty"><?= number_format($qty) ?> ชิ้น</div>
+                      <div class="om-s01-price">฿<?= number_format($charge, 2) ?></div>
+                    </td>
+
+                    <!-- Col 5: Status & Progress -->
+                    <td class="om-s01-c-st" data-label="สถานะ API">
+                      <div class="om-s01-stline">
+                        <span class="om-status-pill <?= $stInfo[1] ?>">
+                          <i class="<?= $stInfo[2] ?>"></i> <?= $stInfo[0] ?>
+                        </span>
+                        <span class="om-s01-pct"><?= $progPct ?>%</span>
                       </div>
-                      <div class="om-act-body">
-                        
-                        <!-- 1. Change Status Form -->
-                        <form method="post" action="/admin/orders/<?= $oid ?>/status" class="om-st-change-form" onsubmit="var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> บันทึก...'; }">
-                          <label class="om-field-lbl"><i class="ri-edit-line"></i> ปรับเปลี่ยนสถานะคำสั่งซื้อ</label>
-                          <div class="om-field-row">
-                            <select name="status" class="om-select">
-                              <option value="pending" <?= $st === 'pending' ? 'selected' : '' ?>>รอส่ง (Pending)</option>
-                              <option value="processing" <?= $st === 'processing' ? 'selected' : '' ?>>กำลังทำ (Processing)</option>
-                              <option value="completed" <?= $st === 'completed' ? 'selected' : '' ?>>สำเร็จ (Completed)</option>
-                              <option value="partial" <?= $st === 'partial' ? 'selected' : '' ?>>บางส่วน (Partial)</option>
-                              <option value="canceled" <?= $st === 'canceled' ? 'selected' : '' ?>>ยกเลิก (Canceled)</option>
-                            </select>
-                            <button type="submit" class="om-btn om-btn-save">
-                              <i class="ri-check-line"></i> บันทึก
-                            </button>
-                          </div>
-                        </form>
+                      <div class="om-s01-prog"><i class="<?= $st === 'completed' ? 'is-done' : ($st === 'canceled' ? 'is-can' : '') ?>" style="width: <?= $progPct ?>%;"></i></div>
+                    </td>
 
-                        <!-- 2. Fast Action Buttons -->
-                        <div class="om-fast-btns">
-                          <!-- Resend API -->
-                          <form method="post" action="/admin/orders/<?= $oid ?>/resend" onsubmit="if(!confirm('ส่งออเดอร์ #<?= $oid ?> ไปยัง API ผู้ให้บริการ (พร้อมระบบ Auto-Fallback)?')) return false; var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> กำลังส่ง...'; } return true;">
-                            <button type="submit" class="om-btn om-btn-resend om-btn-block" title="ส่งออเดอร์ไปยัง API ผู้ให้บริการ">
-                              <i class="ri-send-plane-fill"></i> ส่งคำสั่งซื้อไป API
-                            </button>
+                    <!-- Col 6: 1-Click Actions -->
+                    <td class="om-s01-c-act" data-label="จัดการ" onclick="event.stopPropagation();">
+                      <div class="om-s01-acts">
+                        <?php if ($hasApi): ?>
+                          <form method="post" action="/admin/orders/<?= $oid ?>/sync" class="om-inline-form" onsubmit="var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i>'; }">
+                            <button type="submit" class="om-s01-ibtn" title="ซิงค์สถานะจาก API"><i class="ri-refresh-line"></i></button>
                           </form>
-
-                          <!-- Refund -->
-                          <?php if ($st !== 'canceled'): ?>
-                            <form method="post" action="/admin/orders/<?= $oid ?>/refund" onsubmit="if(!confirm('ยืนยันยกเลิกออเดอร์ #<?= $oid ?> และคืนเงิน ฿<?= number_format($charge, 2) ?> เข้ากระเป๋า @<?= htmlspecialchars((string)$ord['client']) ?>?')) return false; var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> กำลังคืนเงิน...'; } return true;">
-                              <button type="submit" class="om-btn om-btn-refund om-btn-block" title="ยกเลิกออเดอร์และคืนเงินเข้ากระเป๋าลูกค้า">
-                                <i class="ri-refund-2-line"></i> ยกเลิก &amp; คืนเงินเต็มจำนวน
-                              </button>
-                            </form>
-                          <?php else: ?>
-                            <div class="om-refunded-badge">
-                              <i class="ri-checkbox-circle-fill"></i> ออเดอร์นี้ถูกยกเลิก/คืนเงินเรียบร้อยแล้ว
-                            </div>
-                          <?php endif; ?>
-                        </div>
-
+                        <?php endif; ?>
+                        <?php if ($st !== 'completed' && $st !== 'canceled'): ?>
+                          <form method="post" action="/admin/orders/<?= $oid ?>/status" class="om-inline-form" onsubmit="var b=this.querySelector('button'); if(b){ b.disabled=true; }">
+                            <input type="hidden" name="status" value="completed">
+                            <button type="submit" class="om-s01-ibtn is-ok" title="ปรับเป็นสำเร็จ"><i class="ri-check-line"></i></button>
+                          </form>
+                        <?php endif; ?>
+                        <?php if ($st !== 'canceled'): ?>
+                          <form method="post" action="/admin/orders/<?= $oid ?>/refund" class="om-inline-form" onsubmit="if(!confirm('ยืนยันยกเลิกออเดอร์ #<?= $oid ?> และคืนเงิน ฿<?= number_format($charge, 2) ?>?')) return false; var b=this.querySelector('button'); if(b){ b.disabled=true; } return true;">
+                            <button type="submit" class="om-s01-ibtn is-del" title="ยกเลิกและคืนเงิน"><i class="ri-close-line"></i></button>
+                          </form>
+                        <?php endif; ?>
+                        <button type="button" class="om-s01-ibtn is-exp" onclick="toggleOmDrawer(<?= $oid ?>)" title="ดูรายละเอียดและเครื่องมือเพิ่มเติม"><i class="ri-arrow-down-s-line"></i></button>
                       </div>
-                    </div>
+                    </td>
+                  </tr>
 
-                  </div>
-                </div>
+                  <!-- Expandable 3-Box Inspection Drawer Row -->
+                  <tr class="om-s01-drawer-row" id="omDrawerRow-<?= $oid ?>">
+                    <td colspan="6" class="om-s01-drawer-cell">
+                      <div class="om-drawer" id="omDrawer-<?= $oid ?>">
+                        <div class="om-drawer-grid">
+                          <!-- Box 1: Order Details -->
+                          <div class="om-drawer-box om-box-details">
+                            <div class="om-box-head">
+                              <i class="ri-file-list-3-line"></i>
+                              <h4>ข้อมูลคำสั่งซื้อ (#<?= $oid ?>)</h4>
+                            </div>
+                            <div class="om-kv-list">
+                              <div class="om-kv-row"><span class="om-kv-k">รหัสรายการ:</span><span class="om-kv-v"><strong>#<?= $oid ?></strong></span></div>
+                              <div class="om-kv-row"><span class="om-kv-k">ลูกค้า:</span><span class="om-kv-v text-blue">@<?= htmlspecialchars((string)$ord['client']) ?></span></div>
+                              <div class="om-kv-row"><span class="om-kv-k">บริการ:</span><span class="om-kv-v om-wrap-text"><?= htmlspecialchars($svcLabel) ?></span></div>
+                              <div class="om-kv-row">
+                                <span class="om-kv-k">ลิงก์เป้าหมาย:</span>
+                                <span class="om-kv-v om-wrap-text">
+                                  <?php if ($linkStr !== ''): ?>
+                                    <a href="<?= htmlspecialchars($linkStr) ?>" target="_blank" rel="noopener noreferrer" class="om-link-out"><i class="ri-external-link-line"></i> <?= htmlspecialchars($linkStr) ?></a>
+                                  <?php else: ?><span class="text-muted">-</span><?php endif; ?>
+                                </span>
+                              </div>
+                              <div class="om-kv-row"><span class="om-kv-k">จำนวน:</span><span class="om-kv-v"><strong><?= number_format($qty) ?></strong> หน่วย</span></div>
+                              <div class="om-kv-row"><span class="om-kv-k">ยอดเงินตัดกระเป๋า:</span><span class="om-kv-v text-ok"><strong>฿<?= number_format($charge, 2) ?></strong></span></div>
+                              <div class="om-kv-row"><span class="om-kv-k">วันเวลาสั่งซื้อ:</span><span class="om-kv-v text-muted"><?= htmlspecialchars((string)($ord['created_at'] ?? '-')) ?></span></div>
+                              <?php if (!empty($ord['comments'])): ?>
+                                <div class="om-kv-row"><span class="om-kv-k">คอมเมนต์:</span><span class="om-kv-v om-wrap-text text-muted"><?= nl2br(htmlspecialchars((string)$ord['comments'])) ?></span></div>
+                              <?php endif; ?>
+                            </div>
+                          </div>
 
-              </article>
+                          <!-- Box 2: Provider API & Live Progress -->
+                          <div class="om-drawer-box om-box-provider">
+                            <div class="om-box-head">
+                              <i class="ri-cloud-line"></i>
+                              <h4>สถานะผู้ให้บริการ (API Provider)</h4>
+                            </div>
+                            <div class="om-prov-body">
+                              <div class="om-prov-status-row">
+                                <span class="om-prov-tag"><i class="ri-server-line"></i> JustAnotherPanel</span>
+                                <?php if ($hasApi): ?>
+                                  <span class="om-prov-id">Order ID: <strong>#<?= htmlspecialchars($apiOid) ?></strong></span>
+                                <?php else: ?>
+                                  <span class="om-prov-id text-warn"><i class="ri-time-line om-pulse"></i> กำลังส่งเข้า API อัตโนมัติ</span>
+                                <?php endif; ?>
+                              </div>
+                              <?php if ($hasApi): ?>
+                                <div class="om-api-live-row">
+                                  <span class="om-api-live-lbl"><i class="ri-global-line"></i> สถานะสดจากเว็บ API:</span>
+                                  <span class="om-api-live-pill is-<?= strtolower($apiSt ?: $st) ?>"><span class="om-pulse-dot-sm"></span> <strong><?= htmlspecialchars($apiSt ?: ucfirst($st)) ?></strong></span>
+                                </div>
+                              <?php endif; ?>
+                              <div class="om-prog-container">
+                                <div class="om-prog-labels"><span>ความคืบหน้าของงาน</span><strong><?= $progPct ?>%</strong></div>
+                                <div class="om-prog-track"><div class="om-prog-fill <?= $st === 'completed' ? 'is-done' : '' ?>" style="width: <?= $progPct ?>%;"></div></div>
+                                <div class="om-prog-counts">
+                                  <span>เริ่มนับ (Start): <strong><?= htmlspecialchars($startCnt) ?></strong></span>
+                                  <span>คงเหลือ (Remains): <strong class="<?= $remains === '0' ? 'text-ok' : 'text-warn' ?>"><?= htmlspecialchars($remains) ?></strong></span>
+                                </div>
+                              </div>
+                              <?php if ($hasErr): ?>
+                                <div class="om-err-notice"><i class="ri-error-warning-fill"></i><div><strong>ข้อความแจ้งจาก API:</strong><p><?= htmlspecialchars((string)$ord['api_error']) ?></p></div></div>
+                              <?php endif; ?>
+                              <?php if ($hasApi): ?>
+                                <form method="post" action="/admin/orders/<?= $oid ?>/sync" class="om-box-sync-form" onsubmit="var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> กำลังดึงสถานะ...'; }">
+                                  <button type="submit" class="om-btn om-btn-ghost om-btn-block"><i class="ri-refresh-line"></i> ดึงสถานะออเดอร์นี้จาก Provider แบบเดี่ยว</button>
+                                </form>
+                              <?php endif; ?>
+                            </div>
+                          </div>
+
+                          <!-- Box 3: Admin Action Tools -->
+                          <div class="om-drawer-box om-box-actions">
+                            <div class="om-box-head">
+                              <i class="ri-tools-line"></i>
+                              <h4>เครื่องมือจัดการ &amp; แอ็กชั่น</h4>
+                            </div>
+                            <div class="om-act-body">
+                              <form method="post" action="/admin/orders/<?= $oid ?>/status" class="om-st-change-form" onsubmit="var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> บันทึก...'; }">
+                                <label class="om-field-lbl"><i class="ri-edit-line"></i> ปรับเปลี่ยนสถานะคำสั่งซื้อ</label>
+                                <div class="om-field-row">
+                                  <select name="status" class="om-select">
+                                    <option value="pending" <?= $st === 'pending' ? 'selected' : '' ?>>ในคิว API (Pending)</option>
+                                    <option value="processing" <?= $st === 'processing' ? 'selected' : '' ?>>กำลังทำ (Processing)</option>
+                                    <option value="completed" <?= $st === 'completed' ? 'selected' : '' ?>>สำเร็จ (Completed)</option>
+                                    <option value="partial" <?= $st === 'partial' ? 'selected' : '' ?>>บางส่วน (Partial)</option>
+                                    <option value="canceled" <?= $st === 'canceled' ? 'selected' : '' ?>>ยกเลิก (Canceled)</option>
+                                  </select>
+                                  <button type="submit" class="om-btn om-btn-save"><i class="ri-check-line"></i> บันทึก</button>
+                                </div>
+                              </form>
+                              <div class="om-fast-btns">
+                                <form method="post" action="/admin/orders/<?= $oid ?>/resend" onsubmit="if(!confirm('ส่งออเดอร์ #<?= $oid ?> ไปยัง API ผู้ให้บริการอีกครั้ง?')) return false; var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> กำลังส่ง...'; } return true;">
+                                  <button type="submit" class="om-btn om-btn-resend om-btn-block"><i class="ri-send-plane-fill"></i> ส่งคำสั่งซื้อไป API อีกครั้ง</button>
+                                </form>
+                                <?php if ($st !== 'canceled'): ?>
+                                  <form method="post" action="/admin/orders/<?= $oid ?>/refund" onsubmit="if(!confirm('ยืนยันยกเลิกออเดอร์ #<?= $oid ?> และคืนเงิน ฿<?= number_format($charge, 2) ?> เข้ากระเป๋า @<?= htmlspecialchars((string)$ord['client']) ?>?')) return false; var b=this.querySelector('button'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line om-spin\'></i> กำลังคืนเงิน...'; } return true;">
+                                    <button type="submit" class="om-btn om-btn-refund om-btn-block"><i class="ri-refund-2-line"></i> ยกเลิก &amp; คืนเงินเต็มจำนวน</button>
+                                  </form>
+                                <?php else: ?>
+                                  <div class="om-refunded-badge"><i class="ri-checkbox-circle-fill"></i> ออเดอร์นี้ถูกยกเลิก/คืนเงินเรียบร้อยแล้ว</div>
+                                <?php endif; ?>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
             <?php endforeach; ?>
+                </tbody>
+              </table>
+            </div>
           <?php endif; ?>
         </div>
 
@@ -1316,14 +1280,289 @@ function la_patch_admin_orders(string $html): string {
         .text-purple { color: #c084fc !important; }
         .text-red { color: #ef4444 !important; }
         .text-muted { color: #6b7280 !important; }
+
+        /* ── STYLE 01: Stripe / Linear Pro Data Table ── */
+        .om-s01-wrap {
+          width: 100% !important;
+        }
+        .om-s01-tblwrap {
+          width: 100% !important;
+          overflow-x: auto !important;
+          background: #0e1522 !important;
+          border: 1px solid rgba(148,163,184,0.16) !important;
+          border-radius: 18px !important;
+          box-shadow: 0 20px 50px -26px rgba(0,0,0,0.55) !important;
+        }
+        table.om-s01-tbl {
+          width: 100% !important;
+          border-collapse: collapse !important;
+          font-size: 13px !important;
+          min-width: 860px !important;
+        }
+        table.om-s01-tbl thead th {
+          text-align: left !important;
+          padding: 13px 15px !important;
+          background: #141e30 !important;
+          color: #94a3b8 !important;
+          font-size: 11.5px !important;
+          font-weight: 800 !important;
+          letter-spacing: 0.02em !important;
+          border-bottom: 1px solid rgba(148,163,184,0.16) !important;
+          white-space: nowrap !important;
+        }
+        table.om-s01-tbl tbody tr.om-s01-row {
+          cursor: pointer !important;
+          transition: background .15s ease !important;
+        }
+        table.om-s01-tbl tbody tr.om-s01-row td {
+          padding: 13px 15px !important;
+          border-bottom: 1px solid rgba(148,163,184,0.11) !important;
+          vertical-align: middle !important;
+          color: #f1f5f9 !important;
+        }
+        table.om-s01-tbl tbody tr.om-s01-row:hover td {
+          background: rgba(56,189,248,0.06) !important;
+        }
+        table.om-s01-tbl tbody tr.om-s01-row.is-open td {
+          background: rgba(56,189,248,0.09) !important;
+          border-bottom-color: transparent !important;
+        }
+        .om-s01-idline {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 6px !important;
+        }
+        .om-s01-errdot {
+          color: #ef4444 !important;
+          font-size: 14px !important;
+        }
+        .om-s01-sub {
+          font-size: 11.5px !important;
+          color: #94a3b8 !important;
+          margin-top: 3px !important;
+          white-space: nowrap !important;
+        }
+        .om-s01-user {
+          font-weight: 800 !important;
+          color: #f8fafc !important;
+          font-size: 13px !important;
+          white-space: nowrap !important;
+        }
+        .om-s01-c-svc {
+          max-width: 310px !important;
+        }
+        .om-s01-svc {
+          font-weight: 700 !important;
+          color: #f8fafc !important;
+          font-size: 13px !important;
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          max-width: 300px !important;
+        }
+        .om-s01-link {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 4px !important;
+          font-size: 11.5px !important;
+          color: #38bdf8 !important;
+          text-decoration: none !important;
+          margin-top: 3px !important;
+          max-width: 280px !important;
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+        }
+        .om-s01-link:hover {
+          text-decoration: underline !important;
+        }
+        .om-s01-qty {
+          font-weight: 800 !important;
+          color: #e2e8f0 !important;
+          font-variant-numeric: tabular-nums !important;
+          white-space: nowrap !important;
+        }
+        .om-s01-price {
+          font-weight: 900 !important;
+          color: #22c55e !important;
+          font-size: 13.5px !important;
+          font-variant-numeric: tabular-nums !important;
+          margin-top: 2px !important;
+          white-space: nowrap !important;
+        }
+        .om-s01-stline {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+          gap: 8px !important;
+          margin-bottom: 6px !important;
+        }
+        .om-s01-pct {
+          font-size: 11px !important;
+          font-weight: 800 !important;
+          color: #94a3b8 !important;
+          font-variant-numeric: tabular-nums !important;
+        }
+        .om-s01-prog {
+          width: 100% !important;
+          min-width: 115px !important;
+          height: 6px !important;
+          border-radius: 999px !important;
+          background: rgba(148,163,184,0.18) !important;
+          overflow: hidden !important;
+        }
+        .om-s01-prog i {
+          display: block !important;
+          height: 100% !important;
+          border-radius: 999px !important;
+          background: linear-gradient(90deg, #38bdf8, #22c55e) !important;
+        }
+        .om-s01-prog i.is-done {
+          background: #22c55e !important;
+        }
+        .om-s01-prog i.is-can {
+          background: #f43f5e !important;
+        }
+        .om-s01-acts {
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: flex-end !important;
+          gap: 6px !important;
+        }
+        .om-s01-ibtn {
+          width: 32px !important;
+          height: 32px !important;
+          border-radius: 9px !important;
+          border: 1px solid rgba(148,163,184,0.20) !important;
+          background: #141e30 !important;
+          color: #e2e8f0 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          cursor: pointer !important;
+          font-size: 15px !important;
+          transition: all .15s ease !important;
+        }
+        .om-s01-ibtn:hover {
+          border-color: #38bdf8 !important;
+          color: #38bdf8 !important;
+          transform: translateY(-1px) !important;
+        }
+        .om-s01-ibtn.is-ok {
+          color: #22c55e !important;
+          border-color: rgba(34,197,94,0.35) !important;
+        }
+        .om-s01-ibtn.is-ok:hover {
+          background: rgba(34,197,94,0.16) !important;
+        }
+        .om-s01-ibtn.is-del {
+          color: #f43f5e !important;
+          border-color: rgba(244,63,94,0.35) !important;
+        }
+        .om-s01-ibtn.is-del:hover {
+          background: rgba(244,63,94,0.16) !important;
+        }
+        tr.om-s01-row.is-open .om-s01-ibtn.is-exp i {
+          transform: rotate(180deg) !important;
+        }
+        tr.om-s01-drawer-row {
+          display: none !important;
+        }
+        tr.om-s01-drawer-row.is-open {
+          display: table-row !important;
+        }
+        tr.om-s01-drawer-row td.om-s01-drawer-cell {
+          padding: 0 15px 16px !important;
+          background: rgba(15,23,42,0.72) !important;
+          border-bottom: 1px solid rgba(148,163,184,0.16) !important;
+        }
+        tr.om-s01-drawer-row.is-open .om-drawer {
+          display: block !important;
+          border-top: 1px dashed rgba(148,163,184,0.18) !important;
+          padding-top: 14px !important;
+        }
+
+        /* Responsive Mobile Cards (<= 860px) */
+        @media (max-width: 860px) {
+          .om-s01-tblwrap {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+          }
+          table.om-s01-tbl,
+          table.om-s01-tbl tbody {
+            display: block !important;
+            width: 100% !important;
+            min-width: 0 !important;
+          }
+          table.om-s01-tbl thead {
+            display: none !important;
+          }
+          table.om-s01-tbl tbody tr.om-s01-row {
+            display: grid !important;
+            grid-template-columns: 1fr auto !important;
+            gap: 8px 12px !important;
+            background: #0e1522 !important;
+            border: 1px solid rgba(148,163,184,0.18) !important;
+            border-radius: 16px !important;
+            padding: 14px !important;
+            margin-bottom: 10px !important;
+          }
+          table.om-s01-tbl tbody tr.om-s01-row.is-open {
+            border-bottom-left-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+            margin-bottom: 0 !important;
+          }
+          table.om-s01-tbl tbody tr.om-s01-row td {
+            display: block !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+          }
+          .om-s01-c-id { grid-column: 1 / 2 !important; }
+          .om-s01-c-qty { grid-column: 2 / 3 !important; text-align: right !important; }
+          .om-s01-c-user,
+          .om-s01-c-svc,
+          .om-s01-c-st,
+          .om-s01-c-act {
+            grid-column: 1 / -1 !important;
+            max-width: 100% !important;
+          }
+          .om-s01-svc,
+          .om-s01-link {
+            max-width: 100% !important;
+          }
+          .om-s01-acts {
+            width: 100% !important;
+            justify-content: flex-end !important;
+            padding-top: 6px !important;
+            border-top: 1px dashed rgba(148,163,184,0.14) !important;
+          }
+          .om-s01-ibtn {
+            width: 38px !important;
+            height: 36px !important;
+          }
+          tr.om-s01-drawer-row.is-open {
+            display: block !important;
+            margin-bottom: 10px !important;
+          }
+          tr.om-s01-drawer-row td.om-s01-drawer-cell {
+            display: block !important;
+            border-radius: 0 0 16px 16px !important;
+            border: 1px solid rgba(148,163,184,0.18) !important;
+            border-top: 0 !important;
+            padding: 10px 12px 14px !important;
+          }
+        }
       </style>
 
       <script>
         function toggleOmDrawer(oid) {
-          var card = document.getElementById('omCard-' + oid);
-          if (card) {
-            card.classList.toggle('is-open');
-          }
+          var row = document.getElementById('omCard-' + oid);
+          var dr = document.getElementById('omDrawerRow-' + oid);
+          if (row) row.classList.toggle('is-open');
+          if (dr) dr.classList.toggle('is-open');
         }
       </script>
     </main>

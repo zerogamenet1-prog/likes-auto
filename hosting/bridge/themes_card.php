@@ -3726,11 +3726,42 @@ function la_patch_neworder_style01(string $html): string {
 </style>
 CSS;
 
+    $minSyncJs = <<<'JS'
+<script id="la-live-min-sync">
+(function () {
+  var qty = document.getElementById('qty-pick');
+  var svc = document.getElementById('svc-pick');
+  if (!qty || !svc) return;
+  var lastMin = '';
+  function applyExactMin() {
+    var m = parseInt(qty.getAttribute('min') || '0', 10);
+    var cBox = document.getElementById('comments-wrap');
+    if (cBox && !cBox.hidden) return;
+    if (m > 0 && String(m) !== lastMin) {
+      lastMin = String(m);
+      if (String(qty.value) !== String(m)) {
+        qty.value = m;
+        qty.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    }
+  }
+  svc.addEventListener('change', function () {
+    lastMin = '';
+    setTimeout(applyExactMin, 30);
+  });
+  if (window.MutationObserver) {
+    new MutationObserver(function () { applyExactMin(); }).observe(qty, { attributes: true, attributeFilter: ['min'] });
+  }
+  setTimeout(applyExactMin, 300);
+})();
+</script>
+JS;
+
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
-        return substr($html, 0, $bodyPos) . "\n" . $noCss . "\n" . substr($html, $bodyPos);
+        return substr($html, 0, $bodyPos) . "\n" . $noCss . "\n" . $minSyncJs . "\n" . substr($html, $bodyPos);
     }
-    return $html . "\n" . $noCss;
+    return $html . "\n" . $noCss . "\n" . $minSyncJs;
 }
 
 function la_patch_customer_sidebar_style01(string $html): string {

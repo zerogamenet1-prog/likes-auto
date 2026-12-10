@@ -439,6 +439,7 @@ if ($method === 'POST' && in_array($path, ['/neworder', '/orders/new', '/api/v2'
 } elseif ($path === '/ping.php' || $path === '/api/cron') {
     @la_auto_dispatch_pending_orders(false);
     la_auto_sync_active_orders();
+    @la_sync_provider_limits(false);
 }
 
 // ── Admin Orders Actions Interceptor & Auto-Fallback Engine ──
@@ -823,6 +824,164 @@ function la_auto_dispatch_pending_orders(bool $force = false): array {
         $db->close();
     } catch (\Throwable $e) {}
     return $results;
+}
+
+// ── Live Provider Min/Max Auto-Sync Engine (Every 10 Minutes, All Services) ──
+function la_sync_provider_limits(bool $force = false): array {
+    static $memCache = null;
+    if (!$force && is_array($memCache)) {
+        return $memCache;
+    }
+    $cacheFile = __DIR__ . '/.la-provider-limits.json';
+    $ttl = 600; // Refresh live min/max from provider API every 10 minutes
+    if (!$force && is_file($cacheFile) && (time() - (int)@filemtime($cacheFile)) < $ttl) {
+        $cached = json_decode((string)@file_get_contents($cacheFile), true);
+        if (is_array($cached) && !empty($cached['map'])) {
+            $memCache = $cached['map'];
+            return $memCache;
+        }
+    }
+
+    $dbPaths = [
+        __DIR__ . '/.la-db-restore-latest.db',
+        __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db',
+    ];
+    $dbFile = null;
+    foreach ($dbPaths as $p) {
+        if (is_file($p) && filesize($p) > 0 && class_exists('SQLite3')) {
+            $dbFile = $p;
+            break;
+        }
+    }
+    if (!$dbFile) {
+        if (is_file($cacheFile)) {
+            $cached = json_decode((string)@file_get_contents($cacheFile), true);
+            if (is_array($cached) && !empty($cached['map'])) {
+                $memCache = $cached['map'];
+                return $memCache;
+            }
+        }
+        return [];
+    }
+
+    // Prevent stampede if multiple requests hit right at expiry
+    $syncLock = __DIR__ . '/.la-provider-limits.lock';
+    if (!$force && is_file($syncLock) && (time() - (int)@filemtime($syncLock)) < 30) {
+        if (is_file($cacheFile)) {
+            $cached = json_decode((string)@file_get_contents($cacheFile), true);
+            if (is_array($cached) && !empty($cached['map'])) {
+                $memCache = $cached['map'];
+                return $memCache;
+            }
+        }
+        return [];
+    }
+    @touch($syncLock);
+
+    $map = [];
+    try {
+        $db = new SQLite3($dbFile, SQLITE3_OPEN_READWRITE);
+        $db->busyTimeout(5000);
+
+        $provs = [];
+        $pr = @$db->query("SELECT id, api_url, api_key FROM providers WHERE api_url IS NOT NULL AND api_url != '' AND api_key IS NOT NULL AND api_key != ''");
+        if ($pr) {
+            while ($row = $pr->fetchArray(SQLITE3_ASSOC)) {
+                $provs[] = $row;
+            }
+        }
+
+        // Fetch live catalog from each provider API
+        $provLive = []; // [provider_id][api_service_str] => [min, max]
+        foreach ($provs as $pv) {
+            $pid = (int)$pv['id'];
+            $apiUrl = trim((string)$pv['api_url']);
+            $apiKey = trim((string)$pv['api_key']);
+            if ($apiUrl === '' || $apiKey === '') continue;
+
+            $ch = curl_init($apiUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => http_build_query(['key' => $apiKey, 'action' => 'services']),
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 15,
+                CURLOPT_CONNECTTIMEOUT => 6,
+                CURLOPT_SSL_VERIFYPEER => false,
+                CURLOPT_ENCODING => '',
+            ]);
+            $raw = curl_exec($ch);
+            $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($httpCode === 200 && is_string($raw) && $raw !== '') {
+                $list = json_decode($raw, true);
+                if (is_array($list)) {
+                    $provLive[$pid] = [];
+                    foreach ($list as $svc) {
+                        if (!is_array($svc) || !isset($svc['service'])) continue;
+                        $codeKey = (string)$svc['service'];
+                        $mn = isset($svc['min']) ? (int)$svc['min'] : 0;
+                        $mx = isset($svc['max']) ? (int)$svc['max'] : 0;
+                        if ($mn > 0 || $mx > 0) {
+                            $provLive[$pid][$codeKey] = [$mn, $mx];
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!empty($provLive)) {
+            $updates = [];
+            $sr = @$db->query("SELECT id, provider_id, api_service, min_qty, max_qty FROM services WHERE api_service IS NOT NULL AND api_service != ''");
+            if ($sr) {
+                while ($srow = $sr->fetchArray(SQLITE3_ASSOC)) {
+                    $sid = (int)$srow['id'];
+                    $pid = (int)($srow['provider_id'] ?? 1);
+                    $codeKey = trim((string)$srow['api_service']);
+                    if (isset($provLive[$pid][$codeKey])) {
+                        [$rMin, $rMax] = $provLive[$pid][$codeKey];
+                        $map[(string)$sid] = [$rMin, $rMax];
+                        if ((int)$srow['min_qty'] !== $rMin || (int)$srow['max_qty'] !== $rMax) {
+                            $updates[] = [$sid, $rMin, $rMax];
+                        }
+                    }
+                }
+            }
+
+            if (!empty($updates)) {
+                @$db->exec('BEGIN IMMEDIATE');
+                $stUp = $db->prepare('UPDATE services SET min_qty = :mn, max_qty = :mx WHERE id = :id');
+                foreach ($updates as $u) {
+                    $stUp->bindValue(':mn', $u[1], SQLITE3_INTEGER);
+                    $stUp->bindValue(':mx', $u[2], SQLITE3_INTEGER);
+                    $stUp->bindValue(':id', $u[0], SQLITE3_INTEGER);
+                    @$stUp->execute();
+                }
+                @$db->exec('COMMIT');
+            }
+        }
+        $db->close();
+    } catch (\Throwable $e) {}
+
+    if (!empty($map)) {
+        $payload = json_encode(['ts' => time(), 'count' => count($map), 'map' => $map]);
+        if ($payload !== false) {
+            @file_put_contents($cacheFile . '.tmp', $payload);
+            @rename($cacheFile . '.tmp', $cacheFile);
+        }
+        $memCache = $map;
+        return $map;
+    }
+
+    // Fallback to existing cache if provider API temporarily timed out
+    if (is_file($cacheFile)) {
+        $cached = json_decode((string)@file_get_contents($cacheFile), true);
+        if (is_array($cached) && !empty($cached['map'])) {
+            $memCache = $cached['map'];
+            return $memCache;
+        }
+    }
+    return [];
 }
 
 // ── Admin Crons Actions Interceptor ──
@@ -1816,6 +1975,68 @@ if ($code === 200 && stripos($respBody, 'la-login-style-6') === false && stripos
 </main>';
 
         $respBody = str_replace($oldSigninCard, $newSigninCard, $respBody);
+    }
+}
+
+// ── Live Provider Min/Max Patching for /shop/services.json and /services ──
+if ($code === 200 && $path === '/shop/services.json') {
+    $liveLimits = la_sync_provider_limits(false);
+    if (!empty($liveLimits)) {
+        $jData = json_decode($respBody, true);
+        if (is_array($jData) && !empty($jData['items']) && is_array($jData['items'])) {
+            foreach ($jData['items'] as &$it) {
+                $sidKey = (string)($it['id'] ?? '');
+                if ($sidKey !== '' && isset($liveLimits[$sidKey])) {
+                    $rMin = (int)$liveLimits[$sidKey][0];
+                    $rMax = (int)$liveLimits[$sidKey][1];
+                    if ($rMin > 0) $it['min_qty'] = $rMin;
+                    if ($rMax > 0) $it['max_qty'] = $rMax;
+                    if (!empty($it['notes']) && is_array($it['notes'])) {
+                        foreach ($it['notes'] as &$nt) {
+                            if (isset($nt['label']) && $nt['label'] === 'ช่วงจำนวน') {
+                                $nt['value'] = 'ขั้นต่ำ ' . number_format($it['min_qty']) . ' - สูงสุด ' . number_format($it['max_qty']);
+                            }
+                        }
+                        unset($nt);
+                    }
+                }
+            }
+            unset($it);
+            $encoded = json_encode($jData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            if ($encoded !== false) {
+                $respBody = $encoded;
+            }
+        }
+    }
+}
+
+if ($code === 200 && ($path === '/services' || strpos($path, '/services?') === 0) && stripos($respBody, 'la-svc-table') !== false) {
+    $liveLimits = la_sync_provider_limits(false);
+    if (!empty($liveLimits)) {
+        $respBody = preg_replace_callback(
+            '#<tr\b[^>]*>(.*?)</tr>#s',
+            function ($mTr) use ($liveLimits) {
+                $tr = $mTr[0];
+                if (preg_match('#(?:sid=|/neworder\?sid=|data-sid=")(\d+)#', $tr, $mId)) {
+                    $sidKey = $mId[1];
+                    if (isset($liveLimits[$sidKey])) {
+                        $rMin = (int)$liveLimits[$sidKey][0];
+                        $rMax = (int)$liveLimits[$sidKey][1];
+                        if ($rMin > 0 && $rMax > 0) {
+                            $rangeTxt = number_format($rMin) . '–' . number_format($rMax);
+                            $tr = preg_replace(
+                                '#(<td\b[^>]*data-label="ช่วง"[^>]*>)(.*?)(</td>)#s',
+                                '${1}' . $rangeTxt . '${3}',
+                                $tr,
+                                1
+                            );
+                        }
+                    }
+                }
+                return $tr;
+            },
+            $respBody
+        );
     }
 }
 

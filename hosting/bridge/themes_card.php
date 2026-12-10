@@ -3615,3 +3615,301 @@ CSS;
     return $html . "\n" . $noCss;
 }
 
+function la_patch_customer_sidebar_style01(string $html): string {
+    if (stripos($html, 'id="laSide"') === false || stripos($html, 'id="la-cust-side-s01-style"') !== false) {
+        return $html;
+    }
+
+    // 1) Add mobile close button next to brand inside #laSide + quick "+ เติม" pill inside user card
+    $html = preg_replace_callback(
+        '#(<aside class="la-side" id="laSide"[^>]*>)(.*?)(</aside>)#s',
+        function ($mSide) {
+            $body = $mSide[2];
+
+            // Wrap brand with a clean top row + mobile close button
+            $body = preg_replace(
+                '#(<a class="la-side-brand"[^>]*>.*?</a>)#s',
+                '<div class="la-s01-top">$1<button type="button" class="la-s01-close" onclick="if(window.laCloseNav)laCloseNav();" aria-label="ปิดเมนู"><i class="ri-close-line"></i></button></div>',
+                $body,
+                1
+            );
+
+            // Add "+ เติม" quick top-up badge beside user card if /addfunds link exists in sidebar
+            if (stripos($body, 'href="/addfunds"') !== false && stripos($body, 'la-s01-topup') === false) {
+                $body = preg_replace(
+                    '#(<(?:a|div) class="la-side-user"[^>]*>.*?</(?:a|div)>)#s',
+                    '<div class="la-s01-user-wrap">$1<a class="la-s01-topup" href="/addfunds">+ เติม</a></div>',
+                    $body,
+                    1
+                );
+            }
+
+            return $mSide[1] . $body . $mSide[3];
+        },
+        $html,
+        1
+    );
+
+    $sbCss = <<<'CSS'
+<style id="la-cust-side-s01-style">
+  /* STYLE 01: Mobile Banking Pro Rail — Customer Sidebar (#laSide) + Mobile Drawer */
+  aside.la-side#laSide {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_card: var(--la-card, var(--card, #0c1220));
+    --_surf: var(--la-surface, var(--surface, #141d30));
+    --_str: var(--la-stroke, var(--stroke, rgba(148,163,184,0.16)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a3b8));
+    --_btn: var(--la-btn, var(--grad, linear-gradient(90deg, var(--_a), var(--_a2))));
+    --_btxt: var(--la-btn-text, var(--btn-text, #071009));
+    background: var(--_card) !important;
+    border-right: 1px solid var(--_str) !important;
+    padding: 16px 14px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  aside.la-side#laSide,
+  aside.la-side#laSide * {
+    box-sizing: border-box !important;
+  }
+
+  /* Brand Top Row + Mobile Close Button */
+  .la-s01-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-bottom: 10px !important;
+  }
+  aside.la-side#laSide .la-side-brand {
+    flex: 1 1 auto !important;
+    margin: 0 !important;
+    padding: 8px 10px !important;
+    border-radius: 14px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-decoration: none !important;
+  }
+  aside.la-side#laSide .la-brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    display: grid !important;
+    place-items: center !important;
+    flex-shrink: 0 !important;
+  }
+  aside.la-side#laSide .la-brand-text {
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    color: var(--_txt) !important;
+  }
+  aside.la-side#laSide .la-brand-text em {
+    font-style: normal !important;
+    color: var(--_a) !important;
+  }
+  .la-s01-close {
+    display: none !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 11px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    font-size: 20px !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Mini Wallet User Card + Quick "+ เติม" Pill */
+  .la-s01-user-wrap {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 10px 11px !important;
+    border-radius: 15px !important;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--_a) 12%, var(--_surf)), var(--_surf)) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 26%, var(--_str)) !important;
+    margin-bottom: 10px !important;
+  }
+  .la-s01-user-wrap .la-side-user {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-decoration: none !important;
+  }
+  aside.la-side#laSide .la-side-av {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 11px !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    font-weight: 800 !important;
+    font-size: 14px !important;
+    display: grid !important;
+    place-items: center !important;
+    flex-shrink: 0 !important;
+  }
+  .la-s01-user-wrap .la-side-user > span:last-child {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .la-s01-user-wrap .la-side-user b {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--_txt) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .la-s01-user-wrap .la-side-user em {
+    font-style: normal !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: var(--_a) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .la-s01-topup {
+    padding: 5px 10px !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--_a) 16%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 38%, transparent) !important;
+    color: var(--_a) !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    min-height: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+
+  /* Group Headers */
+  aside.la-side#laSide .la-side-h {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: var(--_mut) !important;
+    margin: 10px 0 4px !important;
+    padding: 0 10px !important;
+    letter-spacing: .03em !important;
+  }
+  html.la-light aside.la-side#laSide .la-side-h,
+  html[data-la-pack="light"] aside.la-side#laSide .la-side-h {
+    color: #64748b !important;
+  }
+
+  /* Menu Links */
+  aside.la-side#laSide > a {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-height: 44px !important;
+    padding: 9px 12px !important;
+    border-radius: 13px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: var(--_txt) !important;
+    text-decoration: none !important;
+    transition: background .15s ease, color .15s ease, transform .12s ease !important;
+  }
+  aside.la-side#laSide > a i {
+    font-size: 18px !important;
+    color: var(--_a) !important;
+    flex-shrink: 0 !important;
+  }
+  aside.la-side#laSide > a:hover:not(.is-on) {
+    background: color-mix(in srgb, var(--_a) 10%, var(--_surf)) !important;
+  }
+  aside.la-side#laSide > a.is-on {
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    font-weight: 800 !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--_a) 28%, transparent) !important;
+  }
+  aside.la-side#laSide > a.is-on i {
+    color: var(--_btxt) !important;
+  }
+
+  /* Theme Switcher Box Inside Sidebar */
+  aside.la-side#laSide .la-side-theme {
+    padding: 8px 10px !important;
+    border-radius: 12px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    margin: 4px 0 6px !important;
+  }
+
+  /* Logout Link */
+  aside.la-side#laSide > a[href="/logout"] {
+    margin-top: 10px !important;
+    border-top: 1px solid var(--_str) !important;
+    border-radius: 12px !important;
+    color: #fca5a5 !important;
+    background: rgba(248, 113, 113, 0.08) !important;
+  }
+  aside.la-side#laSide > a[href="/logout"] i {
+    color: #f87171 !important;
+  }
+  html.la-light aside.la-side#laSide > a[href="/logout"],
+  html[data-la-pack="light"] aside.la-side#laSide > a[href="/logout"] {
+    color: #dc2626 !important;
+  }
+
+  /* Mobile Drawer Optimization (<= 960px) */
+  @media (max-width: 960px) {
+    .la-s01-close {
+      display: inline-flex !important;
+    }
+    aside.la-side#laSide {
+      width: min(300px, 84vw) !important;
+      max-width: 84vw !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      border-radius: 0 22px 22px 0 !important;
+      box-shadow: 16px 0 48px rgba(0,0,0,0.48) !important;
+    }
+    .la-side-scrim {
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+    }
+    header.la-dash-top {
+      padding-left: 10px !important;
+      padding-right: 10px !important;
+      gap: 8px !important;
+    }
+    header.la-dash-top .la-dash-title {
+      font-size: 15px !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+  }
+</style>
+CSS;
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $sbCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $sbCss;
+}
+

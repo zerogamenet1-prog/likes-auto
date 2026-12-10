@@ -1813,6 +1813,7 @@ if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</body
         $respBody = la_patch_google_only_login($respBody);
         $respBody = la_patch_statsbar_style03($respBody);
         $respBody = la_patch_about_style01($respBody);
+        $respBody = la_patch_customer_sidebar_style01($respBody);
         if (strpos($path, '/addfunds') === 0) {
             $respBody = la_patch_addfunds_style03($respBody);
         } elseif (strpos($path, '/neworder') === 0) {

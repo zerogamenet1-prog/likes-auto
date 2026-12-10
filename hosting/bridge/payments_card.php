@@ -1079,14 +1079,28 @@ function la_patch_admin_payments(string $html): string {
         white-space: nowrap !important;
       }
       table.pm-s01-tbl tbody tr.pm-s01-row {
+        display: table-row !important;
         cursor: pointer !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: 0 !important;
         transition: background .15s ease !important;
       }
       table.pm-s01-tbl tbody tr.pm-s01-row td {
+        display: table-cell !important;
         padding: 12px 15px !important;
         border-bottom: 1px solid rgba(148,163,184,0.11) !important;
         vertical-align: middle !important;
         color: #f1f5f9 !important;
+      }
+      table.pm-s01-tbl tbody tr.pm-s01-row.status-pending td:first-child {
+        box-shadow: inset 3px 0 0 #f59e0b !important;
+      }
+      table.pm-s01-tbl tbody tr.pm-s01-row.status-paid td:first-child {
+        box-shadow: inset 3px 0 0 #22c55e !important;
+      }
+      table.pm-s01-tbl tbody tr.pm-s01-row.status-canceled td:first-child {
+        box-shadow: inset 3px 0 0 #64748b !important;
       }
       table.pm-s01-tbl tbody tr.pm-s01-row:hover td {
         background: rgba(56,189,248,0.06) !important;
@@ -1503,7 +1517,7 @@ function la_patch_admin_payments(string $html): string {
             }
             $summaryNote = $note !== '' ? $note : ($transRef !== '' ? ('Ref: ' . $transRef) : ($hasPhysicalSlip ? 'แนบภาพสลิปแล้ว (คลิกซูม)' : 'รอแนบสลิป'));
           ?>
-          <tr class="pm-s01-row pm-card status-<?= $st ?>"
+          <tr class="pm-s01-row status-<?= $st ?>"
               id="pmCard-<?= $pid ?>"
               data-pid="<?= $pid ?>"
               data-status="<?= $st ?>"

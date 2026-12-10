@@ -1815,6 +1815,8 @@ if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</body
         $respBody = la_patch_about_style01($respBody);
         if (strpos($path, '/addfunds') === 0) {
             $respBody = la_patch_addfunds_style03($respBody);
+        } elseif (strpos($path, '/neworder') === 0) {
+            $respBody = la_patch_neworder_style01($respBody);
         }
     }
 }

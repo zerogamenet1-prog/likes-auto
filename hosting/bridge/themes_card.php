@@ -2912,3 +2912,447 @@ HTML;
     return $html . "\n" . $afCss;
 }
 
+function la_patch_neworder_style01(string $html): string {
+    if (stripos($html, 'la-order-page') === false || stripos($html, 'id="la-neworder-s01-style"') !== false) {
+        return $html;
+    }
+
+    $noCss = <<<'CSS'
+<style id="la-neworder-s01-style">
+  /* STYLE 01: Mobile Banking Pro Sheet — /neworder (Keeps #svc-explain & .la-platlogo 100%) */
+  main.la-page.la-order-page {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_card: var(--la-card, var(--card, #0f172a));
+    --_surf: var(--la-surface, var(--surface, #162033));
+    --_str: var(--la-stroke, var(--stroke, rgba(148,163,184,0.18)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a3b8));
+    --_btn: var(--la-btn, var(--grad, linear-gradient(90deg, var(--_a), var(--_a2))));
+    --_btxt: var(--la-btn-text, var(--btn-text, #071009));
+    max-width: 1180px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 20px 18px 64px !important;
+    overflow-x: clip !important;
+  }
+  main.la-page.la-order-page,
+  main.la-page.la-order-page * {
+    box-sizing: border-box !important;
+  }
+
+  /* 1) Top 3 Compact Stat Cards */
+  .la-order-page .la-order-stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 12px !important;
+    margin-bottom: 16px !important;
+  }
+  .la-order-page .la-statcard {
+    background: var(--_card) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 18px !important;
+    padding: 14px 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    min-width: 0 !important;
+    text-decoration: none !important;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.20) !important;
+    transition: transform .15s ease, border-color .15s ease !important;
+  }
+  html.la-light .la-order-page .la-statcard,
+  html[data-la-pack="light"] .la-order-page .la-statcard {
+    box-shadow: 0 6px 18px rgba(15,23,42,0.06) !important;
+  }
+  .la-order-page .la-statcard:hover {
+    border-color: var(--_a) !important;
+    transform: translateY(-1px) !important;
+  }
+  .la-order-page .la-statcard > span:last-child {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+  .la-order-page .la-statcard em {
+    font-style: normal !important;
+    font-size: 12px !important;
+    color: var(--_mut) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .la-order-page .la-statcard strong {
+    font-size: clamp(1rem, 2.2vw, 1.3rem) !important;
+    font-weight: 800 !important;
+    color: var(--_txt) !important;
+    font-variant-numeric: tabular-nums !important;
+    line-height: 1.2 !important;
+  }
+  .la-order-page .la-statcard:first-child strong {
+    color: var(--_a) !important;
+  }
+  .la-order-page .la-stat-ico {
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 13px !important;
+    display: grid !important;
+    place-items: center !important;
+    font-size: 20px !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 2) Platform App Pill Bar (Keeps .la-platlogo Crisp!) */
+  .la-order-page .la-platbar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 8px !important;
+    overflow-x: auto !important;
+    padding: 4px 2px 10px !important;
+    margin-bottom: 14px !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  .la-order-page .la-platbar::-webkit-scrollbar {
+    display: none !important;
+  }
+  .la-order-page .la-platbar button {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 40px !important;
+    padding: 7px 14px !important;
+    border-radius: 999px !important;
+    background: var(--_card) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    cursor: pointer !important;
+    transition: border-color .15s ease, transform .12s ease !important;
+  }
+  .la-order-page .la-platbar button:hover {
+    border-color: var(--_a) !important;
+  }
+  .la-order-page .la-platbar button.is-on {
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    border-color: transparent !important;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--_a) 26%, transparent) !important;
+  }
+  .la-order-page .la-platbar .la-platlogo {
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 5px !important;
+    object-fit: contain !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 3) Main 2-Column Workspace Grid */
+  .la-order-page .la-order-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr) !important;
+    gap: 18px !important;
+    align-items: start !important;
+  }
+
+  /* Main Mobile Banking Order Sheet */
+  .la-order-page .la-order-card {
+    background: var(--_card) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 22%, var(--_str)) !important;
+    border-radius: 24px !important;
+    padding: 24px !important;
+    box-shadow: 0 20px 48px rgba(0,0,0,0.28) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    min-width: 0 !important;
+  }
+  html.la-light .la-order-page .la-order-card,
+  html[data-la-pack="light"] .la-order-page .la-order-card {
+    box-shadow: 0 12px 32px rgba(15,23,42,0.07) !important;
+  }
+  .la-order-page .la-field {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: var(--_txt) !important;
+    margin: 2px 0 6px !important;
+  }
+  .la-order-page .la-input,
+  .la-order-page select.la-input,
+  .la-order-page textarea.la-input {
+    width: 100% !important;
+    min-height: 46px !important;
+    padding: 10px 14px !important;
+    border-radius: 13px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    font-family: inherit !important;
+    font-size: 14.5px !important;
+    line-height: 1.45 !important;
+    transition: border-color .15s ease !important;
+  }
+  .la-order-page .la-input:focus {
+    border-color: var(--_a) !important;
+    outline: none !important;
+  }
+  .la-order-page select.la-input option {
+    background-color: var(--_card) !important;
+    color: var(--_txt) !important;
+  }
+
+  /* Service Description Box (#svc-explain) — Preserved & Polished */
+  .la-order-page .la-explain {
+    background: color-mix(in srgb, var(--_a) 5%, var(--_surf)) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 15px !important;
+    padding: 14px 16px !important;
+    font-size: 13.5px !important;
+    line-height: 1.68 !important;
+    color: var(--_txt) !important;
+    word-break: break-word !important;
+  }
+  .la-order-page .la-explain p,
+  .la-order-page .la-explain li {
+    color: var(--_mut) !important;
+    line-height: 1.65 !important;
+  }
+  html.la-light .la-order-page .la-explain,
+  html[data-la-pack="light"] .la-order-page .la-explain,
+  html.la-light .la-order-page .la-explain p,
+  html[data-la-pack="light"] .la-order-page .la-explain p {
+    color: #334155 !important;
+  }
+
+  /* Link Input + Paste Button */
+  .la-order-page .la-linkrow {
+    display: flex !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+  .la-order-page .la-paste {
+    padding: 0 16px !important;
+    min-height: 46px !important;
+    border-radius: 13px !important;
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 34%, transparent) !important;
+    color: var(--_a) !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Metrics Row: Quantity + Avg Time + Live Charge */
+  .la-order-page .la-metrics {
+    display: grid !important;
+    grid-template-columns: 1.15fr 0.95fr 1fr !important;
+    gap: 10px !important;
+  }
+  .la-order-page #charge-preview {
+    font-weight: 800 !important;
+    font-size: 16.5px !important;
+    color: var(--_a) !important;
+    border-color: color-mix(in srgb, var(--_a) 36%, var(--_str)) !important;
+    background: color-mix(in srgb, var(--_a) 9%, var(--_surf)) !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .la-order-page .la-qty-hint {
+    margin: -4px 0 0 !important;
+    font-size: 12.5px !important;
+    color: var(--_mut) !important;
+  }
+  html.la-light .la-order-page .la-qty-hint,
+  html[data-la-pack="light"] .la-order-page .la-qty-hint {
+    color: #475569 !important;
+  }
+
+  /* Quick Quantity Chips */
+  .la-order-page .la-chips {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .la-order-page .la-chips button {
+    min-height: 38px !important;
+    padding: 6px 14px !important;
+    border-radius: 11px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  .la-order-page .la-chips button:hover,
+  .la-order-page .la-chips button.is-on {
+    border-color: var(--_a) !important;
+    color: var(--_a) !important;
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+  }
+
+  /* Primary Submit Button */
+  .la-order-page .la-order-card button[type="submit"] {
+    width: 100% !important;
+    min-height: 54px !important;
+    border-radius: 15px !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    border: none !important;
+    font-family: inherit !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--_a) 26%, transparent) !important;
+    cursor: pointer !important;
+    margin-top: 4px !important;
+  }
+
+  /* 4) Sidebar Cards (Help + Announcement + Recent Orders) */
+  .la-order-page .la-order-side {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+    min-width: 0 !important;
+  }
+  .la-order-page .la-help-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+  .la-order-page .la-helpbtn {
+    min-height: 46px !important;
+    border-radius: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+  }
+  .la-order-page .la-svc-box {
+    background: var(--_card) !important;
+    border: 1px solid var(--_str) !important;
+    border-radius: 20px !important;
+    padding: 18px !important;
+    color: var(--_txt) !important;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.20) !important;
+  }
+  html.la-light .la-order-page .la-svc-box,
+  html[data-la-pack="light"] .la-order-page .la-svc-box {
+    box-shadow: 0 8px 22px rgba(15,23,42,0.06) !important;
+  }
+  .la-order-page .la-svc-box .la-kicker {
+    color: var(--_a) !important;
+    font-weight: 800 !important;
+    font-size: 12.5px !important;
+    margin-bottom: 10px !important;
+  }
+  .la-order-page .la-svc-box p {
+    color: var(--_mut) !important;
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+  }
+  html.la-light .la-order-page .la-svc-box p,
+  html[data-la-pack="light"] .la-order-page .la-svc-box p {
+    color: #334155 !important;
+  }
+  .la-order-page .la-recent {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    margin-top: 8px !important;
+    text-decoration: none !important;
+    color: var(--_txt) !important;
+  }
+  .la-order-page .la-recent small {
+    width: 100% !important;
+    color: var(--_mut) !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html.la-light .la-order-page .la-recent small,
+  html[data-la-pack="light"] .la-order-page .la-recent small {
+    color: #475569 !important;
+  }
+
+  /* 5) Mobile & Tablet Responsive Breakpoints */
+  @media (max-width: 920px) {
+    .la-order-page .la-order-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+  @media (max-width: 640px) {
+    main.la-page.la-order-page {
+      padding: 14px 12px 54px !important;
+    }
+    .la-order-page .la-order-stats {
+      gap: 8px !important;
+    }
+    .la-order-page .la-statcard {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      padding: 11px 10px !important;
+      gap: 6px !important;
+      border-radius: 14px !important;
+    }
+    .la-order-page .la-stat-ico {
+      width: 32px !important;
+      height: 32px !important;
+      font-size: 16px !important;
+      border-radius: 10px !important;
+    }
+    .la-order-page .la-statcard em {
+      font-size: 10.5px !important;
+    }
+    .la-order-page .la-statcard strong {
+      font-size: 14.5px !important;
+    }
+    .la-order-page .la-order-card {
+      padding: 16px !important;
+      border-radius: 20px !important;
+      gap: 12px !important;
+    }
+    .la-order-page .la-input,
+    .la-order-page select.la-input,
+    .la-order-page textarea.la-input {
+      font-size: 16px !important;
+    }
+    .la-order-page .la-metrics {
+      grid-template-columns: 1fr 1fr !important;
+    }
+    .la-order-page .la-metrics > div:last-child {
+      grid-column: span 2 !important;
+    }
+    .la-order-page .la-order-card button[type="submit"] {
+      min-height: 50px !important;
+      font-size: 15.5px !important;
+    }
+  }
+</style>
+CSS;
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $noCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $noCss;
+}
+

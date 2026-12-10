@@ -76,9 +76,11 @@ function la_patch_admin_payments(string $html): string {
         'canceled' => 0.0,
     ];
 
+    $byId = [];
     if ($dbPath !== '' && class_exists('SQLite3')) {
         try {
             $db = new SQLite3($dbPath, SQLITE3_OPEN_READONLY);
+            $db->busyTimeout(3000);
 
             // Fetch clients map
             $cRes = @$db->query('SELECT id, username, email, balance FROM clients');
@@ -88,75 +90,149 @@ function la_patch_admin_payments(string $html): string {
                 }
             }
 
-            // Fetch payments
+            // Fetch payments from SQLite
             $pRes = @$db->query('SELECT id, client, method, amount, status, created_at, slip, note, ref_code, method_id, kind, trans_ref FROM payments ORDER BY id DESC');
             if ($pRes) {
                 while ($row = $pRes->fetchArray(SQLITE3_ASSOC)) {
-                    $st = $row['status'] ?: 'pending';
-                    $amt = floatval($row['amount'] ?? 0);
-                    $m = trim((string)($row['method'] ?? ''));
-                    if ($m !== '' && !in_array($m, $methodsList, true)) {
-                        $methodsList[] = $m;
-                    }
-
-                    // Counts & sums
-                    $counts['all']++;
-                    $sums['all'] += $amt;
-                    if ($st === 'pending') {
-                        $counts['pending']++;
-                        $sums['pending'] += $amt;
-                    } elseif ($st === 'paid') {
-                        $counts['paid']++;
-                        $sums['paid'] += $amt;
-                    } elseif ($st === 'canceled') {
-                        $counts['canceled']++;
-                        $sums['canceled'] += $amt;
-                    }
-
-                    // Filter
-                    if ($statusFilter !== '' && $st !== $statusFilter) {
-                        continue;
-                    }
-                    if ($methodFilter !== '' && $m !== $methodFilter) {
-                        continue;
-                    }
-                    if ($searchQuery !== '') {
-                        $ql = mb_strtolower($searchQuery);
-                        $tString = mb_strtolower((string)$row['id'] . ' ' . ($row['client'] ?? '') . ' ' . $m . ' ' . ($row['ref_code'] ?? '') . ' ' . ($row['trans_ref'] ?? '') . ' ' . ($row['note'] ?? '') . ' ' . $amt);
-                        if (mb_strpos($tString, $ql) === false) {
-                            continue;
-                        }
-                    }
-
-                    $payments[] = $row;
+                    $byId[(int)$row['id']] = $row;
                 }
             }
             $db->close();
         } catch (\Throwable $e) {}
     }
 
-    // Merge payments_override.json if exists for instant consistency
-    $ovFile = __DIR__ . '/payments_override.json';
-    if (is_file($ovFile)) {
-        $pOverrides = json_decode((string)file_get_contents($ovFile), true) ?: [];
-        foreach ($payments as &$pRow) {
-            $pId = (int)$pRow['id'];
-            if (isset($pOverrides[$pId])) {
-                if (isset($pOverrides[$pId]['status'])) {
-                    $pRow['status'] = $pOverrides[$pId]['status'];
+    // ── REAL-TIME MERGE: Parse live payment rows directly from Render's fresh HTML ──
+    // Ensures brand-new top-ups, live slips, and live client balances appear IMMEDIATELY even before DB backup flushes!
+    $origMain = substr($html, $mStart, $mEnd - $mStart);
+    if (preg_match_all('#<article\b[^>]*class="[^"]*pm-card[^"]*"[^>]*data-pid="(\d+)"[^>]*>(.*?)</article>#s', $origMain, $mLive, PREG_SET_ORDER)) {
+        foreach ($mLive as $mItem) {
+            $lPid = (int)$mItem[1];
+            $cardTag = $mItem[0];
+            $cardBody = $mItem[2];
+            if ($lPid <= 0) continue;
+
+            $lSt = 'pending';
+            if (preg_match('/data-status="([^"]+)"/', $cardTag, $ms)) $lSt = trim($ms[1]);
+            $lAmt = 0.0;
+            if (preg_match('#class="pm-amt-num"[^>]*>\s*฿?([\d,\.]+)#u', $cardBody, $ma)) {
+                $lAmt = floatval(str_replace(',', '', $ma[1]));
+            }
+            $lCl = '';
+            if (preg_match('#class="pm-client-tag"[^>]*>.*?<b>(.*?)</b>#s', $cardBody, $mc)) {
+                $lCl = trim(html_entity_decode(strip_tags($mc[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            } elseif (preg_match('/data-client="([^"]+)"/', $cardTag, $mc2)) {
+                $lCl = trim($mc2[1]);
+            }
+            if ($lCl !== '' && preg_match('#class="pm-bal-tag"[^>]*>[^0-9]*([\d,\.]+)#u', $cardBody, $mb)) {
+                $liveBal = floatval(str_replace(',', '', $mb[1]));
+                if (!isset($clientsMap[$lCl])) $clientsMap[$lCl] = ['username' => $lCl, 'email' => '', 'balance' => $liveBal];
+                else $clientsMap[$lCl]['balance'] = $liveBal;
+            }
+            $lRef = '';
+            if (preg_match('#class="pm-ref-tag"[^>]*>(.*?)</span>#s', $cardBody, $mr)) {
+                $lRef = trim(html_entity_decode(strip_tags($mr[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+            $lMethod = 'PromptPay';
+            if (preg_match('#<i class="ri-qr-code-line"></i>\s*([^<]+)#u', $cardBody, $mm)) {
+                $lMethod = trim(html_entity_decode($mm[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+            $lTime = '';
+            if (preg_match('#<i class="ri-time-line"></i>\s*(\d{4}-\d{2}-\d{2}[^<]*)#u', $cardBody, $mt)) {
+                $lTime = trim($mt[1]);
+            }
+            $lSlip = '';
+            if (preg_match('#<img\b[^>]*src="([^"]*uploads/slips/[^"]+)"#i', $cardBody, $msl)) {
+                $lSlip = trim($msl[1]);
+            }
+            $lTrans = '';
+            if (preg_match('#Bank Trans Ref:.*?<code[^>]*>(.*?)</code>#s', $cardBody, $mtr)) {
+                $lTrans = trim(html_entity_decode(strip_tags($mtr[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+            $lNote = '';
+            if (preg_match('#name="note"[^>]*value="([^"]*)"#i', $cardBody, $mn)) {
+                $lNote = trim(html_entity_decode($mn[1], ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            }
+
+            if (!isset($byId[$lPid])) {
+                $byId[$lPid] = [
+                    'id' => $lPid,
+                    'client' => $lCl,
+                    'method' => $lMethod,
+                    'amount' => $lAmt,
+                    'status' => $lSt,
+                    'created_at' => $lTime,
+                    'slip' => $lSlip,
+                    'note' => $lNote,
+                    'ref_code' => $lRef,
+                    'method_id' => 0,
+                    'kind' => '',
+                    'trans_ref' => $lTrans,
+                ];
+            } else {
+                // Keep Render's fresher status/slip/trans_ref/note when SQLite backup lags behind
+                if ($lSt !== '' && ($byId[$lPid]['status'] ?? '') === 'pending' && $lSt !== 'pending') {
+                    $byId[$lPid]['status'] = $lSt;
                 }
-                if (isset($pOverrides[$pId]['slip'])) {
-                    $pRow['slip'] = $pOverrides[$pId]['slip'];
+                if ($lSlip !== '' && trim((string)($byId[$lPid]['slip'] ?? '')) === '') {
+                    $byId[$lPid]['slip'] = $lSlip;
                 }
-                if (isset($pOverrides[$pId]['note'])) {
-                    $pRow['note'] = $pOverrides[$pId]['note'];
+                if ($lTrans !== '' && trim((string)($byId[$lPid]['trans_ref'] ?? '')) === '') {
+                    $byId[$lPid]['trans_ref'] = $lTrans;
                 }
-                if (isset($pOverrides[$pId]['trans_ref'])) {
-                    $pRow['trans_ref'] = $pOverrides[$pId]['trans_ref'];
+                if ($lNote !== '' && trim((string)($byId[$lPid]['note'] ?? '')) === '') {
+                    $byId[$lPid]['note'] = $lNote;
                 }
             }
         }
+    }
+
+    // Merge payments_override.json on top for instant local admin actions
+    $ovFile = __DIR__ . '/payments_override.json';
+    if (is_file($ovFile)) {
+        $pOverrides = json_decode((string)file_get_contents($ovFile), true) ?: [];
+        foreach ($byId as $pId => &$pRow) {
+            $ov = $pOverrides[$pId] ?? ($pOverrides[(string)$pId] ?? null);
+            if (is_array($ov)) {
+                if (isset($ov['status'])) $pRow['status'] = $ov['status'];
+                if (isset($ov['slip'])) $pRow['slip'] = $ov['slip'];
+                if (isset($ov['note'])) $pRow['note'] = $ov['note'];
+                if (isset($ov['trans_ref'])) $pRow['trans_ref'] = $ov['trans_ref'];
+            }
+        }
         unset($pRow);
+    }
+
+    // Sort newest first & compute real-time KPI counts, sums, and filtered list
+    krsort($byId, SORT_NUMERIC);
+    foreach ($byId as $row) {
+        $st = $row['status'] ?: 'pending';
+        $amt = floatval($row['amount'] ?? 0);
+        $m = trim((string)($row['method'] ?? ''));
+        if ($m !== '' && !in_array($m, $methodsList, true)) {
+            $methodsList[] = $m;
+        }
+
+        $counts['all']++;
+        $sums['all'] += $amt;
+        if ($st === 'pending') {
+            $counts['pending']++;
+            $sums['pending'] += $amt;
+        } elseif ($st === 'paid') {
+            $counts['paid']++;
+            $sums['paid'] += $amt;
+        } elseif ($st === 'canceled') {
+            $counts['canceled']++;
+            $sums['canceled'] += $amt;
+        }
+
+        if ($statusFilter !== '' && $st !== $statusFilter) continue;
+        if ($methodFilter !== '' && $m !== $methodFilter) continue;
+        if ($searchQuery !== '') {
+            $ql = mb_strtolower($searchQuery);
+            $tString = mb_strtolower((string)$row['id'] . ' ' . ($row['client'] ?? '') . ' ' . $m . ' ' . ($row['ref_code'] ?? '') . ' ' . ($row['trans_ref'] ?? '') . ' ' . ($row['note'] ?? '') . ' ' . $amt);
+            if (mb_strpos($tString, $ql) === false) continue;
+        }
+        $payments[] = $row;
     }
 
     ob_start();
@@ -1335,6 +1411,49 @@ function la_patch_admin_payments(string $html): string {
           padding: 10px 12px 14px !important;
         }
       }
+      .pm-live-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 4px 10px !important;
+        border-radius: 999px !important;
+        background: rgba(34,197,94,0.14) !important;
+        border: 1px solid rgba(34,197,94,0.34) !important;
+        color: #4ade80 !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+      }
+      .pm-live-pill.is-paused {
+        background: rgba(148,163,184,0.14) !important;
+        border-color: rgba(148,163,184,0.30) !important;
+        color: #94a3b8 !important;
+      }
+      .pm-live-dot {
+        width: 7px !important;
+        height: 7px !important;
+        border-radius: 50% !important;
+        background: #22c55e !important;
+        box-shadow: 0 0 8px #22c55e !important;
+        animation: pmLivePulse 1.8s infinite !important;
+      }
+      .pm-live-pill.is-paused .pm-live-dot {
+        background: #64748b !important;
+        box-shadow: none !important;
+        animation: none !important;
+      }
+      @keyframes pmLivePulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.85); }
+      }
+      @keyframes pmNewFlash {
+        0% { background: rgba(34,197,94,0.28) !important; }
+        100% { background: transparent !important; }
+      }
+      tr.pm-s01-row.is-new-flash td {
+        animation: pmNewFlash 2.2s ease-out !important;
+      }
     </style>
 
     <div class="pm-desk-wrap">
@@ -1418,6 +1537,11 @@ function la_patch_admin_payments(string $html): string {
               <input class="pm-match-input" name="amount" inputmode="decimal" placeholder="จับคู่ยอด เช่น 14.16" required>
               <button type="submit" class="la-btn la-btn-mini la-btn-primary" style="padding:3px 7px; font-size:11px;"><i class="ri-link"></i> จับคู่ & อนุมัติ</button>
             </form>
+            <button type="button" id="pmLiveToggle" class="pm-live-pill" onclick="togglePmRealtime()" title="อัปเดตข้อมูลเติมเงินอัตโนมัติทุก 8 วินาที (คลิกเพื่อพัก/เปิด)">
+              <span class="pm-live-dot"></span>
+              <span id="pmLiveLabel">เรียลไทม์ 8 วิ</span>
+            </button>
+            <button type="button" class="la-btn la-btn-mini la-btn-ghost" onclick="pmPollRealtime(true)" style="padding:3px 7px; font-size:11px;" title="ดึงข้อมูลล่าสุดทันที"><i class="ri-refresh-line"></i> รีเฟรช</button>
             <a href="/admin/settings/payments" class="la-btn la-btn-mini la-btn-ghost" style="padding:3px 7px; font-size:11px;"><i class="ri-settings-3-line"></i> ตั้งค่า</a>
             <a href="/addfunds" target="_blank" class="la-btn la-btn-mini la-btn-ghost" style="padding:3px 7px; font-size:11px;"><i class="ri-external-link-line"></i> หน้าลูกค้า</a>
           </div>
@@ -1917,6 +2041,104 @@ function la_patch_admin_payments(string $html): string {
         }
       });
     }
+
+    // ── Zero-Flicker Real-Time Auto-Polling (Every 8 Seconds) ──
+    var pmRtEnabled = true;
+    var pmRtBusy = false;
+    var pmKnownIds = {};
+    document.querySelectorAll('.pm-s01-row').forEach(function(r) {
+      var id = r.getAttribute('data-pid');
+      if (id) pmKnownIds[id] = true;
+    });
+
+    function togglePmRealtime() {
+      pmRtEnabled = !pmRtEnabled;
+      var btn = document.getElementById('pmLiveToggle');
+      var lbl = document.getElementById('pmLiveLabel');
+      if (btn) btn.classList.toggle('is-paused', !pmRtEnabled);
+      if (lbl) lbl.textContent = pmRtEnabled ? 'เรียลไทม์ 8 วิ' : 'พักชั่วคราว';
+    }
+
+    function pmIsUserInteracting() {
+      var modal = document.getElementById('pmLightboxModal');
+      if (modal && modal.classList.contains('is-active')) return true;
+      var ae = document.activeElement;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT')) {
+        if (ae.id !== 'pmLiveSearch') return true;
+      }
+      return false;
+    }
+
+    function pmPollRealtime(manual) {
+      if (pmRtBusy) return;
+      if (!manual && (!pmRtEnabled || document.hidden || pmIsUserInteracting())) return;
+      pmRtBusy = true;
+      var lbl = document.getElementById('pmLiveLabel');
+      if (manual && lbl) lbl.textContent = 'กำลังอัปเดต...';
+
+      var sep = window.location.search ? '&' : '?';
+      fetch(window.location.pathname + window.location.search + sep + '_rt=' + Date.now(), {
+        cache: 'no-store',
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'LA-Realtime-Poll' }
+      })
+      .then(function(r) { return r.ok ? r.text() : ''; })
+      .then(function(html) {
+        if (!html || html.indexOf('pmCardsContainer') === -1) return;
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+
+        // Remember open drawers before DOM swap
+        var openIds = {};
+        document.querySelectorAll('.pm-s01-row.is-open').forEach(function(r) {
+          var id = r.getAttribute('data-pid');
+          if (id) openIds[id] = true;
+        });
+
+        var newKpi = doc.querySelector('.pm-kpi-grid');
+        var curKpi = document.querySelector('.pm-kpi-grid');
+        if (newKpi && curKpi) curKpi.innerHTML = newKpi.innerHTML;
+
+        var newTabs = doc.querySelector('.pm-tabs');
+        var curTabs = document.querySelector('.pm-tabs');
+        if (newTabs && curTabs) curTabs.innerHTML = newTabs.innerHTML;
+
+        var newWrap = doc.getElementById('pmCardsContainer');
+        var curWrap = document.getElementById('pmCardsContainer');
+        if (newWrap && curWrap) {
+          curWrap.innerHTML = newWrap.innerHTML;
+          curWrap.querySelectorAll('.pm-s01-row').forEach(function(r) {
+            var id = r.getAttribute('data-pid');
+            if (!id) return;
+            if (openIds[id]) {
+              r.classList.add('is-open');
+              var dr = document.getElementById('pmDrawerRow-' + id);
+              if (dr) dr.classList.add('is-open');
+            }
+            if (!pmKnownIds[id]) {
+              pmKnownIds[id] = true;
+              r.classList.add('is-new-flash');
+            }
+          });
+          var sInp = document.getElementById('pmLiveSearch');
+          if (sInp && sInp.value.trim()) onPmLiveSearch(sInp.value);
+          var mSel = document.querySelector('.pm-method-select');
+          if (mSel && mSel.value) onPmMethodFilter(mSel.value);
+        }
+
+        if (lbl && pmRtEnabled) {
+          var d = new Date();
+          var ts = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+          lbl.textContent = 'สด ' + ts;
+        }
+      })
+      .catch(function() {})
+      .finally(function() {
+        pmRtBusy = false;
+        if (manual && lbl && !pmRtEnabled) lbl.textContent = 'พักชั่วคราว';
+      });
+    }
+
+    setInterval(function() { pmPollRealtime(false); }, 8000);
     </script>
     <?php
     $newContent = ob_get_clean();

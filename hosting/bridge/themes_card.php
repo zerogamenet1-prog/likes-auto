@@ -2360,6 +2360,21 @@ function la_patch_addfunds_style03(string $html): string {
     padding-left: 22px !important;
     position: relative !important;
     margin: 0 !important;
+    color: var(--_mut) !important;
+  }
+  html.la-light main.la-page.la-credit .la-credit-points li,
+  html[data-la-pack="light"] main.la-page.la-credit .la-credit-points li {
+    color: #334155 !important;
+  }
+  html.la-light main.la-page.la-credit .la-af3-banks,
+  html[data-la-pack="light"] main.la-page.la-credit .la-af3-banks {
+    color: #334155 !important;
+  }
+  html.la-light main.la-page.la-credit .la-pend-msg,
+  html[data-la-pack="light"] main.la-page.la-credit .la-pend-msg,
+  html.la-light main.la-page.la-credit .la-hist-empty,
+  html[data-la-pack="light"] main.la-page.la-credit .la-hist-empty {
+    color: #334155 !important;
   }
   main.la-page.la-credit .la-credit-points li::marker {
     content: "" !important;

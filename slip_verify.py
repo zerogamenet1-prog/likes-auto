@@ -636,8 +636,20 @@ def _slip_views(im):
     w, h = im.size
     yield im
     yield gray
-    yield im.crop((int(w * 0.55), int(h * 0.55), w, h))
-    yield gray.crop((int(w * 0.55), int(h * 0.55), w, h))
+    # Top-right QR (Krungthai NEXT / GSB / some mobile banking slips)
+    tr = im.crop((int(w * 0.52), 0, w, int(h * 0.50)))
+    tr_g = gray.crop((int(w * 0.52), 0, w, int(h * 0.50)))
+    yield tr
+    yield tr_g
+    yield tr_g.point(lambda p: 255 if p > 150 else 0)
+    # Bottom-right QR (Bangkok Bank / KPlus / SCB / KMA / TTB)
+    br = im.crop((int(w * 0.50), int(h * 0.50), w, h))
+    br_g = gray.crop((int(w * 0.50), int(h * 0.50), w, h))
+    yield br
+    yield br_g
+    yield br_g.point(lambda p: 255 if p > 150 else 0)
+    # Full high-contrast binarized (strips holiday/wavy watermarks)
+    yield gray.point(lambda p: 255 if p > 155 else 0)
     yield im.crop((int(w * 0.45), int(h * 0.62), w, h))
 
 
@@ -931,8 +943,8 @@ def _ocr_cli(im, lang="eng", psm=6):
                 pass
 
 
-def ocr_slip_text(image_bytes):
-    """Fast OCR for Thai bank slips — digit-first Tesseract (vendored on Render)."""
+def ocr_slip_text(image_bytes, expected=None):
+    """Accurate OCR for all Thai bank slips (upper + lower + watermark-stripped + dark mode)."""
     raw = image_bytes or b""
     if len(raw) < 64:
         return ""
@@ -950,7 +962,11 @@ def ocr_slip_text(image_bytes):
         im = ImageOps.exif_transpose(im)
     except Exception:
         pass
-    if im.mode != "RGB":
+    if im.mode == "RGBA":
+        bg = Image.new("RGB", im.size, (255, 255, 255))
+        bg.paste(im, mask=im.split()[-1])
+        im = bg
+    elif im.mode != "RGB":
         im = im.convert("RGB")
     # Upscale small phone screenshots so digits read cleanly.
     w0, h0 = im.size
@@ -964,17 +980,29 @@ def ocr_slip_text(image_bytes):
     sharp = ImageEnhance.Sharpness(gray).enhance(1.8)
     contrast = ImageEnhance.Contrast(sharp).enhance(1.35)
     w, h = gray.size
-    # Amount / masked PromptPay sit in the lower half on KTB and most e-slips.
-    lower = contrast.crop((0, int(h * 0.45), w, h))
-    mid = contrast.crop((int(w * 0.05), int(h * 0.38), int(w * 0.95), int(h * 0.92)))
+    # Cover ALL Thai bank layouts:
+    # - Full image first (sees both upper-half BBL/SCB/KMA and lower-half KTB/KPlus)
+    # - Upper half (0..55%): Bangkok Bank (50.80 THB at 33%), SCB, TTB, KMA
+    # - Lower half (45..100%): Krungthai NEXT (40.78 / 70.85), KPlus
+    # - Binarized (threshold 155): removes Krungthai holiday/wavy background watermarks
+    # - Inverted: handles dark-mode bank slips
+    full_sharp = contrast.filter(ImageFilter.SHARPEN)
+    upper = contrast.crop((0, int(h * 0.08), w, int(h * 0.56))).filter(ImageFilter.SHARPEN)
+    lower = contrast.crop((0, int(h * 0.45), w, h)).filter(ImageFilter.SHARPEN)
+    full_bin = ImageOps.autocontrast(contrast.point(lambda p: 255 if p > 155 else 0))
+    upper_bin = ImageOps.autocontrast(upper.point(lambda p: 255 if p > 155 else 0))
+    lower_bin = ImageOps.autocontrast(lower.point(lambda p: 255 if p > 155 else 0))
     crops = [
-        lower.filter(ImageFilter.SHARPEN),
-        mid.filter(ImageFilter.SHARPEN),
-        ImageOps.invert(lower),
-        ImageOps.autocontrast(lower.point(lambda p: 255 if p > 140 else 0)),
-        contrast,
+        full_sharp,
+        upper,
+        lower,
+        full_bin,
+        upper_bin,
+        lower_bin,
+        ImageOps.invert(full_sharp),
     ]
     chunks = []
+    exp_val = _num(expected) if expected is not None else 0.0
 
     def _push(text):
         text = (text or "").strip()
@@ -985,24 +1013,25 @@ def ocr_slip_text(image_bytes):
             if part and part not in chunks:
                 chunks.append(part)
         joined = "\n".join(chunks)
+        if exp_val > 0:
+            # Only stop early when the ACTUAL expected transfer amount is confirmed!
+            return _ocr_has_amount(joined, exp_val)
         return bool(_ocr_amount_candidates(joined)) and bool(
             re.search(r"(?:X{2,}|\*{2,}|\d{3,})", joined, re.I)
         )
 
-    # 1) Fast digit pass (eng + whitelist) — enough for 1.04 + XXX 6251.
+    # 1) Fast digit pass (eng + whitelist) across full, upper, lower, and watermark-stripped crops.
     digit_cfg = "--psm 6 -c tessedit_char_whitelist=0123456789.,Xx* "
-    for crop in crops[:3]:
+    for crop in crops[:6]:
         if _push(_ocr_run(crop, "eng", digit_cfg)):
             return "\n".join(chunks)
         if _push(_ocr_run(crop, "eng", "--psm 11 -c tessedit_char_whitelist=0123456789.,Xx* ")):
             return "\n".join(chunks)
-        if _push(_ocr_cli(crop, "eng", 6)):
-            return "\n".join(chunks)
 
-    # 2) Thai+eng like smart-slip-verifier (tha pack may be missing — skip quietly).
-    for crop in crops[:4]:
+    # 2) Full eng + Thai+eng fallback (including dark-mode inverted crop).
+    for crop in crops:
         for lang in ("eng", "tha+eng"):
-            for cfg in ("--psm 6", "--psm 4"):
+            for cfg in ("--psm 6", "--psm 11"):
                 if _push(_ocr_run(crop, lang, cfg)):
                     return "\n".join(chunks)
             if _push(_ocr_cli(crop, lang.split("+")[0], 6)):
@@ -1015,19 +1044,22 @@ def _ocr_amount_candidates(ocr_text):
     """Amount extraction — regex + smart-slip-verifier SlipParser patterns."""
     found = []
     blob = str(ocr_text or "")
-    # SlipParser-style labeled amounts first (จำนวนเงิน / บาท / ฿).
+    # Strip Thai timestamps like "14.55 น." so time never masquerades as amount.
+    blob_clean = re.sub(r"\b\d{1,2}\.\d{2}\s*น\.?", " ", blob)
+    # SlipParser-style labeled amounts first (จำนวนเงิน / บาท / THB / ฿).
     labeled = (
         r"(?:จำนวนเงิน|Amount|เงิน)\s*[:\s]*฿?\s*([\d,]+(?:\.\d{1,2})?)",
         r"฿\s*([\d,]+(?:\.\d{1,2})?)",
         r"([\d,]+(?:\.\d{1,2})?)\s*(?:บาท|uin|THB|฿)",
     )
     for pat in labeled:
-        for m in re.finditer(pat, blob, re.I):
+        for m in re.finditer(pat, blob_clean, re.I):
             amt = _num(m.group(1).replace(",", ""))
             if 0.01 <= amt <= 500000 and amt not in found:
                 found.append(amt)
-    # Spaced OCR: "1 . 04" / "1,04"
-    compact = re.sub(r"(\d)\s*[.,]\s*(\d{2})(?!\d)", r"\1.\2", blob)
+    # Spaced OCR: "1 . 04" / "1,04" / "1,250.80"
+    compact = re.sub(r"(\d),(\d{3})(?=[.\s]|$)", r"\1\2", blob_clean)
+    compact = re.sub(r"(\d)\s*[.,]\s*(\d{2})(?!\d)", r"\1.\2", compact)
     compact = compact.replace(",", ".")
     for m in re.finditer(r"(?<!\d)(\d{1,7}\.\d{2})(?!\d)", compact):
         amt = _num(m.group(1))
@@ -1045,10 +1077,14 @@ def _ocr_has_amount(ocr_text, expected):
         return False
     if any(amounts_match(exp, amt) for amt in _ocr_amount_candidates(ocr_text)):
         return True
-    # Tolerate OCR inserting spaces: "1 . 03" / "20 .05"
-    compact = re.sub(r"\s+", "", str(ocr_text or "")).replace(",", ".")
+    # Tolerate OCR inserting spaces ("50 . 80") or O/o for 0 ("50.8O") or thousands comma ("1,250.80")
+    fixed_o = re.sub(r"(?<=\d)[Oo](?=\d|\.|\s|$)", "0", str(ocr_text or ""))
+    compact = re.sub(r"\s+", "", fixed_o)
+    compact_no_comma = compact.replace(",", "")
+    compact_dot = compact.replace(",", ".")
     needle = "%.2f" % exp
-    return needle in compact
+    needle_comma = f"{exp:,.2f}"
+    return (needle in compact_no_comma) or (needle in compact_dot) or (needle_comma in compact)
 
 
 def _ocr_receiver_match(ocr_text, pay, settings=None):
@@ -1086,11 +1122,11 @@ def credit_from_slip_verify_local(pid, pay, qr_text, image_bytes):
         return False, "bad_qr"
     ref = parsed.get("transRef") or ""
     settings = get_settings()
-    ocr = ocr_slip_text(image_bytes)
+    expected = _num(pay.get("amount"))
+    ocr = ocr_slip_text(image_bytes, expected=expected)
     if not ocr.strip():
         add_log("slip OCR empty #%s tess=%s" % (pid, _configure_tesseract()), "-")
         return False, "ocr_fail"
-    expected = _num(pay.get("amount"))
     if not _ocr_has_amount(ocr, expected):
         add_log(
             "slip OCR amount miss #%s want=%s got=%s sample=%s"

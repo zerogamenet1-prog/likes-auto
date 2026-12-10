@@ -1814,6 +1814,7 @@ if ($code === 200 && strpos($path, '/admin') !== 0 && stripos($respBody, '</body
         $respBody = la_patch_statsbar_style03($respBody);
         $respBody = la_patch_about_style01($respBody);
         $respBody = la_patch_seo_guide_style01($respBody);
+        $respBody = la_patch_cta_style10($respBody);
         $respBody = la_patch_customer_sidebar_style01($respBody);
         $respBody = la_patch_header_style03($respBody);
         if (strpos($path, '/addfunds') === 0) {

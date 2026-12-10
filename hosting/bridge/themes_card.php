@@ -4377,3 +4377,329 @@ CSS;
     return $html . "\n" . $seoCss;
 }
 
+/**
+ * STYLE 10: Minimal Luxury Frame (Apple-Style) — Homepage Bottom CTA (#contact .la-cta-band)
+ * Preserves 100% of original Thai copy, checkmarks, signup/login links (including laOpenLogin),
+ * adapts dynamically to all Classic 4 packs + 10 Signature themes (including Light), and fits mobile 100%.
+ */
+function la_patch_cta_style10(string $html): string
+{
+    if (stripos($html, 'id="la-cta-s10-style"') !== false) {
+        return $html;
+    }
+    if (stripos($html, 'id="contact"') === false || stripos($html, 'la-cta-band') === false) {
+        return $html;
+    }
+
+    $html = preg_replace_callback(
+        '#<section\b([^>]*\bid="contact"[^>]*)>(.*?)</section>#s',
+        function ($m) {
+            $attrs = $m[1];
+            $inner = $m[2];
+
+            if (stripos($inner, 'la-cta-band') === false) {
+                return $m[0];
+            }
+
+            if (preg_match('/class="([^"]*)"/', $attrs)) {
+                $attrs = preg_replace('/class="([^"]*)"/', 'class="$1 la-cta-s10"', $attrs, 1);
+            } else {
+                $attrs .= ' class="la-cta-s10"';
+            }
+
+            $kicker = 'ส่งงานอัตโนมัติ 24 ชม. · ไม่ขอรหัสผ่าน';
+            if (preg_match('#<p\b[^>]*class="[^"]*la-kicker[^"]*"[^>]*>(.*?)</p>#s', $inner, $mk)) {
+                $kicker = trim($mk[1]);
+            }
+
+            $heading = 'พร้อมดันยอดโซเชียลแล้วหรือยัง?';
+            if (preg_match('#<h2\b[^>]*>(.*?)</h2>#s', $inner, $mh)) {
+                $heading = trim($mh[1]);
+            }
+
+            $sub = 'สมัครฟรี เติมเครดิต แล้วสั่งได้จากแดชบอร์ดทันที';
+            if (preg_match('#<p\b[^>]*class="[^"]*\bsub\b[^"]*"[^>]*>(.*?)</p>#s', $inner, $ms)) {
+                $sub = trim($ms[1]);
+            }
+
+            $checksHtml = '';
+            if (preg_match('#<ul\b[^>]*class="[^"]*la-cta-checks[^"]*"[^>]*>(.*?)</ul>#s', $inner, $mc)) {
+                if (preg_match_all('#<li\b[^>]*>(.*?)</li>#s', $mc[1], $mLis)) {
+                    foreach ($mLis[1] as $liBody) {
+                        $txt = trim(strip_tags($liBody));
+                        if ($txt !== '') {
+                            $checksHtml .= '<span class="la-c10-chk"><i>&#10003;</i><span>' . htmlspecialchars($txt, ENT_QUOTES, 'UTF-8') . '</span></span>';
+                        }
+                    }
+                }
+            }
+            if ($checksHtml === '') {
+                $checksHtml = '<span class="la-c10-chk"><i>&#10003;</i><span>ไม่ขอรหัสผ่าน</span></span>'
+                    . '<span class="la-c10-chk"><i>&#10003;</i><span>พร้อมเพย์ • ทรูมันนี่ • โอนธนาคาร</span></span>'
+                    . '<span class="la-c10-chk"><i>&#10003;</i><span>อัตโนมัติ 24 ชม.</span></span>';
+            }
+
+            $actsHtml = '<a class="la-btn" href="/signup">สมัครใช้งานฟรี</a>'
+                . '<a class="la-btn la-btn-ghost" href="/signin" onclick="laOpenLogin(event)">เข้าสู่ระบบ</a>';
+            if (preg_match('#<div\b[^>]*class="[^"]*la-cta\b[^"]*"[^>]*>(.*?)</div>#s', $inner, $ma)) {
+                $actsHtml = trim($ma[1]);
+            }
+
+            $rebuilt = '<div class="la-wrap">'
+                . '<div class="la-cta-band la-c10-frame">'
+                . '<div class="la-c10-badge"><span class="la-c10-dot" aria-hidden="true"></span><span>' . $kicker . '</span></div>'
+                . '<h2 class="la-c10-title">' . $heading . '</h2>'
+                . '<p class="la-c10-sub">' . $sub . '</p>'
+                . '<div class="la-cta la-c10-acts">' . $actsHtml . '</div>'
+                . '<div class="la-c10-meta">' . $checksHtml . '</div>'
+                . '</div>'
+                . '</div>';
+
+            return '<section' . $attrs . '>' . $rebuilt . '</section>';
+        },
+        $html,
+        1
+    );
+
+    $ctaCss = <<<'CSS'
+<style id="la-cta-s10-style">
+  /* STYLE 10: Minimal Luxury Frame (Apple-Style) — #contact .la-cta-band */
+  .la-section.la-cta-s10 {
+    --_a: var(--la-accent, var(--accent, #8ee31f));
+    --_a2: var(--la-accent2, var(--accent2, #5eb516));
+    --_card: var(--la-card, var(--card, #0e151f));
+    --_surf: var(--la-surface, var(--surface, #131c29));
+    --_str: var(--la-stroke, var(--stroke, rgba(148,163,184,0.16)));
+    --_txt: var(--la-text, var(--text, #f8fafc));
+    --_mut: var(--la-muted, var(--muted, #94a3b8));
+    --_btn: var(--la-btn, var(--grad, linear-gradient(135deg, var(--_a), var(--_a2))));
+    --_btxt: var(--la-btn-text, var(--btn-text, #071108));
+    padding: 28px 0 46px !important;
+  }
+  .la-cta-s10,
+  .la-cta-s10 * {
+    box-sizing: border-box !important;
+  }
+  .la-cta-s10 .la-cta-band.la-c10-frame {
+    position: relative !important;
+    overflow: hidden !important;
+    text-align: center !important;
+    border-radius: 30px !important;
+    padding: 52px 36px 40px !important;
+    background: var(--_card) !important;
+    background-image: radial-gradient(620px 220px at 50% -20%, color-mix(in srgb, var(--_a) 12%, transparent), transparent 72%) !important;
+    border: 1px solid var(--_str) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 28px 64px -32px rgba(0,0,0,0.62) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  .la-cta-s10 .la-cta-band.la-c10-frame::before,
+  .la-cta-s10 .la-cta-band.la-c10-frame::after {
+    content: none !important;
+    display: none !important;
+  }
+  html.la-light .la-cta-s10 .la-cta-band.la-c10-frame,
+  html[data-la-pack="light"] .la-cta-s10 .la-cta-band.la-c10-frame {
+    background: #ffffff !important;
+    background-image: radial-gradient(620px 220px at 50% -20%, color-mix(in srgb, var(--_a) 10%, transparent), transparent 72%) !important;
+    border-color: rgba(15,23,42,0.10) !important;
+    box-shadow: inset 0 1px 0 #ffffff, 0 20px 50px -28px rgba(15,23,42,0.16) !important;
+  }
+
+  .la-c10-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    padding: 6px 15px !important;
+    border-radius: 999px !important;
+    border: 1px solid var(--_str) !important;
+    background: color-mix(in srgb, var(--_surf) 75%, transparent) !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: var(--_mut) !important;
+    margin: 0 0 18px !important;
+    line-height: 1.4 !important;
+  }
+  .la-c10-dot {
+    width: 8px !important;
+    height: 8px !important;
+    border-radius: 50% !important;
+    background: var(--_a) !important;
+    box-shadow: 0 0 10px var(--_a) !important;
+    flex-shrink: 0 !important;
+  }
+  html.la-light .la-c10-badge,
+  html[data-la-pack="light"] .la-c10-badge {
+    background: #f8fafc !important;
+    border-color: rgba(15,23,42,0.10) !important;
+    color: #475569 !important;
+  }
+
+  .la-c10-title {
+    margin: 0 0 12px !important;
+    font-size: clamp(1.7rem, 3.8vw, 2.75rem) !important;
+    font-weight: 900 !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--_txt) !important;
+    max-width: 720px !important;
+  }
+  html.la-light .la-c10-title,
+  html[data-la-pack="light"] .la-c10-title {
+    color: #0f172a !important;
+  }
+
+  .la-c10-sub {
+    margin: 0 auto 28px !important;
+    font-size: 15.5px !important;
+    line-height: 1.65 !important;
+    color: var(--_mut) !important;
+    max-width: 520px !important;
+  }
+  html.la-light .la-c10-sub,
+  html[data-la-pack="light"] .la-c10-sub {
+    color: #475569 !important;
+  }
+
+  .la-cta.la-c10-acts {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    margin: 0 0 28px !important;
+    width: 100% !important;
+  }
+  .la-cta.la-c10-acts .la-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-height: 48px !important;
+    padding: 12px 28px !important;
+    border-radius: 999px !important;
+    font-size: 15px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    border: 1px solid transparent !important;
+    box-shadow: 0 12px 28px -10px color-mix(in srgb, var(--_a) 55%, transparent) !important;
+    transition: transform .16s ease, box-shadow .16s ease !important;
+  }
+  .la-cta.la-c10-acts .la-btn:hover {
+    transform: translateY(-2px) !important;
+  }
+  .la-cta.la-c10-acts .la-btn.la-btn-ghost {
+    background: color-mix(in srgb, var(--_surf) 82%, transparent) !important;
+    color: var(--_txt) !important;
+    border: 1px solid var(--_str) !important;
+    box-shadow: none !important;
+  }
+  .la-cta.la-c10-acts .la-btn.la-btn-ghost:hover {
+    border-color: var(--_a) !important;
+    color: var(--_a) !important;
+  }
+  html.la-light .la-cta.la-c10-acts .la-btn.la-btn-ghost,
+  html[data-la-pack="light"] .la-cta.la-c10-acts .la-btn.la-btn-ghost {
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: rgba(15,23,42,0.14) !important;
+  }
+
+  .la-c10-meta {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px 24px !important;
+    padding-top: 22px !important;
+    border-top: 1px solid var(--_str) !important;
+    width: 100% !important;
+    max-width: 720px !important;
+  }
+  html.la-light .la-c10-meta,
+  html[data-la-pack="light"] .la-c10-meta {
+    border-top-color: rgba(15,23,42,0.10) !important;
+  }
+  .la-c10-chk {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--_txt) !important;
+    line-height: 1.4 !important;
+  }
+  html.la-light .la-c10-chk,
+  html[data-la-pack="light"] .la-c10-chk {
+    color: #1e293b !important;
+  }
+  .la-c10-chk i {
+    width: 18px !important;
+    height: 18px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-style: normal !important;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    background: color-mix(in srgb, var(--_a) 18%, transparent) !important;
+    color: var(--_a) !important;
+    flex-shrink: 0 !important;
+  }
+
+  @media (max-width: 640px) {
+    .la-section.la-cta-s10 {
+      padding: 18px 0 34px !important;
+    }
+    .la-cta-s10 .la-cta-band.la-c10-frame {
+      border-radius: 22px !important;
+      padding: 32px 18px 26px !important;
+    }
+    .la-c10-badge {
+      font-size: 11.5px !important;
+      padding: 5px 12px !important;
+      margin-bottom: 14px !important;
+    }
+    .la-c10-title {
+      font-size: clamp(1.42rem, 6.4vw, 1.85rem) !important;
+      line-height: 1.22 !important;
+      margin-bottom: 10px !important;
+    }
+    .la-c10-sub {
+      font-size: 13.5px !important;
+      margin-bottom: 20px !important;
+    }
+    .la-cta.la-c10-acts {
+      flex-direction: column !important;
+      gap: 10px !important;
+      margin-bottom: 20px !important;
+    }
+    .la-cta.la-c10-acts .la-btn {
+      width: 100% !important;
+      min-height: 46px !important;
+      font-size: 14.5px !important;
+    }
+    .la-c10-meta {
+      gap: 8px 14px !important;
+      padding-top: 16px !important;
+    }
+    .la-c10-chk {
+      font-size: 12px !important;
+    }
+  }
+</style>
+CSS;
+
+    $bodyPos = strripos($html, '</body>');
+    if ($bodyPos !== false) {
+        return substr($html, 0, $bodyPos) . "\n" . $ctaCss . "\n" . substr($html, $bodyPos);
+    }
+    return $html . "\n" . $ctaCss;
+}
+
+

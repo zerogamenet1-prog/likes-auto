@@ -1927,26 +1927,139 @@ function la_patch_admin_ticket_badge(string $html): string {
         return $html;
     }
 
-    // 1) Read live unanswered ticket count from Render's alert menu first (most real-time)
+    // 1) Compute LIVE unanswered ticket count from Visperhost SQLite + tickets_override.json FIRST
+    //    (la.php writes admin replies/closes directly to Visperhost SQLite & tickets_override.json,
+    //     so Render's "ตั๋วเปิด N" can be stale after an admin replies!)
     $openCount = null;
-    if (preg_match('#<a\s+href="/admin/tickets"[^>]*>\s*ตั๋วเปิด\s+(\d+)\s*</a>#u', $html, $mAlert)) {
-        $openCount = (int)$mAlert[1];
-    }
+    $ovFile = __DIR__ . '/tickets_override.json';
+    $tOverrides = is_file($ovFile) ? (json_decode((string)@file_get_contents($ovFile), true) ?: []) : [];
 
-    // 2) Fallback to Visperhost SQLite if alert menu didn't contain it
-    if ($openCount === null) {
-        $openCount = 0;
-        $dbFile = is_file(__DIR__ . '/.la-db-restore-latest.db')
-            ? __DIR__ . '/.la-db-restore-latest.db'
-            : __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db';
-        if (is_file($dbFile) && class_exists('SQLite3')) {
-            try {
-                $db = new SQLite3($dbFile, SQLITE3_OPEN_READONLY);
-                $openCount = (int)(@$db->querySingle("SELECT COUNT(*) FROM tickets WHERE LOWER(TRIM(IFNULL(status,''))) IN ('open','pending')") ?: 0);
-                $db->close();
-            } catch (\Throwable $e) {}
+    $dbCandidates = [
+        __DIR__ . '/.la-db-restore-latest.db',
+        __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db',
+    ];
+    $dbFile = null;
+    foreach ($dbCandidates as $cand) {
+        if (is_file($cand) && filesize($cand) > 0) {
+            $dbFile = $cand;
+            break;
         }
     }
+
+    if ($dbFile !== null && class_exists('SQLite3')) {
+        try {
+            $db = new SQLite3($dbFile, SQLITE3_OPEN_READONLY);
+            $db->busyTimeout(3000);
+
+            // Check available columns in tickets table
+            $cols = [];
+            $ti = @$db->query("PRAGMA table_info(tickets)");
+            if ($ti) {
+                while ($c = $ti->fetchArray(SQLITE3_ASSOC)) {
+                    $cols[strtolower((string)($c['name'] ?? ''))] = true;
+                }
+            }
+            $hasReplyCol = !empty($cols['reply']);
+
+            // Check if ticket_replies table exists and collect last author per ticket
+            $lastReplyAuthor = [];
+            $hasAdminReplyMap = [];
+            $trCheck = @$db->querySingle("SELECT name FROM sqlite_master WHERE type='table' AND name='ticket_replies'");
+            if ($trCheck) {
+                $trRes = @$db->query("SELECT ticket_id, author FROM ticket_replies ORDER BY id ASC");
+                if ($trRes) {
+                    while ($rr = $trRes->fetchArray(SQLITE3_ASSOC)) {
+                        $rtid = (int)($rr['ticket_id'] ?? 0);
+                        $rauth = strtolower(trim((string)($rr['author'] ?? '')));
+                        if ($rtid > 0) {
+                            $lastReplyAuthor[$rtid] = $rauth;
+                            if ($rauth === 'admin' || $rauth === 'staff') {
+                                $hasAdminReplyMap[$rtid] = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            $sql = $hasReplyCol
+                ? "SELECT id, status, reply FROM tickets"
+                : "SELECT id, status, '' AS reply FROM tickets";
+            $res = @$db->query($sql);
+            if ($res) {
+                $openCount = 0;
+                while ($row = $res->fetchArray(SQLITE3_ASSOC)) {
+                    $tid = (int)($row['id'] ?? 0);
+                    $st = strtolower(trim((string)($row['status'] ?? 'open')));
+                    $replyTxt = trim((string)($row['reply'] ?? ''));
+
+                    // Merge tickets_override.json (most up-to-date admin actions)
+                    $ov = $tOverrides[$tid] ?? ($tOverrides[(string)$tid] ?? null);
+                    $reopenedExplicitly = false;
+                    if (is_array($ov)) {
+                        if (!empty($ov['status'])) {
+                            $st = strtolower(trim((string)$ov['status']));
+                            if ($st === 'open') {
+                                $reopenedExplicitly = true;
+                            }
+                        }
+                        if (!empty($ov['replies']) && is_array($ov['replies'])) {
+                            foreach ($ov['replies'] as $oRep) {
+                                $oAuth = strtolower(trim((string)($oRep['author'] ?? 'admin')));
+                                $lastReplyAuthor[$tid] = $oAuth;
+                                if ($oAuth === 'admin' || $oAuth === 'staff') {
+                                    $hasAdminReplyMap[$tid] = true;
+                                }
+                                if (trim((string)($oRep['message'] ?? '')) !== '') {
+                                    $replyTxt = trim((string)$oRep['message']);
+                                }
+                            }
+                        }
+                    }
+
+                    // Only count tickets that are OPEN / PENDING and NOT yet answered by admin
+                    if ($st !== 'open' && $st !== 'pending') {
+                        continue;
+                    }
+                    $lastAuth = $lastReplyAuthor[$tid] ?? '';
+                    $alreadyAnswered = ($lastAuth === 'admin' || $lastAuth === 'staff')
+                        || ($lastAuth === '' && ($replyTxt !== '' || !empty($hasAdminReplyMap[$tid])));
+                    if ($alreadyAnswered && !$reopenedExplicitly) {
+                        continue;
+                    }
+                    $openCount++;
+                }
+            }
+            $db->close();
+        } catch (\Throwable $e) {
+            $openCount = null;
+        }
+    }
+
+    // 2) Fallback to Render's alert menu only if SQLite was unavailable
+    if ($openCount === null) {
+        $openCount = 0;
+        if (preg_match('#<a\s+href="/admin/tickets"[^>]*>\s*ตั๋วเปิด\s+(\d+)\s*</a>#u', $html, $mAlert)) {
+            $openCount = (int)$mAlert[1];
+            // Subtract tickets already marked answered/closed in tickets_override.json
+            if (!empty($tOverrides)) {
+                $answeredOv = 0;
+                foreach ($tOverrides as $ov) {
+                    $ost = strtolower(trim((string)($ov['status'] ?? '')));
+                    if ($ost === 'answered' || $ost === 'closed') {
+                        $answeredOv++;
+                    }
+                }
+                $openCount = max(0, $openCount - $answeredOv);
+            }
+        }
+    }
+
+    // Keep top alert dropdown count consistent with live unanswered count
+    $html = preg_replace(
+        '#(<a\s+href="/admin/tickets"[^>]*>\s*ตั๋วเปิด\s+)(\d+)(\s*</a>)#u',
+        '${1}' . $openCount . '${3}',
+        $html
+    );
 
     // 3) Inject badge CSS (always present so badge styling works cleanly)
     $badgeCss = <<<'CSS'
@@ -2002,24 +2115,29 @@ function la_patch_admin_ticket_badge(string $html): string {
 </style>
 CSS;
 
-    // 4) Patch sidebar link <a href="/admin/tickets" ...>...</a> if count > 0 and badge not already rendered
-    if ($openCount > 0 && stripos($html, 'class="la-nav-badge"') === false) {
-        $badgeHtml = '<span class="la-nav-badge" title="ตั๋วที่ยังไม่ได้ตอบ ' . $openCount . ' รายการ">' . $openCount . '</span>';
-        $html = preg_replace_callback(
-            '#(<aside class="dash-side">.*?</aside>)#s',
-            function ($mAside) use ($badgeHtml) {
-                return preg_replace(
+    // 4) Remove any stale server-rendered badge first, then inject fresh badge ONLY if unanswered count > 0
+    $html = preg_replace_callback(
+        '#(<aside class="dash-side">.*?</aside>)#s',
+        function ($mAside) use ($openCount) {
+            $aside = preg_replace('#\s*<span\b[^>]*class="[^"]*la-nav-badge[^"]*"[^>]*>.*?</span>#s', '', $mAside[1]);
+            if ($openCount > 0) {
+                $badgeHtml = '<span class="la-nav-badge" title="ตั๋วที่ยังไม่ได้ตอบ ' . $openCount . ' รายการ">' . $openCount . '</span>';
+                $aside = preg_replace(
                     '#(<a\s+href="/admin/tickets"[^>]*>)(.*?)(</a>)#s',
                     '$1$2 ' . $badgeHtml . '$3',
-                    $mAside[1],
+                    $aside,
                     1
                 );
-            },
-            $html,
-            1
-        );
+            }
+            return $aside;
+        },
+        $html,
+        1
+    );
 
-        // Also show count dot on mobile hamburger menu button
+    // Update mobile hamburger dot as well (only if unanswered > 0)
+    $html = preg_replace('#<span\b[^>]*class="[^"]*la-menu-ticket-dot[^"]*"[^>]*>.*?</span>#s', '', $html);
+    if ($openCount > 0) {
         $html = preg_replace(
             '#(<button\b[^>]*class="[^"]*dash-menu-btn[^"]*"[^>]*>)(.*?)(</button>)#s',
             '$1$2<span class="la-menu-ticket-dot" title="ตั๋วที่ยังไม่ได้ตอบ ' . $openCount . ' รายการ">' . $openCount . '</span>$3',

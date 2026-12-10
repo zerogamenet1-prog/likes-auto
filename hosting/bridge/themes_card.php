@@ -2635,11 +2635,20 @@ function la_patch_addfunds_style03(string $html): string {
       font-size: 18px !important;
     }
   }
+  /* Top-Up History Card — Mobile Banking Transaction List */
+  .la-credit-hist {
+    box-shadow: 0 14px 34px rgba(0,0,0,0.22) !important;
+  }
+  html.la-light .la-credit-hist {
+    box-shadow: 0 10px 26px rgba(15,23,42,0.06) !important;
+  }
   .la-hist-head {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    margin-bottom: 12px !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 14px !important;
+    border-bottom: 1px solid var(--_str) !important;
   }
   .la-hist-head h2 {
     margin: 0 !important;
@@ -2647,19 +2656,173 @@ function la_patch_addfunds_style03(string $html): string {
     font-weight: 800 !important;
     color: var(--_txt) !important;
   }
+  .la-hist-head > span {
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+    color: var(--_a) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 28%, transparent) !important;
+  }
+  .la-hist-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    list-style: none !important;
+  }
   .la-hist-item {
     background: var(--_surf) !important;
     border: 1px solid var(--_str) !important;
-    border-radius: 14px !important;
-    padding: 13px 14px !important;
+    border-left: 3.5px solid var(--_str) !important;
+    border-radius: 15px !important;
+    padding: 14px 15px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 11px !important;
+    transition: border-color .15s ease !important;
+  }
+  .la-hist-item.is-paid {
+    border-left-color: #22c55e !important;
+  }
+  .la-hist-item.is-pending {
+    border-left-color: #f59e0b !important;
+    border-color: color-mix(in srgb, var(--_a) 24%, var(--_str)) !important;
+    border-left-color: #f59e0b !important;
+  }
+  .la-hist-item.is-rejected,
+  .la-hist-item.is-failed,
+  .la-hist-item.is-canceled,
+  .la-hist-item.is-cancelled {
+    border-left-color: #ef4444 !important;
+  }
+  .la-hist-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+  .la-hist-main {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    min-width: 0 !important;
   }
   .la-hist-amt {
     color: var(--_txt) !important;
-    font-size: 15px !important;
+    font-size: 16px !important;
     font-weight: 800 !important;
+    line-height: 1.25 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .la-hist-item.is-paid .la-hist-amt {
+    color: var(--_a) !important;
   }
   .la-hist-main small {
     color: var(--_mut) !important;
+    font-size: 12px !important;
+    line-height: 1.4 !important;
+    word-break: break-word !important;
+  }
+  html.la-light .la-hist-main small,
+  html[data-la-pack="light"] .la-hist-main small {
+    color: #64748b !important;
+  }
+
+  /* Status Pills */
+  .la-hist-item .la-st {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .la-hist-item .la-st-paid {
+    background: rgba(34, 197, 94, 0.14) !important;
+    color: #4ade80 !important;
+    border: 1px solid rgba(34, 197, 94, 0.30) !important;
+  }
+  html.la-light .la-hist-item .la-st-paid,
+  html[data-la-pack="light"] .la-hist-item .la-st-paid {
+    color: #15803d !important;
+  }
+  .la-hist-item .la-st-pending {
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #fbbf24 !important;
+    border: 1px solid rgba(245, 158, 11, 0.32) !important;
+  }
+  html.la-light .la-hist-item .la-st-pending,
+  html[data-la-pack="light"] .la-hist-item .la-st-pending {
+    color: #b45309 !important;
+  }
+  .la-hist-item .la-st-rejected,
+  .la-hist-item .la-st-failed,
+  .la-hist-item .la-st-canceled,
+  .la-hist-item .la-st-cancelled {
+    background: rgba(239, 68, 68, 0.12) !important;
+    color: #fca5a5 !important;
+    border: 1px solid rgba(239, 68, 68, 0.28) !important;
+  }
+  html.la-light .la-hist-item .la-st-rejected,
+  html[data-la-pack="light"] .la-hist-item .la-st-rejected,
+  html.la-light .la-hist-item .la-st-canceled,
+  html[data-la-pack="light"] .la-hist-item .la-st-canceled {
+    color: #dc2626 !important;
+  }
+
+  /* Pending Action Buttons inside History Row */
+  .la-hist-act {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    padding-top: 10px !important;
+    border-top: 1px dashed var(--_str) !important;
+  }
+  .la-hist-act form {
+    margin: 0 !important;
+    display: flex !important;
+  }
+  .la-hist-open {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    border-radius: 11px !important;
+    background: var(--_btn) !important;
+    color: var(--_btxt) !important;
+    border: none !important;
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    text-decoration: none !important;
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--_a) 22%, transparent) !important;
+  }
+  .la-hist-cancel {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    border-radius: 11px !important;
+    background: rgba(248, 113, 113, 0.10) !important;
+    color: #f87171 !important;
+    border: 1px solid rgba(248, 113, 113, 0.28) !important;
+    font-family: inherit !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+  }
+  html.la-light .la-hist-cancel,
+  html[data-la-pack="light"] .la-hist-cancel {
+    color: #dc2626 !important;
   }
 
   /* QR Modal Mobile Fit */

@@ -2044,7 +2044,7 @@ function la_patch_addfunds_style03(string $html): string {
     $balText = '฿0.00';
     if (preg_match('#class="[^"]*la-dash-bal[^"]*"[^>]*>(.*?)</a>#s', $html, $mBal)
         || preg_match('#class="[^"]*la-dash-bal[^"]*"[^>]*>(.*?)</span>#s', $html, $mBal)) {
-        $cleanBal = trim(strip_tags($mBal[1]));
+        $cleanBal = html_entity_decode(trim(strip_tags($mBal[1])), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         if ($cleanBal !== '') {
             $balText = $cleanBal;
         }
@@ -2052,7 +2052,7 @@ function la_patch_addfunds_style03(string $html): string {
 
     // 1) Inject Mobile Banking Balance Card right at top of .la-credit-card
     $balCard = '<div class="la-af3-bal">'
-        . '<div><div class="la-af3-bal-lbl">กระเป๋าเครดิตของคุณ</div><div class="la-af3-bal-val">' . htmlspecialchars($balText, ENT_QUOTES) . '</div></div>'
+        . '<div><div class="la-af3-bal-lbl">กระเป๋าเครดิตของคุณ</div><div class="la-af3-bal-val">' . htmlspecialchars($balText, ENT_QUOTES, 'UTF-8') . '</div></div>'
         . '<div class="la-af3-qr-badge"><i class="ri-qr-code-line"></i><span>PromptPay</span></div>'
         . '</div>';
 
@@ -2235,8 +2235,8 @@ function la_patch_addfunds_style03(string $html): string {
     line-height: 1 !important;
   }
   #laAmt.la-credit-input {
-    width: 190px !important;
-    max-width: 75% !important;
+    width: 145px !important;
+    max-width: 70% !important;
     background: transparent !important;
     border: none !important;
     outline: none !important;
@@ -2249,6 +2249,12 @@ function la_patch_addfunds_style03(string $html): string {
     padding: 2px 4px !important;
     margin: 0 !important;
     font-variant-numeric: tabular-nums !important;
+    -moz-appearance: textfield !important;
+  }
+  #laAmt.la-credit-input::-webkit-outer-spin-button,
+  #laAmt.la-credit-input::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
   }
   #laAmt.la-credit-input::placeholder {
     color: color-mix(in srgb, var(--_mut) 45%, transparent) !important;
@@ -2321,16 +2327,36 @@ function la_patch_addfunds_style03(string $html): string {
     line-height: 1.55 !important;
     color: var(--_mut) !important;
   }
-  .la-credit-points li {
-    padding-left: 16px !important;
+  main.la-page.la-credit .la-credit-points li {
+    list-style: none !important;
+    padding-left: 22px !important;
     position: relative !important;
+    margin: 0 !important;
   }
-  .la-credit-points li::before {
-    content: "✓";
-    position: absolute;
-    left: 0;
-    color: var(--_a);
-    font-weight: 800;
+  main.la-page.la-credit .la-credit-points li::marker {
+    content: "" !important;
+    display: none !important;
+  }
+  main.la-page.la-credit .la-credit-points li::before {
+    content: "✓" !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    box-shadow: none !important;
+    color: var(--_a) !important;
+    font-weight: 800 !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+  }
+  main.la-page.la-credit .la-credit-points li::after {
+    display: none !important;
+    content: none !important;
   }
   .la-credit-warn {
     order: 4 !important;

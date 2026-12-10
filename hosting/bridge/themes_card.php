@@ -3410,6 +3410,113 @@ function la_patch_neworder_style01(string $html): string {
     color: #475569 !important;
   }
 
+  /* Custom Category & Service Picker (.la-pick) — 100% Mobile Fit & Theme Sync */
+  .la-order-page .la-pick {
+    position: relative !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  .la-order-page .la-pick-btn {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 46px !important;
+    padding: 9px 12px !important;
+    border-radius: 12px !important;
+    background: var(--_surf) !important;
+    border: 1px solid var(--_str) !important;
+    color: var(--_txt) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    text-align: left !important;
+    cursor: pointer !important;
+  }
+  .la-order-page .la-pick-btn:focus,
+  .la-order-page .la-pick.is-open .la-pick-btn {
+    border-color: var(--_a) !important;
+  }
+  .la-order-page .la-pick-label {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .la-order-page .la-pick-copy {
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .la-order-page .la-pick-drop {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: var(--_card) !important;
+    border: 1px solid color-mix(in srgb, var(--_a) 32%, var(--_str)) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 48px rgba(0,0,0,0.42) !important;
+    z-index: 60 !important;
+  }
+  html.la-light .la-order-page .la-pick-drop,
+  html[data-la-pack="light"] .la-order-page .la-pick-drop {
+    box-shadow: 0 16px 38px rgba(15,23,42,0.14) !important;
+  }
+  .la-order-page .la-pick-search {
+    background: var(--_surf) !important;
+    border-bottom: 1px solid var(--_str) !important;
+    padding: 8px 12px !important;
+  }
+  .la-order-page .la-pick-filter {
+    background: transparent !important;
+    color: var(--_txt) !important;
+    font-family: inherit !important;
+    font-size: 16px !important;
+    min-height: 36px !important;
+    width: 100% !important;
+  }
+  .la-order-page .la-pick-list {
+    max-height: 52vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 6px !important;
+  }
+  .la-order-page .la-pick-item {
+    width: 100% !important;
+    min-height: 44px !important;
+    padding: 10px 10px !important;
+    border-radius: 10px !important;
+    color: var(--_txt) !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
+    display: flex !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  .la-order-page .la-pick-item:hover,
+  .la-order-page .la-pick-item.is-on {
+    background: color-mix(in srgb, var(--_a) 14%, transparent) !important;
+  }
+  .la-order-page .la-pick-item .la-pick-copy {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-size: 13px !important;
+  }
+  html.la-light .la-order-page .la-pick-item,
+  html[data-la-pack="light"] .la-order-page .la-pick-item {
+    color: #1e293b !important;
+  }
+
   /* 5) Mobile & Tablet Responsive Breakpoints */
   @media (max-width: 920px) {
     .la-order-page .la-order-grid {
@@ -3417,50 +3524,85 @@ function la_patch_neworder_style01(string $html): string {
     }
   }
   @media (max-width: 640px) {
+    html, body, .la-dash-main, .la-dash-body {
+      max-width: 100vw !important;
+      overflow-x: clip !important;
+    }
     main.la-page.la-order-page {
-      padding: 14px 12px 54px !important;
+      padding: 12px 10px 56px !important;
     }
     .la-order-page .la-order-stats {
-      gap: 8px !important;
+      gap: 7px !important;
+      margin-bottom: 12px !important;
     }
     .la-order-page .la-statcard {
       flex-direction: column !important;
       align-items: flex-start !important;
-      padding: 11px 10px !important;
-      gap: 6px !important;
+      padding: 10px 9px !important;
+      gap: 5px !important;
       border-radius: 14px !important;
     }
     .la-order-page .la-stat-ico {
-      width: 32px !important;
-      height: 32px !important;
-      font-size: 16px !important;
-      border-radius: 10px !important;
+      width: 30px !important;
+      height: 30px !important;
+      font-size: 15px !important;
+      border-radius: 9px !important;
     }
     .la-order-page .la-statcard em {
       font-size: 10.5px !important;
     }
     .la-order-page .la-statcard strong {
-      font-size: 14.5px !important;
+      font-size: 14px !important;
     }
     .la-order-page .la-order-card {
-      padding: 16px !important;
+      padding: 15px 14px !important;
       border-radius: 20px !important;
-      gap: 12px !important;
+    }
+    .la-order-page .la-pick-btn {
+      padding: 8px 10px !important;
+      font-size: 13.5px !important;
     }
     .la-order-page .la-input,
     .la-order-page select.la-input,
     .la-order-page textarea.la-input {
       font-size: 16px !important;
     }
+    .la-order-page .la-paste {
+      padding: 0 12px !important;
+      font-size: 12.5px !important;
+    }
     .la-order-page .la-metrics {
       grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
     }
     .la-order-page .la-metrics > div:last-child {
       grid-column: span 2 !important;
     }
+    .la-order-page .la-chips {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 6px !important;
+    }
+    .la-order-page .la-chips button {
+      padding: 6px 4px !important;
+      font-size: 12px !important;
+      text-align: center !important;
+    }
     .la-order-page .la-order-card button[type="submit"] {
       min-height: 50px !important;
       font-size: 15.5px !important;
+    }
+    .la-order-page .la-svc-box {
+      padding: 14px !important;
+      border-radius: 16px !important;
+    }
+  }
+  @media (max-width: 360px) {
+    .la-order-page .la-platbar {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .la-order-page .la-chips {
+      grid-template-columns: repeat(2, 1fr) !important;
     }
   }
 </style>

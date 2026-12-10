@@ -362,12 +362,16 @@ if ($isMultipart) {
         }
     }
     // Persist customer uploaded slips locally on Visperhost storage so Render dyno restarts never lose slips
+    // AND normalize the forwarded copy via slip_norm.php so ALL Thai banks (Bangkok Bank, Krungthai, SCB, KPlus, etc.)
+    // pass OCR + QR verification immediately without waiting for Render redeploy.
+    $normSlipTempFile = null;
     if (preg_match('#^/addfunds/pay/(\d+)/slip#', $path, $mSlipMatch)) {
         $slipPid = (int)$mSlipMatch[1];
         if (isset($_FILES['slip']) && (int)($_FILES['slip']['error'] ?? 1) === UPLOAD_ERR_OK) {
             $slipTmp = (string)($_FILES['slip']['tmp_name'] ?? '');
+            $slipOrigName = (string)($_FILES['slip']['name'] ?? 'slip.jpg');
             if ($slipTmp !== '' && is_uploaded_file($slipTmp)) {
-                $slipExt = strtolower(pathinfo((string)($_FILES['slip']['name'] ?? ''), PATHINFO_EXTENSION));
+                $slipExt = strtolower(pathinfo($slipOrigName, PATHINFO_EXTENSION));
                 if (!in_array($slipExt, ['jpg', 'jpeg', 'png', 'webp', 'pdf'], true)) {
                     $slipExt = 'jpg';
                 }
@@ -377,11 +381,22 @@ if ($isMultipart) {
                 }
                 $destName = 'p' . $slipPid . '_' . substr(md5_file($slipTmp), 0, 16) . '.' . $slipExt;
                 @copy($slipTmp, $slipsDir . '/' . $destName);
+
+                $normHelper = __DIR__ . '/slip_norm.php';
+                if (is_file($normHelper)) {
+                    require_once $normHelper;
+                    $normPath = la_normalize_slip_for_verify($slipTmp, $slipOrigName);
+                    if ($normPath !== null && is_file($normPath)) {
+                        $normSlipTempFile = $normPath;
+                        $fields['slip'] = new CURLFile($normPath, 'image/jpeg', 'slip_' . $slipPid . '.jpg');
+                    }
+                }
             }
         }
     }
     $opts[CURLOPT_POSTFIELDS] = $fields;
 } else {
+    $normSlipTempFile = null;
     $body = file_get_contents('php://input');
     $opts[CURLOPT_POSTFIELDS] = $body !== false ? $body : null;
     if ($method !== 'GET' && $method !== 'HEAD' && $contentType !== '') {
@@ -392,6 +407,9 @@ if ($isMultipart) {
 curl_setopt_array($ch, $opts);
 
 $raw = curl_exec($ch);
+if (!empty($normSlipTempFile) && is_file($normSlipTempFile)) {
+    @unlink($normSlipTempFile);
+}
 if ($raw === false) {
     http_response_code(502);
     header('Content-Type: text/plain; charset=utf-8');

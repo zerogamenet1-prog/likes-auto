@@ -9,7 +9,7 @@ PW = os.environ.get("HOST_PW") or os.environ.get("FTP_PW")
 REMOTE = "/" + os.environ.get("FTP_REMOTE", "domains/likes-auto.com/public_html").strip("/")
 
 BRIDGE = Path(__file__).resolve().parent / "hosting" / "bridge"
-FILES = ["themes_card.php", "la.php", "db-put.php"]
+FILES = ["themes_card.php", "slip_norm.php", "la.php", "db-put.php"]
 
 
 def main():

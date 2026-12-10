@@ -2050,10 +2050,19 @@ function la_patch_addfunds_style03(string $html): string {
         }
     }
 
-    // 1) Inject Mobile Banking Balance Card right at top of .la-credit-card
+    // 1) Inject Mobile Banking Balance Card right at top of .la-credit-card with official PromptPay logo
     $balCard = '<div class="la-af3-bal">'
         . '<div><div class="la-af3-bal-lbl">กระเป๋าเครดิตของคุณ</div><div class="la-af3-bal-val">' . htmlspecialchars($balText, ENT_QUOTES, 'UTF-8') . '</div></div>'
-        . '<div class="la-af3-qr-badge"><i class="ri-qr-code-line"></i><span>PromptPay</span></div>'
+        . '<div class="la-af3-pp-pill">'
+        . '<img src="/static/assets/pay/promptpay.png" alt="PromptPay พร้อมเพย์" class="la-af3-pp-logo">'
+        . '</div>'
+        . '</div>'
+        . '<div class="la-af3-banks" aria-label="รองรับทุกธนาคารไทย">'
+        . '<img src="/static/assets/pay/kbank.png" alt="KBank" width="24" height="24">'
+        . '<img src="/static/assets/pay/scb.png" alt="SCB" width="24" height="24">'
+        . '<img src="/static/assets/pay/bbl.png" alt="BBL" width="24" height="24">'
+        . '<img src="/static/assets/pay/ktb.png" alt="KTB" width="24" height="24">'
+        . '<span>รองรับทุกธนาคาร &amp; แอปพร้อมเพย์ · ออโต้ 5 วิ</span>'
         . '</div>';
 
     $html = preg_replace(
@@ -2181,23 +2190,42 @@ function la_patch_addfunds_style03(string $html): string {
     margin-top: 2px !important;
     font-variant-numeric: tabular-nums !important;
   }
-  .la-af3-qr-badge {
+  .la-af3-pp-pill {
     display: inline-flex !important;
-    flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 2px !important;
-    padding: 9px 13px !important;
+    padding: 6px 12px !important;
     border-radius: 14px !important;
-    background: linear-gradient(135deg, #0a4d9c, #0ea5e9) !important;
-    color: #ffffff !important;
-    font-size: 10.5px !important;
-    font-weight: 800 !important;
+    background: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22) !important;
     flex-shrink: 0 !important;
   }
-  .la-af3-qr-badge i {
-    font-size: 20px !important;
-    line-height: 1 !important;
+  .la-af3-pp-logo {
+    height: 34px !important;
+    width: auto !important;
+    max-width: 118px !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+  .la-af3-banks {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 8px 12px !important;
+    border-radius: 12px !important;
+    background: color-mix(in srgb, var(--_a) 5%, var(--_surf)) !important;
+    border: 1px solid var(--_str) !important;
+    font-size: 12px !important;
+    color: var(--_mut) !important;
+  }
+  .la-af3-banks img {
+    width: 22px !important;
+    height: 22px !important;
+    border-radius: 6px !important;
+    object-fit: cover !important;
+    display: block !important;
   }
 
   /* Hide redundant old brand header since balance banner shows PromptPay cleanly */

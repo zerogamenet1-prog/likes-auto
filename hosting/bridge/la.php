@@ -424,15 +424,20 @@ curl_close($ch);
 $rawHeaders = substr($raw, 0, $headerSize);
 $respBody = substr($raw, $headerSize);
 
-// ── Auto-Sync on Orders View ──
+// ── Auto-Dispatch & Auto-Sync (Zero Manual Queue: Always Send Automatically) ──
 if ($method === 'POST' && in_array($path, ['/neworder', '/orders/new', '/api/v2'], true)) {
-    // Render FastAPI handles order creation, deduction, and immediate API dispatch.
-    // Do NOT trigger local duplicate dispatch here.
-} elseif ($method === 'GET' && strpos($path, '/admin/orders') === 0) {
+    // Render FastAPI already responded; immediately auto-dispatch any unsent order (with atomic lock + dedup guard)
+    if ($code >= 200 && $code < 400) {
+        @la_auto_dispatch_pending_orders(true);
+    }
+} elseif ($method === 'GET' && (strpos($path, '/admin/orders') === 0 || $path === '/admin' || $path === '/admin/')) {
+    @la_auto_dispatch_pending_orders(false);
     la_auto_sync_active_orders();
 } elseif ($method === 'GET' && strpos($path, '/orders') === 0) {
+    @la_auto_dispatch_pending_orders(false);
     la_auto_sync_active_orders();
 } elseif ($path === '/ping.php' || $path === '/api/cron') {
+    @la_auto_dispatch_pending_orders(false);
     la_auto_sync_active_orders();
 }
 
@@ -657,8 +662,14 @@ function la_auto_sync_active_orders(bool $force = false): int {
 }
 
 // ── Automated 24/7 Orders Dispatch Engine ──
-function la_auto_dispatch_pending_orders(): array {
+function la_auto_dispatch_pending_orders(bool $force = false): array {
     $results = [];
+    $lockFile = __DIR__ . '/.la-dispatch-last';
+    if (!$force && is_file($lockFile) && (time() - (int)@filemtime($lockFile)) < 10) {
+        return $results; // Throttle automatic background dispatch to once per 10 seconds
+    }
+    @touch($lockFile);
+
     $dbPaths = [
         __DIR__ . '/.la-db-restore-latest.db',
         __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db',
@@ -676,10 +687,13 @@ function la_auto_dispatch_pending_orders(): array {
         $db = new SQLite3($dbFile, SQLITE3_OPEN_READWRITE);
         $db->busyTimeout(5000);
 
-        // Auto-recover any order stuck in 'SENDING' for > 5 minutes
-        @$db->exec("UPDATE orders SET api_orderid = NULL, api_error = 'sending_timeout_recovered' WHERE api_orderid = 'SENDING' AND (created_at <= datetime('now', '-5 minutes'))");
+        // Auto-recover any order stuck in 'SENDING' for > 3 minutes (Thailand UTC+7 matches created_at)
+        @$db->exec("UPDATE orders SET api_orderid = NULL, api_error = 'sending_timeout_recovered' WHERE api_orderid = 'SENDING' AND (created_at <= datetime('now', '+7 hours', '-3 minutes'))");
 
-        // Grace period 2 minutes to prevent racing with Render
+        // Send immediately when forced (or after tiny 5s guard in Thailand UTC+7) — zero 7-hour timezone blindspot!
+        $timeClause = $force
+            ? "1=1"
+            : "(o.created_at IS NULL OR o.created_at <= datetime('now', '+7 hours', '-5 seconds'))";
         $res = $db->query("SELECT o.id, o.quantity, o.link, o.comments, o.service_id, o.provider_id, 
                                   s.api_service, s.name as svc_name,
                                   p.api_url, p.api_key
@@ -688,7 +702,7 @@ function la_auto_dispatch_pending_orders(): array {
                            LEFT JOIN providers p ON p.id = COALESCE(s.provider_id, o.provider_id)
                            WHERE (o.api_orderid IS NULL OR o.api_orderid = '' OR o.api_orderid = '-')
                              AND o.status NOT IN ('completed', 'canceled', 'refunded')
-                             AND (o.created_at IS NULL OR o.created_at <= datetime('now', '-2 minutes'))
+                             AND {$timeClause}
                            ORDER BY o.id ASC LIMIT 15");
 
         if (!$res) {
@@ -831,7 +845,7 @@ if ($method === 'POST' && preg_match('#^/admin/crons/(run|orders|status|balance|
         exit;
     }
     if ($actType === 'orders' || $actType === 'run') {
-        $sentRes = la_auto_dispatch_pending_orders();
+        $sentRes = la_auto_dispatch_pending_orders(true);
         if ($actType === 'run') {
             la_auto_sync_active_orders(true);
         }

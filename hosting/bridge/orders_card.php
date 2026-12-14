@@ -122,7 +122,7 @@ function la_patch_admin_orders(string $html): string {
         SELECT o.*, 
                s.name as svc_name, s.platform as svc_platform, s.category as svc_cat, s.api_service,
                p.name as provider_name, p.api_url,
-               c.email as client_email
+               c.email as client_email, c.balance as client_balance
         FROM orders o
         LEFT JOIN services s ON o.service_id = s.id
         LEFT JOIN providers p ON p.id = COALESCE(s.provider_id, o.provider_id, 1)
@@ -304,7 +304,7 @@ function la_patch_admin_orders(string $html): string {
                 <thead>
                   <tr>
                     <th>#ID / เวลา</th>
-                    <th>ลูกค้า (อีเมล / User)</th>
+                    <th>ลูกค้า / คงเหลือ</th>
                     <th>บริการ &amp; ลิงก์</th>
                     <th>จำนวน / ราคา</th>
                     <th>สถานะ API</th>
@@ -387,18 +387,20 @@ function la_patch_admin_orders(string $html): string {
                       <div class="om-s01-sub"><?= htmlspecialchars($createdShort) ?></div>
                     </td>
 
-                    <!-- Col 2: Client Email / Username -->
+                    <!-- Col 2: Client Username / Wallet Balance -->
                     <?php
                       $cUser = trim((string)($ord['client'] ?? ''));
-                      $cEmail = trim((string)($ord['client_email'] ?? ''));
-                      $cDisplay = $cEmail !== '' ? $cEmail : ('@' . $cUser);
-                      $cDisplaySafe = str_replace('@', '&#64;', htmlspecialchars($cDisplay, ENT_QUOTES, 'UTF-8'));
+                      $cBal = isset($ord['client_balance']) && $ord['client_balance'] !== null ? (float)$ord['client_balance'] : null;
                     ?>
-                    <td class="om-s01-c-user" data-label="ลูกค้า">
-                      <!--email_off-->
-                      <div class="om-s01-user" title="<?= $cDisplaySafe ?>"><?= $cDisplaySafe ?></div>
-                      <div class="om-s01-sub">&#64;<?= htmlspecialchars($cUser, ENT_QUOTES, 'UTF-8') ?></div>
-                      <!--/email_off-->
+                    <td class="om-s01-c-user" data-label="ลูกค้า / คงเหลือ">
+                      <div class="om-s01-user">@<?= htmlspecialchars($cUser, ENT_QUOTES, 'UTF-8') ?></div>
+                      <div class="om-s01-sub">
+                        <?php if ($cBal !== null): ?>
+                          คงเหลือ <strong class="text-ok">฿<?= number_format($cBal, 2) ?></strong>
+                        <?php else: ?>
+                          คงเหลือ -
+                        <?php endif; ?>
+                      </div>
                     </td>
 
                     <!-- Col 3: Service & Link -->

@@ -2112,6 +2112,135 @@ function la_patch_admin_ticket_badge(string $html): string {
     box-shadow: 0 2px 8px rgba(239, 68, 68, 0.6);
     pointer-events: none;
   }
+
+  /* ── Unified Stripe Pro Admin Sidebar Brand Header & Slim Scrollbar ── */
+  .dash-side {
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(148,163,184,0.28) transparent !important;
+  }
+  .dash-side::-webkit-scrollbar {
+    width: 5px !important;
+  }
+  .dash-side::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+  .dash-side::-webkit-scrollbar-thumb {
+    background: rgba(148,163,184,0.28) !important;
+    border-radius: 999px !important;
+  }
+  .dash-side .dash-side-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 10px 12px !important;
+    margin: 2px 0 12px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(135deg, rgba(56,189,248,0.10), rgba(14,21,34,0.96) 65%) !important;
+    border: 1px solid rgba(148,163,184,0.18) !important;
+    box-shadow: 0 10px 26px -14px rgba(0,0,0,0.55) !important;
+  }
+  html[data-theme="light"] .dash-side .dash-side-top {
+    background: linear-gradient(135deg, rgba(37,99,235,0.08), #ffffff 70%) !important;
+    border-color: rgba(15,23,42,0.10) !important;
+    box-shadow: 0 6px 18px -12px rgba(15,23,42,0.14) !important;
+  }
+  .dash-side .dash-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    text-decoration: none !important;
+    min-width: 0 !important;
+    flex: 1 !important;
+  }
+  .dash-side .dash-brand::before,
+  .dash-side .dash-brand::after {
+    display: none !important;
+    content: none !important;
+  }
+  .dash-side .dash-mark {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #38bdf8, #6366f1) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255,255,255,0.22) !important;
+    box-shadow: 0 8px 20px -6px rgba(56,189,248,0.55) !important;
+    display: grid !important;
+    place-items: center !important;
+    font-size: 20px !important;
+    flex-shrink: 0 !important;
+    padding: 0 !important;
+  }
+  .dash-side .dash-mark img {
+    display: none !important;
+  }
+  .dash-side .dash-brand-text {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+  }
+  .dash-side .dash-brand-text strong {
+    font-size: 15px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.02em !important;
+    line-height: 1.15 !important;
+    color: #f8fafc !important;
+    white-space: nowrap !important;
+  }
+  .dash-side .dash-brand-text strong em {
+    font-style: normal !important;
+    color: #38bdf8 !important;
+  }
+  html[data-theme="light"] .dash-side .dash-brand-text strong {
+    color: #0f172a !important;
+  }
+  html[data-theme="light"] .dash-side .dash-brand-text strong em {
+    color: #2563eb !important;
+  }
+  .dash-side .dash-brand-text small {
+    display: inline-flex !important;
+    align-items: center !important;
+    width: fit-content !important;
+    font-size: 9.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    background: rgba(56,189,248,0.14) !important;
+    border: 1px solid rgba(56,189,248,0.30) !important;
+    color: #38bdf8 !important;
+    line-height: 1.2 !important;
+  }
+  html[data-theme="light"] .dash-side .dash-brand-text small {
+    background: rgba(37,99,235,0.10) !important;
+    border-color: rgba(37,99,235,0.22) !important;
+    color: #2563eb !important;
+  }
+  .dash-side .dash-side-close {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 10px !important;
+    background: rgba(148,163,184,0.10) !important;
+    border: 1px solid rgba(148,163,184,0.20) !important;
+    color: #94a3b8 !important;
+    flex-shrink: 0 !important;
+  }
+  .dash-side .dash-side-close:hover {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+  }
+  @media (min-width: 981px) {
+    .dash-side .dash-side-close {
+      display: none !important;
+    }
+  }
 </style>
 CSS;
 
@@ -2134,6 +2263,19 @@ CSS;
                 $bkLink = "\n      <a href=\"/admin/backups\"><i class=\"ri-hard-drive-2-line\"></i> <span>สำรองข้อมูล</span></a>";
                 $aside = preg_replace('#(<a\s+href="/admin/settings[^"]*"[^>]*>.*?</a>)#s', '$1' . $bkLink, $aside, 1);
             }
+            // Upgrade admin sidebar brand mark & typography to unified Stripe Pro cyan/indigo look
+            $aside = preg_replace(
+                '#<span class="dash-mark">.*?</span>#s',
+                '<span class="dash-mark" aria-hidden="true"><i class="ri-flashlight-fill"></i></span>',
+                $aside,
+                1
+            );
+            $aside = preg_replace(
+                '#<strong>\s*LIKES\s+AUTO\s*</strong>#i',
+                '<strong>LIKES<em>AUTO</em></strong>',
+                $aside,
+                1
+            );
             return $aside;
         },
         $html,

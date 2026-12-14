@@ -1421,8 +1421,8 @@ if ($code === 200 && strpos($path, '/admin/orders') === 0 && stripos($respBody, 
     }
 }
 
-// ── Admin Clients Accordion Cards Transform ──
-if ($code === 200 && strpos($path, '/admin/clients') === 0 && stripos($respBody, 'client-card') === false) {
+// ── Admin Clients STYLE 01 Stripe Pro Table Transform ──
+if ($code === 200 && strpos($path, '/admin/clients') === 0 && stripos($respBody, 'id="la-clients-s01-css"') === false) {
     $patchFile = __DIR__ . '/clients_card.php';
     if (is_file($patchFile)) {
         require_once $patchFile;

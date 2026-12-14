@@ -391,12 +391,14 @@ function la_patch_admin_orders(string $html): string {
                     <?php
                       $cUser = trim((string)($ord['client'] ?? ''));
                       $cEmail = trim((string)($ord['client_email'] ?? ''));
+                      $cDisplay = $cEmail !== '' ? $cEmail : ('@' . $cUser);
+                      $cDisplaySafe = str_replace('@', '&#64;', htmlspecialchars($cDisplay, ENT_QUOTES, 'UTF-8'));
                     ?>
                     <td class="om-s01-c-user" data-label="ลูกค้า">
-                      <div class="om-s01-user" title="<?= htmlspecialchars($cEmail !== '' ? $cEmail : ('@' . $cUser)) ?>">
-                        <?= htmlspecialchars($cEmail !== '' ? $cEmail : ('@' . $cUser)) ?>
-                      </div>
-                      <div class="om-s01-sub">@<?= htmlspecialchars($cUser) ?></div>
+                      <!--email_off-->
+                      <div class="om-s01-user" title="<?= $cDisplaySafe ?>"><?= $cDisplaySafe ?></div>
+                      <div class="om-s01-sub">&#64;<?= htmlspecialchars($cUser, ENT_QUOTES, 'UTF-8') ?></div>
+                      <!--/email_off-->
                     </td>
 
                     <!-- Col 3: Service & Link -->

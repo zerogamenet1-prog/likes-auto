@@ -2132,7 +2132,7 @@ CSS;
             }
             if (stripos($aside, 'href="/admin/backups"') === false) {
                 $bkLink = "\n      <a href=\"/admin/backups\"><i class=\"ri-hard-drive-2-line\"></i> <span>สำรองข้อมูล</span></a>";
-                $aside = preg_replace('#(<a\s+href="/admin/settings"[^>]*>.*?</a>)#s', '$1' . $bkLink, $aside, 1);
+                $aside = preg_replace('#(<a\s+href="/admin/settings[^"]*"[^>]*>.*?</a>)#s', '$1' . $bkLink, $aside, 1);
             }
             return $aside;
         },

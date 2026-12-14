@@ -253,7 +253,10 @@ function la_patch_admin_dashboard(string $html): string {
             . '<a class="la-hpill" href="/admin/clients"><i class="ri-group-line" style="color:#a855f7;"></i> จัดการลูกค้า (' . $cntClients . ')</a>'
             . '</div>';
 
-        $html = preg_replace('#(<div class="kpi-grid">)#u', $intelHtml . "\n" . '$1', $html, 1);
+        $kpiPos = strpos($html, '<div class="kpi-grid">');
+        if ($kpiPos !== false) {
+            $html = substr($html, 0, $kpiPos) . $intelHtml . "\n" . substr($html, $kpiPos);
+        }
 
         $db->close();
     } catch (\Throwable $e) {}

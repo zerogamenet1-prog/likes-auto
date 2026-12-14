@@ -435,6 +435,24 @@ foreach (array_slice($files, 30) as $old) {
     @unlink($old);
 }
 
+// ── Off-Webroot Private Multi-Backup Mirror (14 Daily Snapshots + Latest) ──
+$privDir = dirname(__DIR__) . '/private_backups';
+if (!is_dir($privDir)) {
+    @mkdir($privDir, 0700, true);
+}
+if (is_dir($privDir) && is_writable($privDir)) {
+    @copy($path, $privDir . '/likes-auto-latest.db');
+    @chmod($privDir . '/likes-auto-latest.db', 0600);
+    $dailyFile = $privDir . '/likes-auto-' . date('Y-m-d') . '.db';
+    @copy($path, $dailyFile);
+    @chmod($dailyFile, 0600);
+    $dailies = glob($privDir . '/likes-auto-20*.db') ?: [];
+    rsort($dailies);
+    foreach (array_slice($dailies, 14) as $oldDay) {
+        @unlink($oldDay);
+    }
+}
+
 // ── Trigger Instant Cron Execution ONLY on New Customer Order ──
 if (in_array($reason, ['create_order', 'new_order'], true)) {
     $chCron = curl_init('https://likes-auto.com/cron.php?key=likesauto2026');

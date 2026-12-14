@@ -141,30 +141,119 @@ function la_patch_admin_dashboard(string $html): string {
             $html = preg_replace($tickWidgetPattern, '${1}' . $tickHtml . "\${3}", $html, 1);
         }
 
-        // 5. Low Provider Balance Alert Banner (JustAnotherPanel)
-        $provRow = @$db->querySingle("SELECT name, balance, currency FROM providers WHERE id = 1 LIMIT 1", true);
-        if (is_array($provRow) && isset($provRow['balance']) && is_numeric($provRow['balance'])) {
-            $provBal = (float)$provRow['balance'];
-            $provCur = trim((string)($provRow['currency'] ?? 'USD')) ?: 'USD';
-            $usdRateRow = @$db->querySingle("SELECT value FROM settings WHERE key = 'usd_rate' LIMIT 1");
-            $usdRate = is_numeric($usdRateRow) && (float)$usdRateRow > 10 ? (float)$usdRateRow : 35.0;
-            $thbApprox = number_format($provBal * $usdRate, 0);
-            $balFmt = number_format($provBal, 2);
+        // 5. Live Provider Balance (5-min cache from JustAnotherPanel API) + Net Profit & System Health Panel
+        $provRow = @$db->querySingle("SELECT id, name, api_url, api_key, balance, currency FROM providers WHERE id = 1 LIMIT 1", true);
+        $usdRateRow = @$db->querySingle("SELECT value FROM settings WHERE key = 'usd_rate' LIMIT 1");
+        $usdRate = is_numeric($usdRateRow) && (float)$usdRateRow > 10 ? (float)$usdRateRow : 35.5;
 
-            if ($provBal < 5.0) {
-                $bannerHtml = '<div style="margin:0 0 16px 0;padding:12px 16px;border-radius:12px;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);color:#fecaca;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;">'
-                    . '<div><strong style="color:#f87171;">⚠️ แจ้งเตือนยอดเงินระบบแม่ต่ำ:</strong> ยอดคงเหลือ JustAnotherPanel เหลือ <strong>$' . $balFmt . ' ' . htmlspecialchars($provCur, ENT_QUOTES, 'UTF-8') . '</strong> (~฿' . $thbApprox . ') กรุณาเติมเงินสำรองเพื่อป้องกันออเดอร์สะดุด</div>'
-                    . '<a href="/admin/providers" class="la-btn la-btn-mini" style="background:#ef4444;color:#fff;border:none;white-space:nowrap;">ตรวจระบบแม่</a>'
-                    . '</div>';
-                $html = preg_replace('#(<div class="kpi-grid">)#u', $bannerHtml . "\n" . '$1', $html, 1);
-            } elseif ($provBal < 10.0) {
-                $bannerHtml = '<div style="margin:0 0 16px 0;padding:10px 16px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.38);color:#fde68a;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13.5px;">'
-                    . '<div><strong style="color:#fbbf24;">💡 แจ้งเตือนยอดเงินระบบแม่:</strong> ยอดคงเหลือ JustAnotherPanel อยู่ที่ <strong>$' . $balFmt . ' ' . htmlspecialchars($provCur, ENT_QUOTES, 'UTF-8') . '</strong> (~฿' . $thbApprox . ') แนะนำเติมสำรองไว้หากมีออเดอร์ใหญ่</div>'
-                    . '<a href="/admin/providers" class="la-btn la-btn-mini" style="background:#d97706;color:#fff;border:none;white-space:nowrap;">ดูผู้ให้บริการ</a>'
-                    . '</div>';
-                $html = preg_replace('#(<div class="kpi-grid">)#u', $bannerHtml . "\n" . '$1', $html, 1);
+        $provBal = (is_array($provRow) && is_numeric($provRow['balance'] ?? null)) ? (float)$provRow['balance'] : null;
+        $provCur = is_array($provRow) ? (trim((string)($provRow['currency'] ?? 'USD')) ?: 'USD') : 'USD';
+        $provBalCache = __DIR__ . '/.la-prov-bal.json';
+        if (is_file($provBalCache) && (time() - (int)@filemtime($provBalCache)) < 300) {
+            $pbj = json_decode((string)@file_get_contents($provBalCache), true);
+            if (is_array($pbj) && isset($pbj['balance']) && is_numeric($pbj['balance'])) {
+                $provBal = (float)$pbj['balance'];
+                $provCur = (string)($pbj['currency'] ?? $provCur);
+            }
+        } elseif (is_array($provRow) && !empty($provRow['api_url']) && !empty($provRow['api_key'])) {
+            $chB = curl_init(trim((string)$provRow['api_url']));
+            curl_setopt_array($chB, [
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => http_build_query(['key' => trim((string)$provRow['api_key']), 'action' => 'balance']),
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 6,
+                CURLOPT_CONNECTTIMEOUT => 4,
+                CURLOPT_SSL_VERIFYPEER => false,
+            ]);
+            $rawB = @curl_exec($chB);
+            $hcB = (int)curl_getinfo($chB, CURLINFO_HTTP_CODE);
+            curl_close($chB);
+            if ($hcB === 200 && is_string($rawB)) {
+                $jb = json_decode($rawB, true);
+                if (is_array($jb) && isset($jb['balance']) && is_numeric($jb['balance'])) {
+                    $provBal = (float)$jb['balance'];
+                    $provCur = (string)($jb['currency'] ?? 'USD');
+                    @file_put_contents($provBalCache, json_encode(['balance' => $provBal, 'currency' => $provCur, 'ts' => time()]));
+                }
             }
         }
+
+        // Compute real sales & net profit (all-time, 7d, today in Thailand time)
+        date_default_timezone_set('Asia/Bangkok');
+        $todayPrefix = date('Y-m-d');
+        $weekAgo = date('Y-m-d', strtotime('-7 days'));
+
+        $salesTotal = (float)@$db->querySingle("SELECT COALESCE(SUM(charge), 0) FROM orders WHERE LOWER(IFNULL(status,'')) NOT IN ('canceled','cancelled','refunded')");
+        $sales7d = (float)@$db->querySingle("SELECT COALESCE(SUM(charge), 0) FROM orders WHERE LOWER(IFNULL(status,'')) NOT IN ('canceled','cancelled','refunded') AND created_at >= '" . SQLite3::escapeString($weekAgo) . "'");
+        $salesToday = (float)@$db->querySingle("SELECT COALESCE(SUM(charge), 0) FROM orders WHERE LOWER(IFNULL(status,'')) NOT IN ('canceled','cancelled','refunded') AND created_at LIKE '" . SQLite3::escapeString($todayPrefix) . "%'");
+
+        // Estimate provider cost from services.cost_rate (USD/1k * usdRate) or fallback ~55% of charge
+        $costTotal = (float)@$db->querySingle("
+            SELECT COALESCE(SUM(
+                CASE WHEN s.cost_rate IS NOT NULL AND s.cost_rate > 0
+                     THEN (o.quantity / 1000.0) * s.cost_rate * {$usdRate}
+                     ELSE o.charge * 0.55 END
+            ), 0)
+            FROM orders o
+            LEFT JOIN services s ON s.id = o.service_id
+            WHERE LOWER(IFNULL(o.status,'')) NOT IN ('canceled','cancelled','refunded')
+        ");
+        $netProfit = max(0.0, $salesTotal - $costTotal);
+        $profitMarginPct = $salesTotal > 0 ? round(($netProfit / $salesTotal) * 100, 1) : 0.0;
+
+        // Live system health statuses
+        $cronAgeTxt = 'พร้อมทำงาน';
+        if (is_file(__DIR__ . '/cron_state.json')) {
+            $cs = json_decode((string)@file_get_contents(__DIR__ . '/cron_state.json'), true);
+            $age = max(0, time() - (int)($cs['last_run'] ?? 0));
+            $cronAgeTxt = ($age < 120) ? ('รันเมื่อ ' . $age . ' วิก่อน') : ('รันเมื่อ ' . round($age / 60) . ' นาทีก่อน');
+        }
+        $curatedBlocked = 0;
+        if (is_file(__DIR__ . '/.la-curated-blocked.json')) {
+            $cb = json_decode((string)@file_get_contents(__DIR__ . '/.la-curated-blocked.json'), true);
+            $curatedBlocked = (int)($cb['blocked_count'] ?? 0);
+        }
+        $privBackups = glob(dirname(__DIR__) . '/private_backups/*.db') ?: [];
+        $provBalClass = ($provBal !== null && $provBal < 5.0) ? 'is-danger' : (($provBal !== null && $provBal < 10.0) ? 'is-warn' : 'is-ok');
+        $provBalDisp = $provBal !== null ? ('$' . number_format($provBal, 2) . ' ' . htmlspecialchars($provCur, ENT_QUOTES, 'UTF-8')) : '-';
+        $provThbDisp = $provBal !== null ? ('~฿' . number_format($provBal * $usdRate, 0)) : '';
+
+        $intelHtml = '<style id="la-dash-intel-css">'
+            . '.la-intel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px 0;}'
+            . '.la-intel-card{background:#0e1522;border:1px solid rgba(148,163,184,0.16);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;}'
+            . '.la-intel-card.is-profit{border-color:rgba(34,197,94,0.35);background:linear-gradient(135deg,rgba(34,197,94,0.10),#0e1522);}'
+            . '.la-intel-card.is-warn{border-color:rgba(245,158,11,0.45);background:linear-gradient(135deg,rgba(245,158,11,0.12),#0e1522);}'
+            . '.la-intel-card.is-danger{border-color:rgba(239,68,68,0.55);background:linear-gradient(135deg,rgba(239,68,68,0.16),#0e1522);}'
+            . '.la-intel-lbl{font-size:11.5px;font-weight:700;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:6px;}'
+            . '.la-intel-val{font-size:22px;font-weight:900;color:#f8fafc;line-height:1.2;font-variant-numeric:tabular-nums;}'
+            . '.la-intel-card.is-profit .la-intel-val{color:#4ade80;}'
+            . '.la-intel-card.is-danger .la-intel-val{color:#f87171;}'
+            . '.la-intel-card.is-warn .la-intel-val{color:#fbbf24;}'
+            . '.la-intel-sub{font-size:11.5px;color:#94a3b8;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}'
+            . '.la-health-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0e1522;border:1px solid rgba(148,163,184,0.16);border-radius:14px;padding:10px 14px;margin:0 0 16px 0;font-size:12px;color:#cbd5e1;}'
+            . '.la-health-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}'
+            . '.la-hpill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#141e30;border:1px solid rgba(148,163,184,0.18);font-size:11.5px;font-weight:700;color:#e2e8f0;text-decoration:none;}'
+            . '.la-hpill i.dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;display:inline-block;}'
+            . '.la-hpill:hover{border-color:#38bdf8;color:#38bdf8;}'
+            . '@media(max-width:900px){.la-intel-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}'
+            . '@media(max-width:520px){.la-intel-grid{grid-template-columns:1fr;}}'
+            . '</style>'
+            . '<div class="la-intel-grid">'
+            . '<div class="la-intel-card is-profit"><span class="la-intel-lbl"><span>กำไรสุทธิโดยประมาณ</span><span style="color:#4ade80;">+' . $profitMarginPct . '%</span></span><b class="la-intel-val">฿' . number_format($netProfit, 2) . '</b><span class="la-intel-sub"><span>ขาย ฿' . number_format($salesTotal, 2) . '</span><span>ทุน ~฿' . number_format($costTotal, 2) . '</span></span></div>'
+            . '<div class="la-intel-card"><span class="la-intel-lbl"><span>ยอดขายวันนี้ / 7 วัน</span><i class="ri-line-chart-line" style="color:#38bdf8;"></i></span><b class="la-intel-val">฿' . number_format($salesToday, 2) . '</b><span class="la-intel-sub"><span>7 วันล่าสุด: ฿' . number_format($sales7d, 2) . '</span><a href="/admin/orders" style="color:#38bdf8;text-decoration:none;">ดูออเดอร์ →</a></span></div>'
+            . '<div class="la-intel-card ' . $provBalClass . '"><span class="la-intel-lbl"><span>ยอดเงินระบบแม่ (JAP สด)</span><i class="ri-server-line"></i></span><b class="la-intel-val">' . $provBalDisp . '</b><span class="la-intel-sub"><span>' . $provThbDisp . '</span><a href="/admin/providers" style="color:#38bdf8;text-decoration:none;">จัดการ →</a></span></div>'
+            . '<div class="la-intel-card"><span class="la-intel-lbl"><span>ตู้เซฟสำรอง DB (5 จุด)</span><i class="ri-shield-check-line" style="color:#4ade80;"></i></span><b class="la-intel-val">' . count($privBackups) . ' ไฟล์</b><span class="la-intel-sub"><span>เก็บรายวัน 14 วัน</span><a href="/admin/backups" style="color:#38bdf8;text-decoration:none;">จัดการ Backup →</a></span></div>'
+            . '</div>'
+            . '<div class="la-health-strip">'
+            . '<div class="la-health-pills">'
+            . '<span class="la-hpill"><i class="dot"></i> Cron 1 นาที: ' . htmlspecialchars($cronAgeTxt, ENT_QUOTES, 'UTF-8') . '</span>'
+            . '<a class="la-hpill" href="/admin/services"><i class="dot"></i> Curator: ซ่อนบริการพัง ' . $curatedBlocked . ' รายการ</a>'
+            . '<a class="la-hpill" href="/admin/backups"><i class="ri-hard-drive-2-line" style="color:#38bdf8;"></i> สำรอง &amp; ดาวน์โหลด DB</a>'
+            . '</div>'
+            . '<a class="la-hpill" href="/admin/clients"><i class="ri-group-line" style="color:#a855f7;"></i> จัดการลูกค้า (' . $cntClients . ')</a>'
+            . '</div>';
+
+        $html = preg_replace('#(<div class="kpi-grid">)#u', $intelHtml . "\n" . '$1', $html, 1);
 
         $db->close();
     } catch (\Throwable $e) {}

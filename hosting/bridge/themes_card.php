@@ -2116,6 +2116,7 @@ function la_patch_admin_ticket_badge(string $html): string {
 CSS;
 
     // 4) Remove any stale server-rendered badge first, then inject fresh badge ONLY if unanswered count > 0
+    //    Also inject the "สำรองข้อมูล" (/admin/backups) sidebar link right after /admin/settings
     $html = preg_replace_callback(
         '#(<aside class="dash-side">.*?</aside>)#s',
         function ($mAside) use ($openCount) {
@@ -2128,6 +2129,10 @@ CSS;
                     $aside,
                     1
                 );
+            }
+            if (stripos($aside, 'href="/admin/backups"') === false) {
+                $bkLink = "\n      <a href=\"/admin/backups\"><i class=\"ri-hard-drive-2-line\"></i> <span>สำรองข้อมูล</span></a>";
+                $aside = preg_replace('#(<a\s+href="/admin/settings"[^>]*>.*?</a>)#s', '$1' . $bkLink, $aside, 1);
             }
             return $aside;
         },

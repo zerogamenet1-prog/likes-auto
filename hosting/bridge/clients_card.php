@@ -2,40 +2,60 @@
 declare(strict_types=1);
 
 /**
- * Modern In-Flow Expandable Client Cards for Admin Clients.
- * Replaces legacy broken table with responsive KPI cards, instant search,
- * and ergonomic client management tools (Balance adjust, Status toggle, Password reset, API key).
+ * STYLE 01: Stripe Pro Clients Data Table for /admin/clients
+ * - Enriches every client row with live order count & total paid top-up (VIP spend) from Visperhost SQLite.
+ * - Live search + Sort (Balance High->Low, VIP Spend High->Low, Newest).
+ * - 1-Click links to /admin/orders?q=user and /admin/payments?q=user + expandable drawer for all actions
+ *   (Balance adjust, Status toggle, Password reset, API key).
+ * - 100% Mobile Card responsive (<= 860px).
  */
 function la_patch_admin_clients(string $html): string {
     $tableWrapPos = strpos($html, '<div class="adm-table-wrap">');
-    if ($tableWrapPos === false) {
-        return $html;
-    }
-
+    if ($tableWrapPos === false) return $html;
     $mainEnd = strpos($html, '</main>', $tableWrapPos);
-    if ($mainEnd === false) {
-        return $html;
-    }
-
+    if ($mainEnd === false) return $html;
     $pagPos = strpos($html, '<nav class="la-pagination"', $tableWrapPos);
     $cutEnd = ($pagPos !== false) ? $pagPos : $mainEnd;
-
     $filterPos = strpos($html, '<form method="get" class="adm-filter">');
     $cutStart = ($filterPos !== false && $filterPos < $tableWrapPos) ? $filterPos : $tableWrapPos;
-
     $tableChunk = substr($html, $tableWrapPos, $cutEnd - $tableWrapPos);
-    
-    // Extract client rows
+
     $pattern = '~<tr>\s*<td>(\d+)</td>\s*<td>([^<]+)</td>\s*<td>([^<]+)</td>\s*<td>([^<]+)</td>\s*<td><span class="adm-badge\s+([^"]+)">([^<]+)</span></td>\s*<td>([^<]*)</td>\s*<td>(.*?)</td>\s*</tr>~s';
     if (!preg_match_all($pattern, $tableChunk, $matches, PREG_SET_ORDER)) {
         return $html;
     }
 
+    // Enrich with live order counts + paid top-up sums from Visperhost SQLite
+    $ordMap = [];
+    $paidMap = [];
+    $dbFile = is_file(__DIR__ . '/.la-db-restore-latest.db')
+        ? __DIR__ . '/.la-db-restore-latest.db'
+        : __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db';
+    if (is_file($dbFile) && class_exists('SQLite3')) {
+        try {
+            $db = new SQLite3($dbFile, SQLITE3_OPEN_READONLY);
+            $db->busyTimeout(3000);
+            $r1 = @$db->query("SELECT LOWER(client) u, COUNT(*) cnt, COALESCE(SUM(charge),0) spent FROM orders GROUP BY LOWER(client)");
+            if ($r1) {
+                while ($x = $r1->fetchArray(SQLITE3_ASSOC)) {
+                    $ordMap[(string)$x['u']] = ['cnt' => (int)$x['cnt'], 'spent' => (float)$x['spent']];
+                }
+            }
+            $r2 = @$db->query("SELECT LOWER(client) u, COALESCE(SUM(amount),0) paid FROM payments WHERE status='paid' GROUP BY LOWER(client)");
+            if ($r2) {
+                while ($x = $r2->fetchArray(SQLITE3_ASSOC)) {
+                    $paidMap[(string)$x['u']] = (float)$x['paid'];
+                }
+            }
+            $db->close();
+        } catch (\Throwable $e) {}
+    }
+
     $clients = [];
     $totalBal = 0.0;
     $activeCount = 0;
-    $pausedCount = 0;
-    $withBalCount = 0;
+    $vipCount = 0;
+    $totalTopup = 0.0;
 
     foreach ($matches as $m) {
         $cid = (int)$m[1];
@@ -46,375 +66,171 @@ function la_patch_admin_clients(string $html): string {
         $statusLbl = trim($m[6]);
         $refCode = trim($m[7]);
         $actionsHtml = trim($m[8]);
+        $ukey = strtolower($username);
+        $ordCnt = $ordMap[$ukey]['cnt'] ?? 0;
+        $paidSum = $paidMap[$ukey] ?? 0.0;
 
         $totalBal += $rawBal;
-        if ($statusCls === 'active') {
-            $activeCount++;
-        } else {
-            $pausedCount++;
-        }
-        if ($rawBal > 0) {
-            $withBalCount++;
-        }
-
-        // Determine if Google user from email or pattern
-        $isGoogle = (stripos($email, '@gmail.com') !== false);
+        $totalTopup += $paidSum;
+        if ($statusCls === 'active') $activeCount++;
+        if ($paidSum > 0 || $ordCnt > 0) $vipCount++;
 
         $clients[] = [
             'id' => $cid,
             'username' => $username,
             'email' => $email,
             'balance' => $rawBal,
-            'bal_fmt' => number_format($rawBal, 2),
             'status_cls' => $statusCls,
             'status_lbl' => $statusLbl,
             'ref_code' => $refCode,
-            'is_google' => $isGoogle,
+            'ord_cnt' => $ordCnt,
+            'paid_sum' => $paidSum,
             'actions_html' => $actionsHtml,
         ];
     }
 
-    $totalClients = count($clients);
+    $sortMode = trim((string)($_GET['sort'] ?? ''));
+    if ($sortMode === 'bal') {
+        usort($clients, fn($a, $b) => $b['balance'] <=> $a['balance']);
+    } elseif ($sortMode === 'vip') {
+        usort($clients, fn($a, $b) => $b['paid_sum'] <=> $a['paid_sum']);
+    }
 
+    $totalClients = count($clients);
     ob_start();
     ?>
-    <!-- ── Modern Admin Clients Component ── -->
-    <div class="la-clients-container">
-      
-      <!-- Top KPI Summary Cards Grid -->
-      <div class="client-kpi-grid">
-        <div class="client-kpi-card is-primary">
-          <div class="client-kpi-icon"><i class="ri-user-shared-line"></i></div>
-          <div class="client-kpi-body">
-            <span class="client-kpi-title">ลูกค้าทั้งหมด</span>
-            <div class="client-kpi-num"><?= number_format($totalClients) ?> <span class="client-kpi-unit">คน</span></div>
-          </div>
-        </div>
+    <style id="la-clients-s01-css">
+      .cl-wrap{display:flex;flex-direction:column;gap:16px;width:100%;}
+      .cl-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+      .cl-kpi{background:#0e1522;border:1px solid rgba(148,163,184,0.16);border-radius:16px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;}
+      .cl-kpi small{display:block;font-size:11.5px;color:#94a3b8;font-weight:700;}
+      .cl-kpi b{font-size:21px;font-weight:900;color:#f8fafc;font-variant-numeric:tabular-nums;}
+      .cl-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0e1522;border:1px solid rgba(148,163,184,0.16);border-radius:14px;padding:10px 14px;}
+      .cl-search{flex:1;min-width:200px;background:#141e30;border:1px solid rgba(148,163,184,0.20);border-radius:10px;padding:8px 12px;color:#f8fafc;font-size:13px;outline:none;}
+      .cl-search:focus{border-color:#38bdf8;}
+      .cl-sorts{display:flex;gap:6px;flex-wrap:wrap;}
+      .cl-sort{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;background:#141e30;border:1px solid rgba(148,163,184,0.18);color:#94a3b8;}
+      .cl-sort.is-on,.cl-sort:hover{background:#38bdf8;color:#041322;border-color:transparent;}
+      .cl-tblwrap{width:100%;overflow-x:auto;background:#0e1522;border:1px solid rgba(148,163,184,0.16);border-radius:18px;box-shadow:0 20px 50px -26px rgba(0,0,0,0.55);}
+      table.cl-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:820px;}
+      table.cl-tbl thead th{text-align:left;padding:13px 15px;background:#141e30;color:#94a3b8;font-size:11.5px;font-weight:800;border-bottom:1px solid rgba(148,163,184,0.16);white-space:nowrap;}
+      table.cl-tbl tbody tr.cl-row{cursor:pointer;transition:background .15s;}
+      table.cl-tbl tbody tr.cl-row td{padding:12px 15px;border-bottom:1px solid rgba(148,163,184,0.11);vertical-align:middle;color:#f1f5f9;}
+      table.cl-tbl tbody tr.cl-row:hover td{background:rgba(56,189,248,0.06);}
+      table.cl-tbl tbody tr.cl-row.is-open td{background:rgba(56,189,248,0.09);border-bottom-color:transparent;}
+      .cl-id{font-weight:900;font-size:12px;padding:3px 8px;border-radius:7px;background:#141e30;border:1px solid rgba(148,163,184,0.20);}
+      .cl-user{font-weight:800;color:#f8fafc;font-size:13.5px;}
+      .cl-sub{font-size:11.5px;color:#94a3b8;margin-top:2px;}
+      .cl-bal{font-weight:900;font-size:14.5px;color:#4ade80;font-variant-numeric:tabular-nums;}
+      .cl-vip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(245,158,11,0.16);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);margin-left:6px;}
+      .cl-acts{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;}
+      .cl-ibtn{height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(148,163,184,0.20);background:#141e30;color:#e2e8f0;display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:12px;font-weight:700;cursor:pointer;}
+      .cl-ibtn:hover{border-color:#38bdf8;color:#38bdf8;}
+      tr.cl-drow{display:none;}
+      tr.cl-drow.is-open{display:table-row;}
+      tr.cl-drow td{padding:14px 16px;background:rgba(15,23,42,0.75);border-bottom:1px solid rgba(148,163,184,0.16);}
+      .cl-dbox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+      .cl-dbox form{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:#141e30;border:1px solid rgba(148,163,184,0.18);border-radius:10px;padding:7px 10px;}
+      .cl-dbox input,.cl-dbox select{background:#0e1522;border:1px solid rgba(148,163,184,0.24);border-radius:7px;padding:5px 8px;color:#f8fafc;font-size:12px;}
+      .cl-dbox button{background:#38bdf8;color:#041322;border:0;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer;}
+      @media(max-width:860px){
+        .cl-kpis{grid-template-columns:repeat(2,1fr);}
+        .cl-tblwrap{background:transparent;border:0;box-shadow:none;overflow:visible;}
+        table.cl-tbl,table.cl-tbl tbody{display:block;width:100%;min-width:0;}
+        table.cl-tbl thead{display:none;}
+        table.cl-tbl tbody tr.cl-row{display:grid;grid-template-columns:1fr auto;gap:8px;background:#0e1522;border:1px solid rgba(148,163,184,0.18);border-radius:16px;padding:14px;margin-bottom:10px;}
+        table.cl-tbl tbody tr.cl-row td{display:block;padding:0;border:0;}
+        .cl-c-act,.cl-c-stat,.cl-c-user{grid-column:1 / -1;}
+        tr.cl-drow.is-open{display:block;margin-bottom:10px;}
+        tr.cl-drow td{display:block;border-radius:0 0 16px 16px;}
+      }
+    </style>
 
-        <div class="client-kpi-card is-success">
-          <div class="client-kpi-icon"><i class="ri-checkbox-circle-line"></i></div>
-          <div class="client-kpi-body">
-            <span class="client-kpi-title">ใช้งานปกติ</span>
-            <div class="client-kpi-num"><?= number_format($activeCount) ?> <span class="client-kpi-unit">คน</span></div>
-          </div>
-        </div>
+    <div class="cl-wrap">
+      <div class="cl-kpis">
+        <div class="cl-kpi"><div><small>ลูกค้าทั้งหมด</small><b><?= number_format($totalClients) ?></b></div><span class="adm-badge active"><?= $activeCount ?> ใช้งาน</span></div>
+        <div class="cl-kpi"><div><small>เครดิตคงเหลือรวมในระบบ</small><b style="color:#4ade80;">฿<?= number_format($totalBal, 2) ?></b></div><i class="ri-wallet-3-line" style="font-size:22px;color:#4ade80;"></i></div>
+        <div class="cl-kpi"><div><small>ลูกค้าที่มีประวัติสั่ง/เติม (VIP)</small><b style="color:#fbbf24;"><?= number_format($vipCount) ?></b></div><i class="ri-vip-crown-line" style="font-size:22px;color:#fbbf24;"></i></div>
+        <div class="cl-kpi"><div><small>ยอดเติมเงินอนุมัติรวม</small><b style="color:#38bdf8;">฿<?= number_format($totalTopup, 2) ?></b></div><i class="ri-coins-line" style="font-size:22px;color:#38bdf8;"></i></div>
+      </div>
 
-        <div class="client-kpi-card is-warning">
-          <div class="client-kpi-icon"><i class="ri-pause-circle-line"></i></div>
-          <div class="client-kpi-body">
-            <span class="client-kpi-title">พักการใช้งาน</span>
-            <div class="client-kpi-num"><?= number_format($pausedCount) ?> <span class="client-kpi-unit">คน</span></div>
-          </div>
-        </div>
-
-        <div class="client-kpi-card is-info">
-          <div class="client-kpi-icon"><i class="ri-wallet-3-line"></i></div>
-          <div class="client-kpi-body">
-            <span class="client-kpi-title">ยอดเงินคงเหลือรวม</span>
-            <div class="client-kpi-num">฿<?= number_format($totalBal, 2) ?></div>
-          </div>
-        </div>
-
-        <div class="client-kpi-card is-purple">
-          <div class="client-kpi-icon"><i class="ri-funds-line"></i></div>
-          <div class="client-kpi-body">
-            <span class="client-kpi-title">มียอดเงินพร้อมสั่ง</span>
-            <div class="client-kpi-num"><?= number_format($withBalCount) ?> <span class="client-kpi-unit">คน</span></div>
-          </div>
+      <div class="cl-bar">
+        <input type="text" class="cl-search" id="clSearchInp" placeholder="ค้นหาลูกค้าทันที: ชื่อผู้ใช้, อีเมล, #ID..." oninput="clFilter(this.value)">
+        <div class="cl-sorts">
+          <a href="/admin/clients" class="cl-sort <?= $sortMode === '' ? 'is-on' : '' ?>">ล่าสุด</a>
+          <a href="/admin/clients?sort=bal" class="cl-sort <?= $sortMode === 'bal' ? 'is-on' : '' ?>">เครดิตสูงสุด</a>
+          <a href="/admin/clients?sort=vip" class="cl-sort <?= $sortMode === 'vip' ? 'is-on' : '' ?>">VIP เติมสูงสุด</a>
         </div>
       </div>
 
-      <!-- Quick Filter Pills & Live Search -->
-      <div class="client-toolbar">
-        <div class="client-tabs">
-          <button type="button" class="client-tab is-active" data-client-filter="all">
-            ทั้งหมด <span class="client-tab-cnt"><?= $totalClients ?></span>
-          </button>
-          <button type="button" class="client-tab" data-client-filter="active">
-            ใช้งาน <span class="client-tab-cnt"><?= $activeCount ?></span>
-          </button>
-          <?php if ($pausedCount > 0): ?>
-          <button type="button" class="client-tab" data-client-filter="paused">
-            พักใช้งาน <span class="client-tab-cnt"><?= $pausedCount ?></span>
-          </button>
-          <?php endif; ?>
-          <button type="button" class="client-tab" data-client-filter="has-bal">
-            มียอดเงิน <span class="client-tab-cnt"><?= $withBalCount ?></span>
-          </button>
-        </div>
-
-        <div class="client-search-wrap">
-          <i class="ri-search-line client-search-icon"></i>
-          <?php $initialQ = htmlspecialchars($_GET['q'] ?? ''); ?>
-          <input type="text" id="clientSearchInput" class="la-input client-search-input" value="<?= $initialQ ?>" placeholder="ค้นหาชื่อผู้ใช้, อีเมล หรือรหัส..." autocomplete="off">
-          <button type="button" id="clientSearchClear" class="client-search-clear" style="<?= !empty($initialQ) ? 'display:inline-block;' : 'display:none;' ?>" title="ล้างการค้นหา">&times;</button>
-        </div>
+      <div class="cl-tblwrap">
+        <table class="cl-tbl">
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>ลูกค้า (User / อีเมล)</th>
+              <th>เครดิตคงเหลือ</th>
+              <th>ออเดอร์ / เติมเงินรวม</th>
+              <th>สถานะ</th>
+              <th style="text-align:right;">จัดการ 1 คลิก</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($clients as $c):
+              $searchStr = strtolower($c['id'] . ' ' . $c['username'] . ' ' . $c['email'] . ' ' . $c['ref_code']);
+              $emailSafe = str_replace('@', '&#64;', htmlspecialchars($c['email'], ENT_QUOTES, 'UTF-8'));
+            ?>
+            <tr class="cl-row" id="clRow-<?= $c['id'] ?>" data-search="<?= htmlspecialchars($searchStr, ENT_QUOTES, 'UTF-8') ?>" onclick="clToggle(<?= $c['id'] ?>)">
+              <td><span class="cl-id">#<?= $c['id'] ?></span></td>
+              <td class="cl-c-user">
+                <!--email_off-->
+                <div class="cl-user">@<?= htmlspecialchars($c['username'], ENT_QUOTES, 'UTF-8') ?><?php if ($c['paid_sum'] >= 100): ?><span class="cl-vip">★ VIP</span><?php endif; ?></div>
+                <div class="cl-sub"><?= $emailSafe ?></div>
+                <!--/email_off-->
+              </td>
+              <td><div class="cl-bal">฿<?= number_format($c['balance'], 2) ?></div></td>
+              <td class="cl-c-stat">
+                <div><strong><?= number_format($c['ord_cnt']) ?></strong> ออเดอร์</div>
+                <div class="cl-sub">เติมแล้ว ฿<?= number_format($c['paid_sum'], 2) ?></div>
+              </td>
+              <td><span class="adm-badge <?= htmlspecialchars($c['status_cls']) ?>"><?= htmlspecialchars($c['status_lbl']) ?></span></td>
+              <td class="cl-c-act" style="text-align:right;" onclick="event.stopPropagation()">
+                <div class="cl-acts">
+                  <a class="cl-ibtn" href="/admin/orders?q=<?= urlencode($c['username']) ?>" title="ดูออเดอร์ของลูกค้านี้"><i class="ri-shopping-bag-3-line"></i> ออเดอร์</a>
+                  <a class="cl-ibtn" href="/admin/payments?q=<?= urlencode($c['username']) ?>" title="ดูประวัติเติมเงิน"><i class="ri-wallet-line"></i> เติมเงิน</a>
+                  <button type="button" class="cl-ibtn" onclick="clToggle(<?= $c['id'] ?>)" title="เติม/หักเครดิต และตั้งค่าบัญชี"><i class="ri-tools-line"></i> จัดการ</button>
+                </div>
+              </td>
+            </tr>
+            <tr class="cl-drow" id="clDraw-<?= $c['id'] ?>">
+              <td colspan="6">
+                <div class="cl-dbox"><?= $c['actions_html'] ?></div>
+              </td>
+            </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
       </div>
-
-      <!-- Expandable Client Cards List -->
-      <div class="client-list" id="clientList">
-        <?php foreach ($clients as $c): ?>
-        <details class="client-card" id="client-<?= $c['id'] ?>" data-status="<?= $c['status_cls'] ?>" data-has-bal="<?= $c['balance'] > 0 ? '1' : '0' ?>" data-search="<?= htmlspecialchars(strtolower($c['username'] . ' ' . $c['email'] . ' ' . $c['id'] . ' ' . $c['ref_code'])) ?>">
-          <summary class="client-head">
-            <div class="client-head-main">
-              <span class="client-id">#<?= $c['id'] ?></span>
-              
-              <div class="client-avatar" title="<?= htmlspecialchars($c['username']) ?>">
-                <?= strtoupper(substr($c['username'], 0, 1)) ?>
-              </div>
-
-              <div class="client-title-group">
-                <span class="client-uname">
-                  <?= htmlspecialchars($c['username']) ?>
-                  <?php if ($c['is_google']): ?>
-                  <span class="client-google-badge" title="ผู้ใช้เข้าสู่ระบบด้วย Google"><i class="ri-google-fill"></i> Google</span>
-                  <?php endif; ?>
-                </span>
-                <span class="client-email" title="<?= htmlspecialchars($c['email']) ?>">
-                  <?= htmlspecialchars($c['email']) ?>
-                </span>
-              </div>
-            </div>
-
-            <div class="client-head-meta">
-              <span class="client-bal-tag <?= $c['balance'] > 0 ? 'is-positive' : 'is-zero' ?>" title="ยอดเงินคงเหลือในกระเป๋า">
-                <i class="ri-wallet-3-line"></i> ฿<?= $c['bal_fmt'] ?>
-              </span>
-
-              <span class="adm-badge <?= htmlspecialchars($c['status_cls']) ?>">
-                <?php if ($c['status_cls'] === 'active'): ?>
-                  <i class="ri-check-line"></i>
-                <?php else: ?>
-                  <i class="ri-pause-line"></i>
-                <?php endif; ?>
-                <?= htmlspecialchars($c['status_lbl']) ?>
-              </span>
-
-              <a class="client-orders-link" href="/admin/orders?q=<?= urlencode($c['username']) ?>" title="ดูคำสั่งซื้อทั้งหมดของลูกค้ารายนี้" onclick="event.stopPropagation()">
-                <i class="ri-shopping-bag-3-line"></i> ออเดอร์
-              </a>
-
-              <span class="client-btn-manage">
-                จัดการ <i class="ri-arrow-down-s-line"></i>
-              </span>
-            </div>
-          </summary>
-
-          <!-- Detail Drawer (3 Cards Grid) -->
-          <div class="client-drawer">
-            <div class="client-grid">
-              
-              <!-- 1. ข้อมูลลูกค้าและสถิติ -->
-              <div class="client-box client-box-profile">
-                <div class="client-box-header">
-                  <i class="ri-user-3-line"></i> ข้อมูลลูกค้า
-                </div>
-                <div class="client-info-list">
-                  <div class="client-info-row">
-                    <span class="client-label">รหัสสมาชิก:</span>
-                    <span class="client-val"><code>#<?= $c['id'] ?></code></span>
-                  </div>
-                  <div class="client-info-row">
-                    <span class="client-label">ชื่อผู้ใช้:</span>
-                    <span class="client-val"><strong><?= htmlspecialchars($c['username']) ?></strong></span>
-                  </div>
-                  <div class="client-info-row">
-                    <span class="client-label">อีเมล:</span>
-                    <div class="client-val client-val-copy">
-                      <span><?= htmlspecialchars($c['email']) ?></span>
-                      <button type="button" class="la-btn la-btn-mini la-btn-ghost client-copy-btn" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($c['email']) ?>'); this.innerHTML='<i class=\'ri-check-line\'></i>'; var b=this; setTimeout(function(){ b.innerHTML='<i class=\'ri-file-copy-line\'></i>'; }, 1500);" title="คัดลอกอีเมล">
-                        <i class="ri-file-copy-line"></i>
-                      </button>
-                    </div>
-                  </div>
-                  <div class="client-info-row">
-                    <span class="client-label">โค้ดแนะนำ (Ref):</span>
-                    <div class="client-val client-val-copy">
-                      <code><?= htmlspecialchars($c['ref_code'] ?: '-') ?></code>
-                      <?php if ($c['ref_code']): ?>
-                      <button type="button" class="la-btn la-btn-mini la-btn-ghost client-copy-btn" onclick="navigator.clipboard.writeText('<?= htmlspecialchars($c['ref_code']) ?>'); this.innerHTML='<i class=\'ri-check-line\'></i>'; var b=this; setTimeout(function(){ b.innerHTML='<i class=\'ri-file-copy-line\'></i>'; }, 1500);" title="คัดลอกโค้ด">
-                        <i class="ri-file-copy-line"></i>
-                      </button>
-                      <?php endif; ?>
-                    </div>
-                  </div>
-                  <div class="client-info-row">
-                    <span class="client-label">ยอดเงินในกระเป๋า:</span>
-                    <span class="client-val client-val-bal">฿<?= $c['bal_fmt'] ?></span>
-                  </div>
-                  <div class="client-quick-nav">
-                    <a href="/admin/orders?q=<?= urlencode($c['username']) ?>" class="la-btn la-btn-ghost la-btn-sm client-nav-btn">
-                      <i class="ri-shopping-bag-3-line"></i> ดูประวัติคำสั่งซื้อ
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 2. ปรับยอดเงินในกระเป๋า -->
-              <div class="client-box client-box-balance">
-                <div class="client-box-header">
-                  <i class="ri-wallet-3-line"></i> ปรับยอดเงินในกระเป๋า
-                </div>
-                <div class="client-box-body">
-                  <div class="client-cur-bal">
-                    <span class="client-cur-lbl">ยอดเงินปัจจุบัน:</span>
-                    <span class="client-cur-amt">฿<?= $c['bal_fmt'] ?></span>
-                  </div>
-
-                  <!-- Quick Add Buttons -->
-                  <div class="client-quick-chips">
-                    <button type="button" class="client-chip" onclick="document.getElementById('bal_input_<?= $c['id'] ?>').value='50';">+฿50</button>
-                    <button type="button" class="client-chip" onclick="document.getElementById('bal_input_<?= $c['id'] ?>').value='100';">+฿100</button>
-                    <button type="button" class="client-chip" onclick="document.getElementById('bal_input_<?= $c['id'] ?>').value='500';">+฿500</button>
-                    <button type="button" class="client-chip" onclick="document.getElementById('bal_input_<?= $c['id'] ?>').value='1000';">+฿1,000</button>
-                    <button type="button" class="client-chip is-minus" onclick="document.getElementById('bal_input_<?= $c['id'] ?>').value='-50';">-฿50</button>
-                  </div>
-
-                  <form method="post" action="/admin/clients/<?= $c['id'] ?>/balance" class="client-bal-form" onsubmit="var b=this.querySelector('button[type=submit]'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line la-spin\'></i> กำลังปรับยอด...'; }">
-                    <div class="client-form-field">
-                      <label class="client-field-label">จำนวนเงินที่ต้องการปรับ (+ หรือ -):</label>
-                      <input id="bal_input_<?= $c['id'] ?>" class="la-input client-bal-input" type="number" step="0.01" name="amount" placeholder="+/- ตัวอย่าง: 100 หรือ -50" required>
-                    </div>
-                    <div class="client-form-field">
-                      <label class="client-field-label">หมายเหตุ / เหตุผล:</label>
-                      <input class="la-input" type="text" name="note" placeholder="เช่น เติมโบนัส, แก้ไขยอดโอน">
-                    </div>
-                    <button class="la-btn la-btn-primary client-btn-submit" type="submit">
-                      <i class="ri-check-line"></i> บันทึกการปรับยอดเงิน
-                    </button>
-                  </form>
-                </div>
-              </div>
-
-              <!-- 3. ความปลอดภัยและสิทธิ์ใช้งาน -->
-              <div class="client-box client-box-security">
-                <div class="client-box-header">
-                  <i class="ri-shield-keyhole-line"></i> จัดการสิทธิ์ &amp; ความปลอดภัย
-                </div>
-                <div class="client-box-body">
-                  
-                  <!-- สลับสถานะบัญชี -->
-                  <div class="client-sec-item">
-                    <span class="client-sec-lbl">สถานะการเข้าใช้งาน:</span>
-                    <form method="post" action="/admin/clients/<?= $c['id'] ?>/status" onsubmit="return confirm('ยืนยัน<?= $c['status_cls'] === 'active' ? 'พักการใช้งาน' : 'เปิดใช้งาน' ?> บัญชี <?= htmlspecialchars($c['username']) ?>?')">
-                      <input type="hidden" name="status" value="<?= $c['status_cls'] === 'active' ? 'paused' : 'active' ?>">
-                      <?php if ($c['status_cls'] === 'active'): ?>
-                      <button class="la-btn la-btn-warning la-btn-sm client-btn-full" type="submit">
-                        <i class="ri-pause-circle-line"></i> พักการใช้งานบัญชีนี้
-                      </button>
-                      <?php else: ?>
-                      <button class="la-btn la-btn-success la-btn-sm client-btn-full" type="submit">
-                        <i class="ri-play-circle-line"></i> ปลดล็อกเปิดใช้งานบัญชี
-                      </button>
-                      <?php endif; ?>
-                    </form>
-                  </div>
-
-                  <!-- รีเซ็ตรหัสผ่าน -->
-                  <div class="client-sec-item">
-                    <span class="client-sec-lbl">ตั้งรหัสผ่านใหม่:</span>
-                    <form method="post" action="/admin/clients/<?= $c['id'] ?>/password" class="client-pwd-form" onsubmit="var b=this.querySelector('button[type=submit]'); if(b){ b.disabled=true; b.innerHTML='<i class=\'ri-loader-4-line la-spin\'></i> กำลังตั้งรหัส...'; }">
-                      <div class="client-field-row">
-                        <input class="la-input" type="text" name="password" placeholder="รหัสผ่านใหม่อย่างน้อย 6 ตัว" required minlength="6">
-                        <button class="la-btn la-btn-outline la-btn-sm" type="submit">
-                          <i class="ri-key-2-line"></i> ตั้งรหัส
-                        </button>
-                      </div>
-                    </form>
-                  </div>
-
-                  <!-- สร้าง API Key ใหม่ -->
-                  <div class="client-sec-item">
-                    <span class="client-sec-lbl">การเข้าถึงผ่าน API:</span>
-                    <form method="post" action="/admin/clients/<?= $c['id'] ?>/apikey" onsubmit="return confirm('ยืนยันออก API Key ใหม่ให้ลูกค้า <?= htmlspecialchars($c['username']) ?>? (คีย์เดิมจะถูกยกเลิกทันที)')">
-                      <button class="la-btn la-btn-ghost la-btn-sm client-btn-full" type="submit">
-                        <i class="ri-key-fill"></i> ออก API Key ใหม่
-                      </button>
-                    </form>
-                  </div>
-
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </details>
-        <?php endforeach; ?>
-      </div>
-
     </div>
 
-    <!-- Live Client Filter & Search Script -->
     <script>
-    (function(){
-      var input = document.getElementById('clientSearchInput');
-      var clearBtn = document.getElementById('clientSearchClear');
-      var tabs = document.querySelectorAll('[data-client-filter]');
-      var cards = document.querySelectorAll('.client-card');
-
-      var currentFilter = 'all';
-
-      function applyFilter() {
-        var query = (input ? input.value : '').trim().toLowerCase();
-        if (clearBtn) {
-          clearBtn.style.display = query.length > 0 ? 'inline-block' : 'none';
-        }
-
-        cards.forEach(function(card){
-          var st = card.getAttribute('data-status') || '';
-          var hasBal = card.getAttribute('data-has-bal') === '1';
-          var searchTxt = card.getAttribute('data-search') || '';
-
-          var matchTab = true;
-          if (currentFilter === 'active') {
-            matchTab = (st === 'active');
-          } else if (currentFilter === 'paused') {
-            matchTab = (st === 'paused');
-          } else if (currentFilter === 'has-bal') {
-            matchTab = hasBal;
-          }
-
-          var matchSearch = true;
-          if (query.length > 0) {
-            matchSearch = (searchTxt.indexOf(query) !== -1);
-          }
-
-          if (matchTab && matchSearch) {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
+      function clToggle(id) {
+        var r = document.getElementById('clRow-' + id);
+        var d = document.getElementById('clDraw-' + id);
+        if (r) r.classList.toggle('is-open');
+        if (d) d.classList.toggle('is-open');
+      }
+      function clFilter(q) {
+        q = (q || '').toLowerCase().trim();
+        document.querySelectorAll('.cl-row').forEach(function(r) {
+          var ok = !q || (r.getAttribute('data-search') || '').indexOf(q) !== -1;
+          r.style.display = ok ? '' : 'none';
+          var d = document.getElementById('clDraw-' + r.id.replace('clRow-', ''));
+          if (d && !ok) { r.classList.remove('is-open'); d.classList.remove('is-open'); }
         });
       }
-
-      if (input) {
-        input.addEventListener('input', applyFilter);
-      }
-      if (clearBtn) {
-        clearBtn.addEventListener('click', function(){
-          input.value = '';
-          applyFilter();
-          input.focus();
-        });
-      }
-
-      tabs.forEach(function(tab){
-        tab.addEventListener('click', function(){
-          tabs.forEach(function(t){ t.classList.remove('is-active'); });
-          tab.classList.add('is-active');
-          currentFilter = tab.getAttribute('data-client-filter') || 'all';
-          applyFilter();
-        });
-      });
-
-      if (input && input.value.trim().length > 0) {
-        applyFilter();
-      }
-    })();
     </script>
     <?php
-    $newList = ob_get_clean();
-
-    $html = substr($html, 0, $cutStart) . $newList . "\n" . substr($html, $cutEnd);
-    return $html;
+    $replacement = ob_get_clean();
+    return substr($html, 0, $cutStart) . $replacement . substr($html, $cutEnd);
 }

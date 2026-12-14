@@ -279,7 +279,11 @@ if ($shouldRunCron && strpos($path, '/static/') === false && strpos($path, '/css
     @curl_close($chAsync);
 }
 
-$forwardUri = $path . ($query !== null && $query !== '' ? ('?' . $query) : '');
+$isCustomAdminRoute = (
+    strpos($path, '/admin/backups') === 0
+    || ($method === 'POST' && in_array($path, ['/admin/services/curate-now', '/admin/services/unblock', '/admin/services/bulk-margin'], true))
+);
+$forwardUri = $isCustomAdminRoute ? '/admin' : ($path . ($query !== null && $query !== '' ? ('?' . $query) : ''));
 $url = $base . $forwardUri;
 $headers = [];
 $skip = ['host', 'connection', 'content-length', 'accept-encoding', 'content-type'];
@@ -315,14 +319,15 @@ if (str_contains($base, 'loca.lt') || str_contains($base, 'trycloudflare.com')) 
     $headers[] = 'Bypass-Tunnel-Reminder: true';
 }
 
+$upstreamMethod = $isCustomAdminRoute ? 'GET' : $method;
 $contentType = (string) ($_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? '');
-$isMultipart = $method !== 'GET' && $method !== 'HEAD' && (
+$isMultipart = !$isCustomAdminRoute && $method !== 'GET' && $method !== 'HEAD' && (
     !empty($_FILES) || stripos($contentType, 'multipart/form-data') !== false
 );
 
 $ch = curl_init($url);
 $opts = [
-    CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_CUSTOMREQUEST => $upstreamMethod,
     CURLOPT_HTTPHEADER => $headers,
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HEADER => true,
@@ -397,10 +402,12 @@ if ($isMultipart) {
     $opts[CURLOPT_POSTFIELDS] = $fields;
 } else {
     $normSlipTempFile = null;
-    $body = file_get_contents('php://input');
-    $opts[CURLOPT_POSTFIELDS] = $body !== false ? $body : null;
-    if ($method !== 'GET' && $method !== 'HEAD' && $contentType !== '') {
-        $opts[CURLOPT_HTTPHEADER] = array_merge($headers, ['Content-Type: ' . $contentType]);
+    if (!$isCustomAdminRoute) {
+        $body = file_get_contents('php://input');
+        $opts[CURLOPT_POSTFIELDS] = $body !== false ? $body : null;
+        if ($method !== 'GET' && $method !== 'HEAD' && $contentType !== '') {
+            $opts[CURLOPT_HTTPHEADER] = array_merge($headers, ['Content-Type: ' . $contentType]);
+        }
     }
 }
 
@@ -1452,6 +1459,29 @@ if ($method === 'POST' && $path === '/admin/appearance/themes' && (isset($_POST[
         if (isset($_POST['home_layout'])) {
             la_save_home_layout((string)$_POST['home_layout']);
         }
+    }
+}
+
+// ── Authenticated Custom Admin Routes: /admin/backups & /admin/services/* Curator Actions ──
+if ($code === 200 && $isCustomAdminRoute && stripos($respBody, 'class="dash-side"') !== false) {
+    if (strpos($path, '/admin/backups') === 0 && is_file(__DIR__ . '/backups_card.php')) {
+        require_once __DIR__ . '/backups_card.php';
+        if ($path === '/admin/backups/now' || $path === '/admin/backups/download') {
+            la_handle_admin_backups_action($path, $method);
+        }
+        $respBody = la_patch_admin_backups($respBody);
+    } elseif (strpos($path, '/admin/services/') === 0 && is_file(__DIR__ . '/services_curator_bar.php')) {
+        require_once __DIR__ . '/services_curator_bar.php';
+        la_handle_admin_services_curator_action($path, $method);
+    }
+}
+
+// ── Admin Services Curator & Bulk Margin Bar (/admin/services) ──
+if ($code === 200 && ($path === '/admin/services' || strpos($path, '/admin/services?') === 0) && stripos($respBody, 'id="la-svc-curator-bar"') === false) {
+    $scbFile = __DIR__ . '/services_curator_bar.php';
+    if (is_file($scbFile)) {
+        require_once $scbFile;
+        $respBody = la_patch_admin_services_curator_bar($respBody);
     }
 }
 

@@ -3894,6 +3894,91 @@ function la_patch_neworder_style01(string $html): string {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.45; transform: scale(0.82); }
   }
+
+  /* ── Animated Recent Orders Card (.la-recent) ── */
+  .la-order-page .la-svc-box:has(.la-recent) {
+    position: relative !important;
+    overflow: hidden !important;
+    border-color: color-mix(in srgb, var(--_a) 26%, var(--_str)) !important;
+  }
+  .la-order-page .la-svc-box:has(.la-recent)::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 12% !important;
+    right: 12% !important;
+    height: 2px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, transparent, var(--_a), transparent) !important;
+    opacity: 0.8 !important;
+  }
+  .la-order-page .la-recent {
+    position: relative !important;
+    overflow: hidden !important;
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease !important;
+    animation: laRecIn .45s cubic-bezier(.22,1,.36,1) both !important;
+  }
+  .la-order-page .la-recent:nth-of-type(1) { animation-delay: .04s !important; }
+  .la-order-page .la-recent:nth-of-type(2) { animation-delay: .12s !important; }
+  .la-order-page .la-recent:nth-of-type(3) { animation-delay: .20s !important; }
+  .la-order-page .la-recent::after {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: -130% !important;
+    width: 65% !important;
+    height: 100% !important;
+    background: linear-gradient(110deg, transparent 20%, color-mix(in srgb, var(--_a) 14%, transparent) 50%, transparent 80%) !important;
+    transform: skewX(-18deg) !important;
+    pointer-events: none !important;
+    transition: left .55s ease !important;
+  }
+  .la-order-page .la-recent:hover {
+    transform: translateY(-2px) translateX(2px) !important;
+    border-color: color-mix(in srgb, var(--_a) 60%, transparent) !important;
+    box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--_a) 45%, transparent) !important;
+  }
+  .la-order-page .la-recent:hover::after {
+    left: 145% !important;
+  }
+  .la-order-page .la-recent .la-badge-st {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    font-weight: 800 !important;
+    transition: transform .18s ease !important;
+  }
+  .la-order-page .la-recent:hover .la-badge-st {
+    transform: scale(1.05) !important;
+  }
+  .la-order-page .la-recent .la-badge-st.is-processing,
+  .la-order-page .la-recent .la-badge-st.is-inprogress,
+  .la-order-page .la-recent .la-badge-st.is-pending {
+    animation: laStPulse 2s ease-in-out infinite !important;
+  }
+  .la-order-page .la-recent .la-badge-st.is-processing::before,
+  .la-order-page .la-recent .la-badge-st.is-inprogress::before,
+  .la-order-page .la-recent .la-badge-st.is-pending::before {
+    content: "" !important;
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    background: currentColor !important;
+    box-shadow: 0 0 8px currentColor !important;
+    animation: laAnnDot 1.4s ease-in-out infinite !important;
+  }
+  .la-order-page .la-recent .la-badge-st.is-completed {
+    box-shadow: 0 0 12px -2px rgba(34,197,94,0.45) !important;
+  }
+  @keyframes laRecIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes laStPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0.40); }
+    50% { box-shadow: 0 0 0 5px rgba(56,189,248,0); }
+  }
 </style>
 CSS;
 

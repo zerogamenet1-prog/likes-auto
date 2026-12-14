@@ -3089,6 +3089,23 @@ function la_patch_neworder_style01(string $html): string {
         }
     }
 
+    // Upgrade .la-svc-box.la-announce with high-visibility animated announcement card
+    $announceCard = '<article class="la-svc-box la-announce la-ann-pro">'
+        . '<span class="la-ann-shimmer" aria-hidden="true"></span>'
+        . '<div class="la-ann-head">'
+        . '<span class="la-ann-title"><i class="ri-megaphone-fill la-ann-ico"></i> ประกาศแผง</span>'
+        . '<span class="la-ann-live"><i></i> พร้อมใช้งาน 100%</span>'
+        . '</div>'
+        . '<p class="la-ann-msg"><strong>ตอนนี้สมัคร เติมเงิน แล้วสั่งซื้อได้ทันที</strong> ระบบดึงสถานะอัตโนมัติ ระบบทำงานได้ <strong>100%</strong> แล้วครับ</p>'
+        . '<div class="la-ann-tags">'
+        . '<span><i class="ri-flashlight-fill"></i> สั่งซื้อได้ทันที</span>'
+        . '<span><i class="ri-refresh-line"></i> ดึงสถานะออโต้ 24 ชม.</span>'
+        . '</div>'
+        . '</article>';
+    if (stripos($html, 'la-announce') !== false) {
+        $html = preg_replace('#<article\b[^>]*class="[^"]*la-announce[^"]*"[^>]*>.*?</article>#s', $announceCard, $html, 1);
+    }
+
     $noCss = <<<'CSS'
 <style id="la-neworder-s01-style">
   /* STYLE 01: Mobile Banking Pro Sheet — /neworder (Keeps #svc-explain & .la-platlogo 100%) */
@@ -3722,6 +3739,160 @@ function la_patch_neworder_style01(string $html): string {
     .la-order-page .la-chips {
       grid-template-columns: repeat(2, 1fr) !important;
     }
+  }
+
+  /* ── High-Visibility Animated Announcement Card (.la-ann-pro) ── */
+  .la-order-page .la-svc-box.la-ann-pro {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--_a) 16%, var(--_card)), var(--_card) 62%, color-mix(in srgb, var(--_a2) 14%, var(--_card))) !important;
+    border: 1.5px solid color-mix(in srgb, var(--_a) 55%, transparent) !important;
+    border-radius: 20px !important;
+    padding: 18px 18px 16px !important;
+    box-shadow: 0 14px 36px -14px color-mix(in srgb, var(--_a) 45%, transparent), inset 0 1px 0 rgba(255,255,255,0.14) !important;
+    animation: laAnnGlow 3.2s ease-in-out infinite !important;
+  }
+  .la-order-page .la-svc-box.la-ann-pro::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 10% !important;
+    right: 10% !important;
+    height: 3px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, transparent, var(--_a), #22c55e, transparent) !important;
+  }
+  html.la-light .la-order-page .la-svc-box.la-ann-pro,
+  html[data-la-pack="light"] .la-order-page .la-svc-box.la-ann-pro {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--_a) 10%, #ffffff), #ffffff 65%, color-mix(in srgb, #22c55e 10%, #ffffff)) !important;
+    box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--_a) 30%, transparent) !important;
+  }
+  .la-ann-shimmer {
+    position: absolute !important;
+    top: 0 !important;
+    left: -120% !important;
+    width: 75% !important;
+    height: 100% !important;
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.12) 50%, transparent 80%) !important;
+    transform: skewX(-18deg) !important;
+    pointer-events: none !important;
+    animation: laAnnShimmer 4.2s ease-in-out infinite !important;
+  }
+  .la-ann-head {
+    position: relative !important;
+    z-index: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    margin-bottom: 10px !important;
+  }
+  .la-ann-title {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    font-size: 14px !important;
+    font-weight: 900 !important;
+    color: var(--_a) !important;
+    letter-spacing: 0.01em !important;
+  }
+  .la-ann-ico {
+    display: inline-block !important;
+    font-size: 17px !important;
+    animation: laAnnBell 2.4s ease-in-out infinite !important;
+    transform-origin: center !important;
+  }
+  .la-ann-live {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 3px 10px !important;
+    border-radius: 999px !important;
+    background: rgba(34,197,94,0.16) !important;
+    border: 1px solid rgba(34,197,94,0.42) !important;
+    color: #4ade80 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    white-space: nowrap !important;
+  }
+  html.la-light .la-ann-live,
+  html[data-la-pack="light"] .la-ann-live {
+    color: #15803d !important;
+    background: rgba(34,197,94,0.14) !important;
+  }
+  .la-ann-live i {
+    width: 7px !important;
+    height: 7px !important;
+    border-radius: 50% !important;
+    background: #22c55e !important;
+    box-shadow: 0 0 8px #22c55e !important;
+    animation: laAnnDot 1.6s ease-in-out infinite !important;
+  }
+  .la-ann-msg {
+    position: relative !important;
+    z-index: 1 !important;
+    margin: 0 0 12px !important;
+    font-size: 13.5px !important;
+    line-height: 1.68 !important;
+    color: var(--_txt) !important;
+    font-weight: 500 !important;
+  }
+  .la-ann-msg strong {
+    color: var(--_a) !important;
+    font-weight: 800 !important;
+  }
+  html.la-light .la-ann-msg,
+  html[data-la-pack="light"] .la-ann-msg {
+    color: #0f172a !important;
+  }
+  .la-ann-tags {
+    position: relative !important;
+    z-index: 1 !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+  }
+  .la-ann-tags span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    background: color-mix(in srgb, var(--_surf) 85%, transparent) !important;
+    border: 1px solid var(--_str) !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: var(--_txt) !important;
+  }
+  .la-ann-tags span i {
+    color: var(--_a) !important;
+    font-size: 13px !important;
+  }
+  html.la-light .la-ann-tags span,
+  html[data-la-pack="light"] .la-ann-tags span {
+    background: #f8fafc !important;
+    border-color: rgba(15,23,42,0.10) !important;
+    color: #1e293b !important;
+  }
+
+  @keyframes laAnnShimmer {
+    0% { left: -120%; }
+    45%, 100% { left: 155%; }
+  }
+  @keyframes laAnnGlow {
+    0%, 100% { box-shadow: 0 12px 30px -14px color-mix(in srgb, var(--_a) 38%, transparent), 0 0 0 0 color-mix(in srgb, var(--_a) 22%, transparent); }
+    50% { box-shadow: 0 16px 40px -12px color-mix(in srgb, var(--_a) 62%, transparent), 0 0 0 4px color-mix(in srgb, var(--_a) 10%, transparent); }
+  }
+  @keyframes laAnnBell {
+    0%, 70%, 100% { transform: rotate(0deg) scale(1); }
+    75% { transform: rotate(-14deg) scale(1.12); }
+    82% { transform: rotate(12deg) scale(1.12); }
+    89% { transform: rotate(-8deg) scale(1.06); }
+  }
+  @keyframes laAnnDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
   }
 </style>
 CSS;

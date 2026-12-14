@@ -121,10 +121,12 @@ function la_patch_admin_orders(string $html): string {
     $orderSql = "
         SELECT o.*, 
                s.name as svc_name, s.platform as svc_platform, s.category as svc_cat, s.api_service,
-               p.name as provider_name, p.api_url
+               p.name as provider_name, p.api_url,
+               c.email as client_email
         FROM orders o
         LEFT JOIN services s ON o.service_id = s.id
         LEFT JOIN providers p ON p.id = COALESCE(s.provider_id, o.provider_id, 1)
+        LEFT JOIN clients c ON LOWER(c.username) = LOWER(o.client)
         {$whereSql}
         ORDER BY CASE o.status
             WHEN 'pending' THEN 0
@@ -302,7 +304,7 @@ function la_patch_admin_orders(string $html): string {
                 <thead>
                   <tr>
                     <th>#ID / เวลา</th>
-                    <th>ลูกค้า / API</th>
+                    <th>ลูกค้า (อีเมล / User)</th>
                     <th>บริการ &amp; ลิงก์</th>
                     <th>จำนวน / ราคา</th>
                     <th>สถานะ API</th>
@@ -385,16 +387,16 @@ function la_patch_admin_orders(string $html): string {
                       <div class="om-s01-sub"><?= htmlspecialchars($createdShort) ?></div>
                     </td>
 
-                    <!-- Col 2: Client / API -->
-                    <td class="om-s01-c-user" data-label="ลูกค้า / API">
-                      <div class="om-s01-user">@<?= htmlspecialchars((string)$ord['client']) ?></div>
-                      <div class="om-s01-sub">
-                        <?php if ($hasApi): ?>
-                          API #<?= htmlspecialchars($apiOid) ?>
-                        <?php else: ?>
-                          <span class="text-warn">รอเลข API</span>
-                        <?php endif; ?>
+                    <!-- Col 2: Client Email / Username -->
+                    <?php
+                      $cUser = trim((string)($ord['client'] ?? ''));
+                      $cEmail = trim((string)($ord['client_email'] ?? ''));
+                    ?>
+                    <td class="om-s01-c-user" data-label="ลูกค้า">
+                      <div class="om-s01-user" title="<?= htmlspecialchars($cEmail !== '' ? $cEmail : ('@' . $cUser)) ?>">
+                        <?= htmlspecialchars($cEmail !== '' ? $cEmail : ('@' . $cUser)) ?>
                       </div>
+                      <div class="om-s01-sub">@<?= htmlspecialchars($cUser) ?></div>
                     </td>
 
                     <!-- Col 3: Service & Link -->

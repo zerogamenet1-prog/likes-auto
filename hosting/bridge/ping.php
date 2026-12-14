@@ -11,6 +11,13 @@ $backend = is_array($cfg) ? trim((string)($cfg['backend_base'] ?? '')) : '';
 $warm = ['ok' => null, 'ms' => null, 'error' => null];
 $heal = ['ok' => null, 'ms' => null];
 $dailyBackup = ['ok' => false, 'file' => null];
+$curate = ['ran' => false];
+
+if (is_file(__DIR__ . '/catalog_curator.php')) {
+    require_once __DIR__ . '/catalog_curator.php';
+    $forceCurate = !empty($_GET['curate']);
+    $curate = la_daily_catalog_curator($forceCurate);
+}
 
 if ($backend !== '') {
     // 1) Warm Render /health so it stays awake 24/7
@@ -75,4 +82,5 @@ echo json_encode([
     'warm' => $warm,
     'self_heal' => $heal,
     'daily_backup' => $dailyBackup,
+    'daily_curate' => $curate,
 ], JSON_UNESCAPED_UNICODE);

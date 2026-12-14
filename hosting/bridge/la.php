@@ -2082,9 +2082,20 @@ if ($path === '/shop/services.json') {
 
     if ($code === 200) {
         $liveLimits = la_sync_provider_limits(false);
-        if (!empty($liveLimits) && is_array($jData) && !empty($jData['items']) && is_array($jData['items'])) {
-            foreach ($jData['items'] as &$it) {
+        $blockedMap = [];
+        if (is_file(__DIR__ . '/catalog_curator.php')) {
+            require_once __DIR__ . '/catalog_curator.php';
+            $blockedMap = la_load_curated_blocked();
+        }
+        if (is_array($jData) && !empty($jData['items']) && is_array($jData['items'])) {
+            $filtered = [];
+            $wantSid = trim((string)($_GET['sid'] ?? ''));
+            foreach ($jData['items'] as $it) {
                 $sidKey = (string)($it['id'] ?? '');
+                // Auto-hide dead or high-cancel/high-fail services (unless explicitly requested by ?sid=)
+                if ($sidKey !== '' && $sidKey !== $wantSid && isset($blockedMap[$sidKey])) {
+                    continue;
+                }
                 if ($sidKey !== '' && isset($liveLimits[$sidKey])) {
                     $rMin = (int)$liveLimits[$sidKey][0];
                     $rMax = (int)$liveLimits[$sidKey][1];
@@ -2099,8 +2110,20 @@ if ($path === '/shop/services.json') {
                         unset($nt);
                     }
                 }
+                $filtered[] = $it;
             }
-            unset($it);
+            // Keep cheapest + fastest reliable services at the top (preserve if all got filtered)
+            if (!empty($filtered)) {
+                usort($filtered, function ($a, $b) {
+                    $aName = strtolower((string)($a['name'] ?? ''));
+                    $bName = strtolower((string)($b['name'] ?? ''));
+                    $aFast = (strpos($aName, 'instant') !== false || strpos($aName, 'fast') !== false || strpos($aName, 'ทันที') !== false || strpos($aName, 'ไว') !== false) ? 0 : 1;
+                    $bFast = (strpos($bName, 'instant') !== false || strpos($bName, 'fast') !== false || strpos($bName, 'ทันที') !== false || strpos($bName, 'ไว') !== false) ? 0 : 1;
+                    if ($aFast !== $bFast) return $aFast <=> $bFast;
+                    return ((float)($a['rate'] ?? 999999)) <=> ((float)($b['rate'] ?? 999999));
+                });
+                $jData['items'] = $filtered;
+            }
             $encoded = json_encode($jData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             if ($encoded !== false) {
                 $respBody = $encoded;

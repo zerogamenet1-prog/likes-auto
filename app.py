@@ -981,6 +981,12 @@ async def api_cron(request: Request, key: str = ""):
         valid_tokens.add(expected)
     if got not in valid_tokens:
         return JSONResponse({"ok": False, "error": "unauthorized", "hint": "Pass key=likesauto2026"}, status_code=401)
+    # Self-healing guard: if Render ever booted with a thin/seed DB during a CDN/DNS hiccup, restore immediately
+    try:
+        from db_backup import ensure_restored_db
+        ensure_restored_db()
+    except Exception:
+        pass
     detail = run_all()
     return JSONResponse({
         "ok": True,

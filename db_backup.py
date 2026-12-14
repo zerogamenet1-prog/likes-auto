@@ -230,7 +230,7 @@ def _download_restore(url: str, dest: Path) -> bool:
             headers={
                 "Cache-Control": "no-cache",
                 "Pragma": "no-cache",
-                "User-Agent": "likes-auto-db-backup/3-restore",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
             },
         )
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -266,7 +266,7 @@ def _remote_restore_fingerprint() -> dict:
             headers={
                 "Cache-Control": "no-cache",
                 "Pragma": "no-cache",
-                "User-Agent": "likes-auto-db-backup/3-peek",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
             },
         )
         with urllib.request.urlopen(req, timeout=45) as r:

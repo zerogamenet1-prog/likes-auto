@@ -278,11 +278,11 @@ function la_patch_admin_orders(string $html): string {
                 </button>
               </form>
 
-              <!-- Live Heartbeat Indicator -->
-              <div class="om-live-badge" title="ระบบส่งออเดอร์และซิงค์สถานะอัตโนมัติทำงานตลอด 24 ชม.">
+              <!-- Live Real-Time Toggle Pill (Auto-Refreshes Every 10s) -->
+              <button type="button" id="omLiveToggle" class="om-live-badge" onclick="toggleOmRealtime()" style="cursor:pointer;" title="อัปเดตออเดอร์และสถานะสดอัตโนมัติทุก 10 วินาที (คลิกเพื่อพัก/เปิด)">
                 <span class="om-pulse-dot"></span>
-                <span>ส่ง &amp; ซิงค์ออโต้ 24 ชม.</span>
-              </div>
+                <span id="omLiveLabel">เรียลไทม์ 10 วิ</span>
+              </button>
             </div>
           </div>
         </div>
@@ -1557,6 +1557,17 @@ function la_patch_admin_orders(string $html): string {
             padding: 10px 12px 14px !important;
           }
         }
+        .om-live-badge.is-paused {
+          opacity: 0.6 !important;
+          filter: grayscale(0.8) !important;
+        }
+        @keyframes omNewFlash {
+          0% { background: rgba(34,197,94,0.28) !important; }
+          100% { background: transparent !important; }
+        }
+        tr.om-s01-row.is-new-flash td {
+          animation: omNewFlash 2.2s ease-out !important;
+        }
       </style>
 
       <script>
@@ -1566,6 +1577,87 @@ function la_patch_admin_orders(string $html): string {
           if (row) row.classList.toggle('is-open');
           if (dr) dr.classList.toggle('is-open');
         }
+
+        // ── Zero-Flicker Real-Time Auto-Refresh (Every 10 Seconds) ──
+        var omRtEnabled = true;
+        var omRtBusy = false;
+        var omKnownIds = {};
+        document.querySelectorAll('.om-s01-row').forEach(function(r) {
+          if (r.id) omKnownIds[r.id] = true;
+        });
+
+        function toggleOmRealtime() {
+          omRtEnabled = !omRtEnabled;
+          var btn = document.getElementById('omLiveToggle');
+          var lbl = document.getElementById('omLiveLabel');
+          if (btn) btn.classList.toggle('is-paused', !omRtEnabled);
+          if (lbl) lbl.textContent = omRtEnabled ? 'เรียลไทม์ 10 วิ' : 'พักชั่วคราว';
+        }
+
+        function omIsInteracting() {
+          var ae = document.activeElement;
+          return !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT'));
+        }
+
+        function omPollRealtime() {
+          if (omRtBusy || !omRtEnabled || document.hidden || omIsInteracting()) return;
+          omRtBusy = true;
+          var sep = window.location.search ? '&' : '?';
+          fetch(window.location.pathname + window.location.search + sep + '_rt=' + Date.now(), {
+            cache: 'no-store',
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'LA-Orders-Realtime' }
+          })
+          .then(function(r) { return r.ok ? r.text() : ''; })
+          .then(function(html) {
+            if (!html || html.indexOf('omCardsContainer') === -1) return;
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+
+            var openIds = {};
+            document.querySelectorAll('.om-s01-row.is-open').forEach(function(r) {
+              if (r.id) openIds[r.id] = true;
+            });
+
+            var newKpi = doc.querySelector('.om-kpi-grid');
+            var curKpi = document.querySelector('.om-kpi-grid');
+            if (newKpi && curKpi) curKpi.innerHTML = newKpi.innerHTML;
+
+            var newTabs = doc.querySelector('.om-filter-tabs');
+            var curTabs = document.querySelector('.om-filter-tabs');
+            if (newTabs && curTabs) curTabs.innerHTML = newTabs.innerHTML;
+
+            var newWrap = doc.getElementById('omCardsContainer');
+            var curWrap = document.getElementById('omCardsContainer');
+            if (newWrap && curWrap) {
+              curWrap.innerHTML = newWrap.innerHTML;
+              curWrap.querySelectorAll('.om-s01-row').forEach(function(r) {
+                var id = r.id || '';
+                if (!id) return;
+                if (openIds[id]) {
+                  r.classList.add('is-open');
+                  var oid = id.replace('omCard-', '');
+                  var dr = document.getElementById('omDrawerRow-' + oid);
+                  if (dr) dr.classList.add('is-open');
+                }
+                if (!omKnownIds[id]) {
+                  omKnownIds[id] = true;
+                  r.classList.add('is-new-flash');
+                }
+              });
+            }
+
+            var lbl = document.getElementById('omLiveLabel');
+            if (lbl && omRtEnabled) {
+              var d = new Date();
+              var ts = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+              lbl.textContent = 'สด ' + ts;
+            }
+          })
+          .catch(function() {})
+          .finally(function() { omRtBusy = false; });
+        }
+
+        setInterval(omPollRealtime, 10000);
       </script>
     </main>
     <?php

@@ -1978,12 +1978,111 @@ if ($code === 200 && stripos($respBody, 'la-login-style-6') === false && stripos
     }
 }
 
-// ── Live Provider Min/Max Patching for /shop/services.json and /services ──
-if ($code === 200 && $path === '/shop/services.json') {
-    $liveLimits = la_sync_provider_limits(false);
-    if (!empty($liveLimits)) {
-        $jData = json_decode($respBody, true);
-        if (is_array($jData) && !empty($jData['items']) && is_array($jData['items'])) {
+// ── Visperhost Self-Heal Watchdog + Local SQLite Failover for Services ──
+function la_trigger_render_self_heal(string $backendBase): bool {
+    $lockFile = __DIR__ . '/.la-selfheal-last';
+    if (is_file($lockFile) && (time() - (int)@filemtime($lockFile)) < 45) {
+        return false;
+    }
+    @touch($lockFile);
+    $url = rtrim($backendBase, '/') . '/api/cron?key=likesauto2026';
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_SSL_VERIFYPEER => false,
+    ]);
+    @curl_exec($ch);
+    $hc = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return $hc === 200;
+}
+
+function la_local_services_fallback(string $platform = '', string $category = '', string $q = '', int $limit = 80): array {
+    $dbPaths = [__DIR__ . '/.la-db-restore-latest.db', __DIR__ . '/.la-db-restore-d1qyg5az73cs4unx8jl9trbw.db'];
+    $dbFile = null;
+    foreach ($dbPaths as $p) {
+        if (is_file($p) && filesize($p) > 100000 && class_exists('SQLite3')) {
+            $dbFile = $p;
+            break;
+        }
+    }
+    if (!$dbFile) return [];
+    $out = [];
+    try {
+        $db = new SQLite3($dbFile, SQLITE3_OPEN_READONLY);
+        $db->busyTimeout(3000);
+        $where = ["status='active'"];
+        $binds = [];
+        if ($platform !== '') { $where[] = "LOWER(platform)=LOWER(:plat)"; $binds[':plat'] = $platform; }
+        if ($category !== '') { $where[] = "LOWER(category)=LOWER(:cat)"; $binds[':cat'] = $category; }
+        if ($q !== '') { $where[] = "(LOWER(name) LIKE LOWER(:q) OR CAST(id AS TEXT)=:qexact)"; $binds[':q'] = '%' . $q . '%'; $binds[':qexact'] = $q; }
+        $sql = "SELECT id, platform, category, name, rate, min_qty, max_qty FROM services WHERE " . implode(' AND ', $where) . " ORDER BY id ASC LIMIT " . max(1, min(120, $limit));
+        $st = $db->prepare($sql);
+        foreach ($binds as $k => $v) $st->bindValue($k, $v, SQLITE3_TEXT);
+        $res = $st->execute();
+        while ($r = $res->fetchArray(SQLITE3_ASSOC)) {
+            $mn = (int)($r['min_qty'] ?? 10);
+            $mx = (int)($r['max_qty'] ?? 10000);
+            $out[] = [
+                'id' => (int)$r['id'],
+                'platform' => (string)($r['platform'] ?? ''),
+                'category' => (string)($r['category'] ?? ''),
+                'name' => (string)($r['name'] ?? ''),
+                'name_short' => (string)($r['name'] ?? ''),
+                'title' => (string)($r['name'] ?? ''),
+                'rate' => (float)($r['rate'] ?? 0),
+                'min_qty' => $mn,
+                'max_qty' => $mx,
+                'bits' => [],
+                'notes' => [
+                    ['label' => 'ช่วงจำนวน', 'value' => 'ขั้นต่ำ ' . number_format($mn) . ' - สูงสุด ' . number_format($mx)],
+                ],
+                'needs_link' => true,
+                'needs_comments' => false,
+                'desc' => '',
+            ];
+        }
+        $db->close();
+    } catch (\Throwable $e) {}
+    return $out;
+}
+
+// Auto-heal /admin/services if Render ever booted with only the 6 default seed rows
+if ($code === 200 && $method === 'GET' && strpos($path, '/admin/services') === 0 && empty($_GET['_healed']) && strpos($respBody, '6 รายการ') !== false) {
+    if (la_trigger_render_self_heal($backend)) {
+        $sep = strpos($_SERVER['REQUEST_URI'] ?? '/admin/services', '?') !== false ? '&' : '?';
+        header('Location: ' . ($_SERVER['REQUEST_URI'] ?? '/admin/services') . $sep . '_healed=1', true, 302);
+        exit;
+    }
+}
+
+// ── Live Provider Min/Max Patching + Local SQLite Failover for /shop/services.json ──
+if ($path === '/shop/services.json') {
+    $jData = ($code === 200) ? json_decode($respBody, true) : null;
+    $isUnfiltered = empty($_GET['q']) && empty($_GET['sid']) && empty($_GET['category']);
+    $itemCnt = (is_array($jData) && isset($jData['items']) && is_array($jData['items'])) ? count($jData['items']) : 0;
+
+    // If Render returned 5xx or <= 10 seed items on an unfiltered catalog request, serve directly from Visperhost SQLite + heal Render
+    if ($code !== 200 || ($isUnfiltered && $itemCnt <= 10)) {
+        @la_trigger_render_self_heal($backend);
+        $fallbackItems = la_local_services_fallback(
+            trim((string)($_GET['platform'] ?? '')),
+            trim((string)($_GET['category'] ?? '')),
+            trim((string)($_GET['q'] ?? '')),
+            (int)($_GET['limit'] ?? 80)
+        );
+        if (!empty($fallbackItems)) {
+            $jData = ['items' => $fallbackItems, 'source' => 'visperhost-local-failover'];
+            $code = 200;
+            $respBody = json_encode($jData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: $respBody;
+        }
+    }
+
+    if ($code === 200) {
+        $liveLimits = la_sync_provider_limits(false);
+        if (!empty($liveLimits) && is_array($jData) && !empty($jData['items']) && is_array($jData['items'])) {
             foreach ($jData['items'] as &$it) {
                 $sidKey = (string)($it['id'] ?? '');
                 if ($sidKey !== '' && isset($liveLimits[$sidKey])) {

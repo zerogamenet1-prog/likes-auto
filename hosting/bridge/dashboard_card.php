@@ -85,11 +85,34 @@ function la_patch_admin_dashboard(string $html): string {
             }
         }
 
-        // 2. Live KPI Counters
+        // 2. Live KPI Counters (merge payments_override.json so approved/canceled items never stay stuck as pending)
         $cntClients = (int)@$db->querySingle("SELECT count(*) FROM clients");
         $cntOrders = (int)@$db->querySingle("SELECT count(*) FROM orders");
-        $sumRev = (float)@$db->querySingle("SELECT coalesce(sum(amount), 0) FROM payments WHERE status = 'paid'");
-        $cntPendingPay = (int)@$db->querySingle("SELECT count(*) FROM payments WHERE status = 'pending'");
+        $pOvFile = __DIR__ . '/payments_override.json';
+        $pOverrides = is_file($pOvFile) ? (json_decode((string)@file_get_contents($pOvFile), true) ?: []) : [];
+
+        $sumRev = 0.0;
+        $cntPendingPay = 0;
+        $pendingPayRows = [];
+        $allPayRes = @$db->query("SELECT id, client, amount, method, status FROM payments ORDER BY id DESC");
+        if ($allPayRes) {
+            while ($p = $allPayRes->fetchArray(SQLITE3_ASSOC)) {
+                $pid = (int)$p['id'];
+                $st = strtolower(trim((string)($p['status'] ?? 'pending')));
+                $ov = $pOverrides[$pid] ?? ($pOverrides[(string)$pid] ?? null);
+                if (is_array($ov) && !empty($ov['status'])) {
+                    $st = strtolower(trim((string)$ov['status']));
+                }
+                if ($st === 'paid') {
+                    $sumRev += (float)($p['amount'] ?? 0);
+                } elseif ($st === 'pending') {
+                    $cntPendingPay++;
+                    if (count($pendingPayRows) < 6) {
+                        $pendingPayRows[] = $p;
+                    }
+                }
+            }
+        }
 
         // Replace KPI values in the first kpi-grid
         $html = preg_replace('#(<span>ลูกค้า</span><b>)(\d+)(</b>)#u', '${1}' . $cntClients . '${3}', $html, 1);
@@ -98,18 +121,15 @@ function la_patch_admin_dashboard(string $html): string {
         $html = preg_replace('#(<span>เติมเงินรอตรวจ</span><b>)(\d+)(</b>)#u', '${1}' . $cntPendingPay . '${3}', $html, 1);
 
         // 3. Pending Payments widget ("เติมเงินรออนุมัติ")
-        $payRes = @$db->query("SELECT id, client, amount, method FROM payments WHERE status = 'pending' ORDER BY id DESC LIMIT 6");
         $payHtml = '';
-        if ($payRes) {
-            while ($p = $payRes->fetchArray(SQLITE3_ASSOC)) {
-                $pid = (int)$p['id'];
-                $pcl = (string)($p['client'] ?? '');
-                $pamt = (float)($p['amount'] ?? 0);
-                $payHtml .= "\n    <div class=\"queue-item\">\n";
-                $payHtml .= "      <span>#{$pid} " . htmlspecialchars($pcl, ENT_QUOTES, 'UTF-8') . " · ฿" . number_format($pamt, 2) . "</span>\n";
-                $payHtml .= "      <a class=\"la-btn la-btn-mini\" href=\"/admin/payments\">ตรวจ</a>\n";
-                $payHtml .= "    </div>";
-            }
+        foreach ($pendingPayRows as $p) {
+            $pid = (int)$p['id'];
+            $pcl = (string)($p['client'] ?? '');
+            $pamt = (float)($p['amount'] ?? 0);
+            $payHtml .= "\n    <div class=\"queue-item\">\n";
+            $payHtml .= "      <span>#{$pid} " . htmlspecialchars($pcl, ENT_QUOTES, 'UTF-8') . " · ฿" . number_format($pamt, 2) . "</span>\n";
+            $payHtml .= "      <a class=\"la-btn la-btn-mini\" href=\"/admin/payments\">ตรวจ</a>\n";
+            $payHtml .= "    </div>";
         }
         if ($payHtml === '') {
             $payHtml = "\n    <p class=\"adm-empty\">ไม่มีรายการค้าง</p>\n  ";
@@ -119,18 +139,33 @@ function la_patch_admin_dashboard(string $html): string {
             $html = preg_replace($payWidgetPattern, '${1}' . $payHtml . "\${3}", $html, 1);
         }
 
-        // 4. Open Tickets widget ("ตั๋วที่เปิดอยู่")
-        $tickRes = @$db->query("SELECT id, client, subject, status FROM tickets WHERE status in ('open', 'answered') ORDER BY id DESC LIMIT 6");
+        // 4. Open Tickets widget ("ตั๋วที่เปิดอยู่") — merge tickets_override.json
+        $tOvFile = __DIR__ . '/tickets_override.json';
+        $tOverrides = is_file($tOvFile) ? (json_decode((string)@file_get_contents($tOvFile), true) ?: []) : [];
+        $tickRes = @$db->query("SELECT id, client, subject, status FROM tickets WHERE status in ('open', 'answered') ORDER BY id DESC LIMIT 12");
         $tickHtml = '';
+        $tickShown = 0;
         if ($tickRes) {
             while ($t = $tickRes->fetchArray(SQLITE3_ASSOC)) {
                 $tid = (int)$t['id'];
+                $tst = strtolower(trim((string)($t['status'] ?? 'open')));
+                $tov = $tOverrides[$tid] ?? ($tOverrides[(string)$tid] ?? null);
+                if (is_array($tov) && !empty($tov['status'])) {
+                    $tst = strtolower(trim((string)$tov['status']));
+                }
+                if ($tst !== 'open') {
+                    continue;
+                }
                 $tcl = (string)($t['client'] ?? '');
                 $tsub = (string)($t['subject'] ?? '');
                 $tickHtml .= "\n    <div class=\"queue-item\">\n";
                 $tickHtml .= "      <span>#{$tid} " . htmlspecialchars($tsub, ENT_QUOTES, 'UTF-8') . " · " . htmlspecialchars($tcl, ENT_QUOTES, 'UTF-8') . "</span>\n";
                 $tickHtml .= "      <a class=\"la-btn la-btn-mini\" href=\"/admin/tickets\">ตอบ</a>\n";
                 $tickHtml .= "    </div>";
+                $tickShown++;
+                if ($tickShown >= 6) {
+                    break;
+                }
             }
         }
         if ($tickHtml === '') {

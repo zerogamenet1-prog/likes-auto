@@ -122,11 +122,12 @@ function la_daily_catalog_curator(bool $force = false): array {
             }
         }
 
-        // 2) Detect high-failure / frequently canceled services from real order history
+        // 2) Detect partial / high-failure / frequently canceled services from real order history
         $ordRes = @$db->query("
             SELECT service_id,
                    COUNT(*) AS total,
-                   SUM(CASE WHEN LOWER(IFNULL(status,'')) IN ('canceled','cancelled','refunded') THEN 1 ELSE 0 END) AS canceled,
+                   SUM(CASE WHEN LOWER(IFNULL(status,'')) = 'completed' THEN 1 ELSE 0 END) AS completed,
+                   SUM(CASE WHEN LOWER(IFNULL(status,'')) IN ('canceled','cancelled','refunded','error') THEN 1 ELSE 0 END) AS canceled,
                    SUM(CASE WHEN LOWER(IFNULL(status,'')) = 'partial' THEN 1 ELSE 0 END) AS partial
             FROM orders
             WHERE service_id IS NOT NULL
@@ -137,13 +138,17 @@ function la_daily_catalog_curator(bool $force = false): array {
             while ($or = $ordRes->fetchArray(SQLITE3_ASSOC)) {
                 $sid = (int)$or['service_id'];
                 $tot = (int)$or['total'];
+                $comp = (int)$or['completed'];
                 $can = (int)$or['canceled'];
                 $par = (int)$or['partial'];
                 $fail = $can + $par;
                 $rate = $tot > 0 ? ($fail / $tot) : 0.0;
-                if (($fail >= 2 && $rate >= 0.50) || $can >= 3) {
-                    $failIds[$sid] = sprintf('high_fail:%d/%d', $fail, $tot);
-                    $blocked[(string)$sid] = $failIds[$sid];
+                if (($fail >= 2 && $rate >= 0.40) || $par >= 2 || $can >= 3 || ($fail >= 1 && $comp === 0)) {
+                    $reason = $par >= 2
+                        ? sprintf('partial:%d/%d', $par, $tot)
+                        : sprintf('high_fail:%d/%d', $fail, $tot);
+                    $failIds[$sid] = $reason;
+                    $blocked[(string)$sid] = $reason;
                     $highFailCount++;
                 }
             }
@@ -151,14 +156,27 @@ function la_daily_catalog_curator(bool $force = false): array {
 
         // 3) Cross-check active services against live provider catalog (update min/max + mark dead)
         $toPause = array_keys($failIds);
+        $toActivate = [];
         $limitUpdates = [];
-        $svcRes = @$db->query("SELECT id, provider_id, api_service, min_qty, max_qty, status FROM services WHERE api_service IS NOT NULL AND api_service != ''");
+        $allSvcMeta = [];
+        $svcRes = @$db->query("SELECT id, platform, category, name, rate, provider_id, api_service, min_qty, max_qty, status FROM services WHERE api_service IS NOT NULL AND api_service != ''");
         if ($svcRes) {
             while ($sr = $svcRes->fetchArray(SQLITE3_ASSOC)) {
                 $sid = (int)$sr['id'];
                 $pid = (int)($sr['provider_id'] ?? 1);
                 $codeKey = trim((string)$sr['api_service']);
                 $st = strtolower(trim((string)($sr['status'] ?? 'active')));
+                $isLive = !$providerOk || !isset($provLive[$pid]) || isset($provLive[$pid][$codeKey]);
+                $allSvcMeta[$sid] = [
+                    'id' => $sid,
+                    'platform' => (string)($sr['platform'] ?? ''),
+                    'category' => (string)($sr['category'] ?? ''),
+                    'name' => (string)($sr['name'] ?? ''),
+                    'rate' => (float)($sr['rate'] ?? 0),
+                    'api_service' => $codeKey,
+                    'status' => $st,
+                    'live' => $isLive,
+                ];
 
                 if ($providerOk && isset($provLive[$pid])) {
                     if (!isset($provLive[$pid][$codeKey])) {
@@ -180,14 +198,54 @@ function la_daily_catalog_curator(bool $force = false): array {
             }
         }
 
+        // 4) Auto-pick closest reliable LIVE replacement for every failed/partial service
+        $replacements = [];
+        foreach ($failIds as $badSid => $badReason) {
+            if (!isset($allSvcMeta[$badSid])) continue;
+            $bad = $allSvcMeta[$badSid];
+            $best = null;
+            $bestScore = 1e12;
+            foreach ($allSvcMeta as $candSid => $cand) {
+                if ($candSid === $badSid || isset($blocked[(string)$candSid]) || !$cand['live']) continue;
+                if ($cand['platform'] !== $bad['platform'] || $cand['category'] !== $bad['category']) continue;
+                $nmLow = strtolower($cand['name']);
+                if (strpos($nmLow, 'high drop') !== false || strpos($nmLow, 'huge drop') !== false || strpos($nmLow, 'prank') !== false) continue;
+                $diff = abs($cand['rate'] - $bad['rate']);
+                $hasRefill = (strpos($nmLow, 'refill') !== false && strpos($nmLow, 'no refill') === false && strpos($nmLow, 'refill: no') === false);
+                $score = $diff - ($hasRefill ? 1.5 : 0.0) + ($cand['status'] === 'active' ? 0.0 : 2.0);
+                if ($score < $bestScore) {
+                    $bestScore = $score;
+                    $best = $cand;
+                }
+            }
+            if ($best !== null) {
+                $replacements[(string)$badSid] = [
+                    'id' => $best['id'],
+                    'name' => $best['name'],
+                    'rate' => $best['rate'],
+                    'api_service' => $best['api_service'],
+                ];
+                if ($best['status'] !== 'active') {
+                    $toActivate[] = (int)$best['id'];
+                }
+            }
+        }
+
         // Apply SQLite updates cleanly in one transaction
-        if (!empty($toPause) || !empty($limitUpdates)) {
+        if (!empty($toPause) || !empty($toActivate) || !empty($limitUpdates)) {
             @$db->exec('BEGIN IMMEDIATE');
             if (!empty($toPause)) {
                 $stP = $db->prepare("UPDATE services SET status = 'inactive' WHERE id = :id AND status = 'active'");
                 foreach (array_unique($toPause) as $pSid) {
                     $stP->bindValue(':id', (int)$pSid, SQLITE3_INTEGER);
                     @$stP->execute();
+                }
+            }
+            if (!empty($toActivate)) {
+                $stA = $db->prepare("UPDATE services SET status = 'active' WHERE id = :id AND status != 'active'");
+                foreach (array_unique($toActivate) as $aSid) {
+                    $stA->bindValue(':id', (int)$aSid, SQLITE3_INTEGER);
+                    @$stA->execute();
                 }
             }
             if (!empty($limitUpdates)) {
@@ -213,8 +271,10 @@ function la_daily_catalog_curator(bool $force = false): array {
         'provider_live_catalog' => $liveCatalogTotal,
         'high_fail_blocked' => $highFailCount,
         'provider_dead_paused' => $deadCount,
+        'replacements_count' => count($replacements),
         'limits_updated' => $updatedLimits,
         'blocked_count' => count($blocked),
+        'replacements' => $replacements,
         'blocked' => $blocked,
     ];
     @file_put_contents($cacheFile . '.tmp', json_encode($report, JSON_UNESCAPED_UNICODE));

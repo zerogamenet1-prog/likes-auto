@@ -2164,13 +2164,21 @@ if ($path === '/shop/services.json') {
 
 if ($code === 200 && ($path === '/services' || strpos($path, '/services?') === 0) && stripos($respBody, 'la-svc-table') !== false) {
     $liveLimits = la_sync_provider_limits(false);
-    if (!empty($liveLimits)) {
+    $blockedMapSvc = [];
+    if (is_file(__DIR__ . '/catalog_curator.php')) {
+        require_once __DIR__ . '/catalog_curator.php';
+        $blockedMapSvc = la_load_curated_blocked();
+    }
+    if (!empty($liveLimits) || !empty($blockedMapSvc)) {
         $respBody = preg_replace_callback(
             '#<tr\b[^>]*>(.*?)</tr>#s',
-            function ($mTr) use ($liveLimits) {
+            function ($mTr) use ($liveLimits, $blockedMapSvc) {
                 $tr = $mTr[0];
                 if (preg_match('#(?:sid=|/neworder\?sid=|data-sid=")(\d+)#', $tr, $mId)) {
                     $sidKey = $mId[1];
+                    if (isset($blockedMapSvc[$sidKey])) {
+                        return '';
+                    }
                     if (isset($liveLimits[$sidKey])) {
                         $rMin = (int)$liveLimits[$sidKey][0];
                         $rMax = (int)$liveLimits[$sidKey][1];

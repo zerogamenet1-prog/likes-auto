@@ -67,12 +67,18 @@ def main():
     print(f"Uploaded {sub_count} template/static files.")
 
     # 3. Upload .env configured for Visperhost direct shared SQLite DB
+    # Never push local dev ADMIN_PASS / ADMIN_SALT so live DB hashes stay untouched!
     env_lines = []
     local_env = LOCAL_ROOT / ".env"
     if local_env.is_file():
         for ln in local_env.read_text(encoding="utf-8", errors="ignore").splitlines():
-            if ln.strip() and not ln.strip().startswith("LA_DB_PATH=") and not ln.strip().startswith("LA_LOCAL_DB_MODE="):
-                env_lines.append(ln)
+            s = ln.strip()
+            if not s or s.startswith("#") or "=" not in s:
+                continue
+            k = s.split("=", 1)[0].strip()
+            if k in ("ADMIN_PASS", "ADMIN_SALT", "LA_DB_PATH", "LA_LOCAL_DB_MODE"):
+                continue
+            env_lines.append(s)
     env_lines.append("LA_DB_PATH=/home/likesaut/domains/likes-auto.com/public_html/.la-db-restore-latest.db")
     env_lines.append("LA_LOCAL_DB_MODE=1")
     env_bytes = ("\n".join(env_lines) + "\n").encode("utf-8")

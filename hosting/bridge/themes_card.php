@@ -4207,7 +4207,7 @@ function la_patch_customer_sidebar_style01(string $html): string {
         $html = preg_replace_callback(
             '#<a\s+class="la-dash-bal"\s+href="/addfunds"[^>]*>(.*?)</a>#s',
             function ($mBal) {
-                $balText = trim(strip_tags($mBal[1]));
+                $balText = html_entity_decode(trim(strip_tags($mBal[1])), ENT_QUOTES, 'UTF-8');
                 if ($balText === '') {
                     $balText = '฿0.00';
                 }

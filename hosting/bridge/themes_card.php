@@ -1207,6 +1207,9 @@ CSS;
     if ($headPos !== false && $fontLinks !== '') {
         $html = substr($html, 0, $headPos) . "\n" . $fontLinks . substr($html, $headPos);
     }
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
+
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
         return substr($html, 0, $bodyPos) . "\n" . $css . "\n" . substr($html, $bodyPos);
@@ -1472,7 +1475,10 @@ HTML;
   }
 </style>
 CSS;
-        $bodyPos = strripos($html, '</body>');
+        // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
+
+    $bodyPos = strripos($html, '</body>');
         if ($bodyPos !== false) {
             $html = substr($html, 0, $bodyPos) . "\n" . $goCss . "\n" . substr($html, $bodyPos);
         } else {
@@ -1688,7 +1694,10 @@ HTML;
   }
 </style>
 CSS;
-        $bodyPos = strripos($html, '</body>');
+        // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
+
+    $bodyPos = strripos($html, '</body>');
         if ($bodyPos !== false) {
             $html = substr($html, 0, $bodyPos) . "\n" . $sbCss . "\n" . substr($html, $bodyPos);
         } else {
@@ -1911,7 +1920,10 @@ HTML;
   }
 </style>
 CSS;
-        $bodyPos = strripos($html, '</body>');
+        // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
+
+    $bodyPos = strripos($html, '</body>');
         if ($bodyPos !== false) {
             $html = substr($html, 0, $bodyPos) . "\n" . $abCss . "\n" . substr($html, $bodyPos);
         } else {
@@ -2292,6 +2304,9 @@ CSS;
             1
         );
     }
+
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
 
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
@@ -3169,6 +3184,9 @@ function la_patch_addfunds_style03(string $html): string {
 })();
 </script>
 HTML;
+
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
 
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
@@ -4126,6 +4144,213 @@ function la_patch_neworder_style01(string $html): string {
     0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0.40); }
     50% { box-shadow: 0 0 0 5px rgba(56,189,248,0); }
   }
+
+  /* ── STYLE 10: Soft Card Stack Service Dropdown Rows (/neworder) ── */
+  .la-order-page .la-pick-list {
+    padding: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .la-order-page .la-pick-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 10px 14px !important;
+    border-radius: 10px !important;
+    background: rgba(15, 23, 42, 0.72) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-left: 1px solid rgba(148, 163, 184, 0.16) !important;
+    transition: border-color .16s ease, background .16s ease, transform .14s ease, box-shadow .16s ease !important;
+    min-height: 46px !important;
+    width: 100% !important;
+    text-align: left !important;
+  }
+  .la-order-page .la-pick-item:hover {
+    border-color: rgba(56, 189, 248, 0.48) !important;
+    background: rgba(56, 189, 248, 0.08) !important;
+    transform: translateY(-1px) !important;
+  }
+  .la-order-page .la-pick-item.is-selected,
+  .la-order-page .la-pick-item[aria-selected="true"] {
+    border-color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18) !important;
+  }
+  .la-order-page .la-pick-btn.is-svcbtn .la-pick-label {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .la-s10-left {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .la-s10-left .la-platlogo {
+    width: 22px !important;
+    height: 22px !important;
+    border-radius: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  .la-s10-id {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    font-style: normal !important;
+    font-size: 11.5px !important;
+    font-weight: 800 !important;
+    padding: 3px 9px !important;
+    border-radius: 7px !important;
+    background: linear-gradient(135deg, #2563eb, #06b6d4) !important;
+    color: #ffffff !important;
+    min-width: 44px !important;
+    letter-spacing: 0.01em !important;
+  }
+  .la-s10-copy {
+    display: block !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+    color: var(--la-text, #f8fafc) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .la-s10-copy b {
+    font-weight: 600 !important;
+    color: var(--la-text, #f8fafc) !important;
+  }
+  .la-s10-meta {
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    color: #94a3b8 !important;
+    margin-left: 4px !important;
+  }
+  .la-s10-price {
+    flex-shrink: 0 !important;
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 3px !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+    text-align: right !important;
+  }
+  .la-s10-price b {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #34d399 !important;
+  }
+  .la-s10-price small {
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    color: #94a3b8 !important;
+  }
+
+  /* Light Theme Support for STYLE 10 Dropdown */
+  html.la-light .la-order-page .la-pick-item,
+  html[data-la-pack="light"] .la-order-page .la-pick-item {
+    background: #ffffff !important;
+    border-color: rgba(15, 23, 42, 0.10) !important;
+  }
+  html.la-light .la-order-page .la-pick-item:hover,
+  html[data-la-pack="light"] .la-order-page .la-pick-item:hover {
+    background: #f0f9ff !important;
+    border-color: #38bdf8 !important;
+  }
+  html.la-light .la-order-page .la-pick-item.is-selected,
+  html[data-la-pack="light"] .la-order-page .la-pick-item.is-selected {
+    background: #e0f2fe !important;
+    border-color: #0284c7 !important;
+  }
+  html.la-light .la-s10-copy,
+  html.la-light .la-s10-copy b,
+  html[data-la-pack="light"] .la-s10-copy,
+  html[data-la-pack="light"] .la-s10-copy b {
+    color: #0f172a !important;
+  }
+  html.la-light .la-s10-meta,
+  html.la-light .la-s10-price small,
+  html[data-la-pack="light"] .la-s10-meta,
+  html[data-la-pack="light"] .la-s10-price small {
+    color: #64748b !important;
+  }
+  html.la-light .la-s10-price b,
+  html[data-la-pack="light"] .la-s10-price b {
+    color: #059669 !important;
+  }
+
+  /* Mobile Responsive Fit (Clean 2-line wrap, generous touch target, zero overflow) */
+  @media (max-width: 640px) {
+    .la-order-page .la-pick-list {
+      padding: 6px !important;
+      gap: 6px !important;
+    }
+    .la-order-page .la-pick-item {
+      padding: 10px 10px !important;
+      gap: 8px !important;
+      align-items: flex-start !important;
+      min-height: 52px !important;
+    }
+    .la-s10-left {
+      gap: 7px !important;
+      align-items: flex-start !important;
+    }
+    .la-s10-left .la-platlogo {
+      width: 20px !important;
+      height: 20px !important;
+      margin-top: 2px !important;
+    }
+    .la-s10-id {
+      font-size: 11px !important;
+      padding: 2px 7px !important;
+      min-width: 38px !important;
+      margin-top: 1px !important;
+    }
+    .la-s10-copy {
+      white-space: normal !important;
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2 !important;
+      -webkit-box-orient: vertical !important;
+      font-size: 12.5px !important;
+      line-height: 1.38 !important;
+    }
+    .la-s10-meta {
+      display: block !important;
+      margin-left: 0 !important;
+      margin-top: 2px !important;
+      font-size: 11.5px !important;
+    }
+    .la-s10-price {
+      flex-direction: column !important;
+      align-items: flex-end !important;
+      gap: 0 !important;
+      line-height: 1.2 !important;
+      padding-top: 1px !important;
+    }
+    .la-s10-price b {
+      font-size: 13px !important;
+    }
+    .la-s10-price small {
+      font-size: 10.5px !important;
+    }
+    .la-order-page .la-pick-btn.is-svcbtn .la-s10-copy {
+      white-space: nowrap !important;
+      -webkit-line-clamp: 1 !important;
+    }
+    .la-order-page .la-pick-btn.is-svcbtn .la-s10-meta {
+      display: none !important;
+    }
+  }
 </style>
 CSS;
 
@@ -4159,6 +4384,9 @@ CSS;
 })();
 </script>
 JS;
+
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
 
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
@@ -4621,6 +4849,9 @@ function la_patch_customer_sidebar_style01(string $html): string {
 </style>
 CSS;
 
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
+
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
         return substr($html, 0, $bodyPos) . "\n" . $sbCss . "\n" . substr($html, $bodyPos);
@@ -4879,6 +5110,9 @@ function la_patch_header_style03(string $html): string {
 </style>
 CSS;
 
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
+
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
         return substr($html, 0, $bodyPos) . "\n" . $hdrCss . "\n" . substr($html, $bodyPos);
@@ -5084,6 +5318,9 @@ HTML;
   }
 </style>
 CSS;
+
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
 
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
@@ -5409,6 +5646,9 @@ function la_patch_cta_style10(string $html): string
   }
 </style>
 CSS;
+
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
 
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {
@@ -5804,6 +6044,9 @@ function la_patch_footer_style01(string $html): string
   }
 </style>
 CSS;
+
+    // Cache-bust order-form.js so STYLE 10 Soft Card Stack dropdown loads immediately
+    $html = str_replace('order-form.js?v=pro37', 'order-form.js?v=pro38', $html);
 
     $bodyPos = strripos($html, '</body>');
     if ($bodyPos !== false) {

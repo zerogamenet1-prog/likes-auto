@@ -134,16 +134,27 @@
     return '<img class="la-platlogo' + (extraClass ? ' ' + extraClass : '') + '" src="' + esc(src) + '" alt="" width="22" height="22">';
   }
   function svcHtml(s) {
-    var bits = svcBits(s).map(function (b) {
-      return esc(String(b).replace('\u231B', '\u23F3'));
-    }).join(' <span class="la-pipe">|</span> ');
-    return platImg(s.logo)
-      + '<em class="la-sid">' + esc(s.id) + '</em>'
-      + '<em class="la-pick-price">' + esc(fmtBaht(s.rate)) + '/1k</em>'
-      + '<span class="la-pick-copy">'
-      + '<b>' + esc(svcTitle(s)) + '</b>'
-      + (bits ? ' <span class="la-pipe">|</span> ' + bits : '')
-      + '</span>';
+    var bits = svcBits(s);
+    var warr = '';
+    var spd = '';
+    for (var i = 0; i < bits.length; i++) {
+      var b = String(bits[i] || '');
+      if (!warr && b.indexOf('ประกัน') >= 0) {
+        warr = b.replace(/^[^\u0E00-\u0E7FA-Za-z0-9]+/, '').trim();
+      } else if (!spd && (b.indexOf('/วัน') >= 0 || b.indexOf('ทันที') >= 0 || b.indexOf('ตามคิว') >= 0)) {
+        spd = b.replace(/^[^\u0E00-\u0E7FA-Za-z0-9]+/, '').trim();
+      }
+    }
+    var meta = [];
+    if (warr) meta.push(warr);
+    if (spd) meta.push(spd);
+    var metaHtml = meta.length ? ' <span class="la-s10-meta">' + esc(meta.join(' | ')) + '</span>' : '';
+    return '<span class="la-s10-left">'
+      + platImg(s.logo)
+      + '<em class="la-sid la-s10-id">' + esc(s.id) + '</em>'
+      + '<span class="la-s10-copy"><b>' + esc(svcTitle(s)) + '</b>' + metaHtml + '</span>'
+      + '</span>'
+      + '<span class="la-s10-price"><b>' + esc(fmtBaht(s.rate)) + '</b><small>/ ต่อ 1,000</small></span>';
   }
   function compactHtml(s) {
     return svcHtml(s);

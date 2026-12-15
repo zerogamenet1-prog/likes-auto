@@ -685,8 +685,35 @@ def _decode_qr_opencv(image_bytes, texts):
             texts.append(text)
 
 
+def _decode_qr_zxing(image_bytes, texts):
+    """Ultra-fast lightweight QR decoder (zxing-cpp) — works natively on Visperhost without OpenCV/zbar."""
+    try:
+        import zxingcpp
+        from PIL import Image
+    except Exception:
+        return
+    try:
+        im = Image.open(io.BytesIO(image_bytes))
+    except Exception:
+        return
+    for img in _slip_views(im):
+        try:
+            results = zxingcpp.read_barcodes(img)
+        except Exception:
+            results = []
+        for res in results or []:
+            text = str(getattr(res, "text", "") or "").strip()
+            if text and text not in texts:
+                texts.append(text)
+        if any(is_transfer_slip_qr(item) for item in texts):
+            return
+
+
 def decode_qr_texts(image_bytes):
     texts = []
+    _decode_qr_zxing(image_bytes, texts)
+    if any(is_transfer_slip_qr(item) for item in texts):
+        return texts
     try:
         from PIL import Image
         from pyzbar.pyzbar import decode as zbar_decode
@@ -803,7 +830,10 @@ def _configure_tesseract():
         pytesseract.get_tesseract_version()
         _TESSERACT_READY = True
     except Exception as ex:
-        add_log("tesseract configure fail: %s" % ex, "-")
+        try:
+            add_log("tesseract configure fail: %s" % ex, "-")
+        except Exception:
+            pass
         _TESSERACT_READY = False
     return _TESSERACT_READY
 
@@ -943,6 +973,59 @@ def _ocr_cli(im, lang="eng", psm=6):
                 pass
 
 
+def _ocr_cloud_fallback(image_bytes):
+    """Lightweight OCR.space API fallback when local tesseract binary is unavailable on shared hosting."""
+    import os
+    import requests
+    from PIL import Image, ImageOps
+
+    api_key = (os.environ.get("OCR_SPACE_API_KEY") or "helloworld").strip()
+    try:
+        im = Image.open(io.BytesIO(image_bytes))
+        im = ImageOps.exif_transpose(im)
+        if im.mode not in ("RGB", "L"):
+            im = im.convert("RGB")
+        w, h = im.size
+        if max(w, h) > 1280:
+            scale = 1280.0 / float(max(w, h))
+            im = im.resize((max(1, int(w * scale)), max(1, int(h * scale))), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=85)
+        jpg_bytes = buf.getvalue()
+    except Exception:
+        jpg_bytes = image_bytes
+
+    out_chunks = []
+    for engine in ("2", "1"):
+        try:
+            data = {
+                "apikey": api_key,
+                "OCREngine": engine,
+                "scale": "true",
+                "isTable": "true",
+            }
+            if engine == "1":
+                data["language"] = "tha"
+            resp = requests.post(
+                "https://api.ocr.space/parse/image",
+                files={"file": ("slip.jpg", jpg_bytes, "image/jpeg")},
+                data=data,
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                continue
+            j = resp.json()
+            parsed = j.get("ParsedResults") or []
+            txt = "\n".join(str(p.get("ParsedText") or "") for p in parsed).strip()
+            if txt:
+                out_chunks.append(txt)
+                if engine == "2":
+                    break
+        except Exception:
+            continue
+    return "\n".join(c for c in out_chunks if c).strip()
+
+
 def ocr_slip_text(image_bytes, expected=None):
     """Accurate OCR for all Thai bank slips (upper + lower + watermark-stripped + dark mode)."""
     raw = image_bytes or b""
@@ -953,7 +1036,7 @@ def ocr_slip_text(image_bytes, expected=None):
     except Exception:
         return ""
     if not _configure_tesseract():
-        return ""
+        return _ocr_cloud_fallback(raw)
     try:
         im = Image.open(io.BytesIO(raw))
     except Exception:

@@ -4202,6 +4202,32 @@ function la_patch_customer_sidebar_style01(string $html): string {
         1
     );
 
+    // 1b) Upgrade Header Wallet Pill (.la-dash-bal) to STYLE 10: Bold High-Conversion Gradient Pair + Top-Up CTA
+    if (stripos($html, 'la-w10-pair') === false) {
+        $html = preg_replace_callback(
+            '#<a\s+class="la-dash-bal"\s+href="/addfunds"[^>]*>(.*?)</a>#s',
+            function ($mBal) {
+                $balText = trim(strip_tags($mBal[1]));
+                if ($balText === '') {
+                    $balText = '฿0.00';
+                }
+                return '<div class="la-w10-pair">'
+                    . '<a class="la-w10-bal" href="/addfunds" title="ยอดเงินคงเหลือ">'
+                    . '<i class="ri-wallet-3-fill" aria-hidden="true"></i>'
+                    . '<span>' . htmlspecialchars($balText, ENT_QUOTES, 'UTF-8') . '</span>'
+                    . '</a>'
+                    . '<a class="la-w10-cta" href="/addfunds" title="เติมเงินพร้อมเพย์อัตโนมัติ 24 ชม.">'
+                    . '<i class="ri-add-circle-fill" aria-hidden="true"></i>'
+                    . '<span class="la-w10-full">เติมเงินทันที</span>'
+                    . '<span class="la-w10-short">เติมเงิน</span>'
+                    . '</a>'
+                    . '</div>';
+            },
+            $html,
+            1
+        );
+    }
+
     $sbCss = <<<'CSS'
 <style id="la-cust-side-s01-style">
   /* STYLE 01: Mobile Banking Pro Rail — Customer Sidebar (#laSide) + Mobile Drawer */
@@ -4453,6 +4479,143 @@ function la_patch_customer_sidebar_style01(string $html): string {
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
+    }
+  }
+
+  /* ── STYLE 10: Bold High-Conversion Gradient Pair (Header Wallet + Top-Up CTA) ── */
+  header.la-dash-top .la-dash-tools {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+  }
+  .la-w10-pair {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-shrink: 0 !important;
+  }
+  .la-w10-bal {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 36px !important;
+    padding: 0 13px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(135deg, #1e293b, #0f172a) !important;
+    border: 1px solid rgba(148, 163, 184, 0.24) !important;
+    color: #f8fafc !important;
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    font-variant-numeric: tabular-nums !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.28) !important;
+    transition: transform .16s ease, border-color .16s ease !important;
+  }
+  .la-w10-bal i {
+    color: #34d399 !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+  }
+  .la-w10-bal:hover {
+    border-color: rgba(52, 211, 153, 0.55) !important;
+    transform: translateY(-1px) !important;
+  }
+  .la-w10-cta {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    height: 36px !important;
+    padding: 0 15px !important;
+    border-radius: 12px !important;
+    background: linear-gradient(90deg, #2563eb, #06b6d4) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    box-shadow: 0 6px 20px rgba(6, 182, 212, 0.36) !important;
+    transition: transform .16s ease, filter .16s ease, box-shadow .16s ease !important;
+  }
+  .la-w10-cta i {
+    color: #ffffff !important;
+    font-size: 15px !important;
+    line-height: 1 !important;
+  }
+  .la-w10-cta:hover {
+    transform: translateY(-1px) !important;
+    filter: brightness(1.08) !important;
+    box-shadow: 0 8px 24px rgba(6, 182, 212, 0.48) !important;
+  }
+  .la-w10-short { display: none !important; }
+  .la-w10-full { display: inline !important; }
+
+  /* Light Theme Support */
+  html.la-light .la-w10-bal,
+  html[data-la-pack="light"] .la-w10-bal {
+    background: linear-gradient(135deg, #f8fafc, #e2e8f0) !important;
+    border-color: rgba(15, 23, 42, 0.14) !important;
+    color: #0f172a !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08) !important;
+  }
+  html.la-light .la-w10-bal i,
+  html[data-la-pack="light"] .la-w10-bal i {
+    color: #059669 !important;
+  }
+  html.la-light .la-w10-cta,
+  html[data-la-pack="light"] .la-w10-cta {
+    background: linear-gradient(90deg, #2563eb, #0891b2) !important;
+    color: #ffffff !important;
+    box-shadow: 0 5px 16px rgba(37, 99, 235, 0.28) !important;
+  }
+
+  /* Responsive Mobile Fit (Zero Overflow down to 320px) */
+  @media (max-width: 640px) {
+    header.la-dash-top .la-dash-tools {
+      gap: 5px !important;
+    }
+    .la-w10-pair {
+      gap: 5px !important;
+    }
+    .la-w10-bal {
+      height: 32px !important;
+      padding: 0 9px !important;
+      border-radius: 10px !important;
+      font-size: 12px !important;
+      gap: 4px !important;
+    }
+    .la-w10-bal i { font-size: 13.5px !important; }
+    .la-w10-cta {
+      height: 32px !important;
+      padding: 0 10px !important;
+      border-radius: 10px !important;
+      font-size: 12px !important;
+      gap: 4px !important;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.30) !important;
+    }
+    .la-w10-cta i { font-size: 13.5px !important; }
+    .la-w10-full { display: none !important; }
+    .la-w10-short { display: inline !important; }
+  }
+  @media (max-width: 440px) {
+    header.la-dash-top .la-dash-ico {
+      display: none !important;
+    }
+    header.la-dash-top .la-dash-title {
+      font-size: 13.5px !important;
+      max-width: 88px !important;
+    }
+    .la-w10-bal {
+      height: 30px !important;
+      padding: 0 7px !important;
+      font-size: 11.5px !important;
+    }
+    .la-w10-cta {
+      height: 30px !important;
+      padding: 0 8px !important;
+      font-size: 11.5px !important;
     }
   }
 </style>

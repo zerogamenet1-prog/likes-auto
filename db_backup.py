@@ -12,6 +12,7 @@ Hard rule: never overwrite a richer Visperhost restore with a thinner DB
 from __future__ import annotations
 
 import atexit
+import hashlib
 import os
 import sqlite3
 import threading
@@ -39,9 +40,12 @@ _timer: threading.Timer | None = None
 _pending_reason = ""
 _last_ok_at = 0.0
 _last_msg = ""
+_last_pushed_sha = ""
+_cached_remote_fp: dict | None = None
+_cached_remote_fp_at = 0.0
 _shutdown_done = False
-DEBOUNCE_SEC = 0.5
-MIN_GAP_SEC = 2.0
+DEBOUNCE_SEC = 2.0
+MIN_GAP_SEC = 60.0
 # Money/user/admin events flush immediately. shutdown is NEVER force-capable.
 CRITICAL_REASONS = frozenset({
     "admin",
@@ -246,8 +250,13 @@ def _download_restore(url: str, dest: Path) -> bool:
         return False
 
 
-def _remote_restore_fingerprint() -> dict:
-    """Peek hosted restore so a seeded empty boot cannot overwrite a richer backup."""
+def _remote_restore_fingerprint(force: bool = False) -> dict:
+    """Peek hosted restore so a seeded empty boot cannot overwrite a richer backup.
+    Cached for 10 minutes to avoid downloading the multi-MB DB on every push.
+    """
+    global _cached_remote_fp, _cached_remote_fp_at
+    if not force and _cached_remote_fp is not None and (time.time() - _cached_remote_fp_at) < 600:
+        return dict(_cached_remote_fp)
     empty = {
         "clients": -1,
         "paid": -1,
@@ -275,7 +284,10 @@ def _remote_restore_fingerprint() -> dict:
             return empty
         tmp = Path(DB_PATH).parent / ("app-peek-%s.db" % int(time.time()))
         tmp.write_bytes(raw)
-        return db_fingerprint(tmp)
+        fp = db_fingerprint(tmp)
+        _cached_remote_fp = dict(fp)
+        _cached_remote_fp_at = time.time()
+        return fp
     except Exception:
         return empty
     finally:
@@ -340,7 +352,7 @@ def push_db_backup(
     reason: str = "",
     allow_thinner: bool = False,
 ) -> tuple[bool, str]:
-    global _last_ok_at, _last_msg
+    global _last_ok_at, _last_msg, _last_pushed_sha, _cached_remote_fp, _cached_remote_fp_at
     snap = None
     try:
         if path is None:
@@ -351,6 +363,12 @@ def push_db_backup(
         if not db or not db.is_file() or db.stat().st_size < 1024:
             return False, "missing_db"
         reason = reason or "manual"
+        raw = db.read_bytes()
+        if not raw.startswith(b"SQLite format 3"):
+            return False, "not_sqlite"
+        cur_sha = hashlib.sha256(raw).hexdigest()
+        if cur_sha == _last_pushed_sha and reason not in ("manual", "flush"):
+            return True, "skip_unchanged"
         local_fp = db_fingerprint(db)
         remote_fp = _remote_restore_fingerprint()
         # Absolute rule: never wipe customers unless explicitly allow_thinner.
@@ -362,9 +380,6 @@ def push_db_backup(
             return False, _last_msg
         url = (os.environ.get("DB_BACKUP_PUT_URL") or DEFAULT_PUT).strip()
         token = backup_token()
-        raw = db.read_bytes()
-        if not raw.startswith(b"SQLite format 3"):
-            return False, "not_sqlite"
         # If Visperhost cron.php synced extra services/catalog rows locally while
         # Render has valid (>=50%) catalog and >= clients/paid, pass hyphenated
         # allow-thinner header so Visperhost db-put.php never 409-blocks live data.
@@ -397,6 +412,9 @@ def push_db_backup(
         with urllib.request.urlopen(req, timeout=90) as r:
             body = r.read().decode("utf-8", "replace")
             _last_ok_at = time.time()
+            _last_pushed_sha = cur_sha
+            _cached_remote_fp = dict(local_fp)
+            _cached_remote_fp_at = _last_ok_at
             _last_msg = body[:200]
             return True, _last_msg
     except urllib.error.HTTPError as e:

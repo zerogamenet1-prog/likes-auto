@@ -17,6 +17,9 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-RUN chmod +x /app/start.sh
-EXPOSE 8000
+RUN mkdir -p /app/data /app/static/uploads/slips \
+    && chmod +x /app/start.sh \
+    && chmod -R 777 /app/data /app/static/uploads
+ENV PORT=7860
+EXPOSE 7860
 CMD ["/app/start.sh"]

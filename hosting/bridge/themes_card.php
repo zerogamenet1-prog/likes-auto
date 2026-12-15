@@ -4164,9 +4164,15 @@ function la_patch_neworder_style01(string $html): string {
     border: 1px solid rgba(148, 163, 184, 0.16) !important;
     border-left: 1px solid rgba(148, 163, 184, 0.16) !important;
     transition: border-color .16s ease, background .16s ease, transform .14s ease, box-shadow .16s ease !important;
-    min-height: 46px !important;
+    min-height: 48px !important;
+    height: auto !important;
     width: 100% !important;
     text-align: left !important;
+  }
+  .la-order-page .la-pick-item::before,
+  .la-order-page .la-pick-item::after {
+    display: none !important;
+    content: none !important;
   }
   .la-order-page .la-pick-item:hover {
     border-color: rgba(56, 189, 248, 0.48) !important;
@@ -4220,21 +4226,34 @@ function la_patch_neworder_style01(string $html): string {
     min-width: 0 !important;
     flex: 1 1 auto !important;
     font-size: 13.5px !important;
-    line-height: 1.4 !important;
+    line-height: 1.42 !important;
     color: var(--la-text, #f8fafc) !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: break-word !important;
+  }
+  .la-order-page .la-pick-btn.is-svcbtn .la-s10-copy {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+  }
+  .la-order-page .la-pick-btn.is-svcbtn {
+    height: auto !important;
+    min-height: 48px !important;
+    padding-top: 9px !important;
+    padding-bottom: 9px !important;
   }
   .la-s10-copy b {
     font-weight: 600 !important;
     color: var(--la-text, #f8fafc) !important;
   }
   .la-s10-meta {
-    font-size: 12.5px !important;
+    display: inline-block !important;
+    font-size: 12px !important;
     font-weight: 500 !important;
     color: #94a3b8 !important;
-    margin-left: 4px !important;
+    margin-left: 6px !important;
   }
   .la-s10-price {
     flex-shrink: 0 !important;
@@ -4318,17 +4337,19 @@ function la_patch_neworder_style01(string $html): string {
     }
     .la-s10-copy {
       white-space: normal !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
+      display: block !important;
+      -webkit-line-clamp: unset !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
       font-size: 12.5px !important;
       line-height: 1.38 !important;
     }
     .la-s10-meta {
       display: block !important;
       margin-left: 0 !important;
-      margin-top: 2px !important;
+      margin-top: 3px !important;
       font-size: 11.5px !important;
+      color: #38bdf8 !important;
     }
     .la-s10-price {
       flex-direction: column !important;
@@ -4344,11 +4365,12 @@ function la_patch_neworder_style01(string $html): string {
       font-size: 10.5px !important;
     }
     .la-order-page .la-pick-btn.is-svcbtn .la-s10-copy {
-      white-space: nowrap !important;
-      -webkit-line-clamp: 1 !important;
+      white-space: normal !important;
+      display: block !important;
+      -webkit-line-clamp: unset !important;
     }
     .la-order-page .la-pick-btn.is-svcbtn .la-s10-meta {
-      display: none !important;
+      display: block !important;
     }
   }
 </style>

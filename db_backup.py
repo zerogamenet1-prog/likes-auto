@@ -300,6 +300,8 @@ def _remote_restore_fingerprint(force: bool = False) -> dict:
 
 def ensure_restored_db() -> bool:
     """If local DB lost customers or catalog, pull Visperhost restore before traffic."""
+    if os.environ.get("LA_LOCAL_DB_MODE") == "1":
+        return False
     local = Path(DB_PATH)
     local_fp = db_fingerprint(local) if local.is_file() else {
         "clients": 0,
@@ -353,6 +355,8 @@ def push_db_backup(
     allow_thinner: bool = False,
 ) -> tuple[bool, str]:
     global _last_ok_at, _last_msg, _last_pushed_sha, _cached_remote_fp, _cached_remote_fp_at
+    if os.environ.get("LA_LOCAL_DB_MODE") == "1":
+        return True, "local_shared_db"
     snap = None
     try:
         if path is None:

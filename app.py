@@ -5,6 +5,19 @@ import time
 import asyncio
 from pathlib import Path
 
+# Auto-load local .env when running under Nginx Unit / local servers
+_ENV_FILE = Path(__file__).resolve().parent / ".env"
+if _ENV_FILE.is_file():
+    for _ln in _ENV_FILE.read_text(encoding="utf-8", errors="ignore").splitlines():
+        _ln = _ln.strip()
+        if not _ln or _ln.startswith("#") or "=" not in _ln:
+            continue
+        _k, _v = _ln.split("=", 1)
+        _k = _k.strip()
+        _v = _v.strip().strip('"').strip("'")
+        if _k and _k not in os.environ:
+            os.environ[_k] = _v
+
 from fastapi import FastAPI, Request, UploadFile, File, Form
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles

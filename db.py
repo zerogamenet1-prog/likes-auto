@@ -11,7 +11,8 @@ from th_shop import search_aliases, shop_card, shop_explain, th_label, th_text
 
 
 ROOT = Path(__file__).resolve().parent
-DB_PATH = ROOT / "data" / "app.db"
+_env_db = (os.environ.get("LA_DB_PATH") or "").strip()
+DB_PATH = Path(_env_db) if _env_db else (ROOT / "data" / "app.db")
 _settings_lock = threading.Lock()
 _settings_cache = {"t": 0.0, "data": None}
 

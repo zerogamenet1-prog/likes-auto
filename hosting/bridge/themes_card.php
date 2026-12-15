@@ -4146,27 +4146,41 @@ function la_patch_neworder_style01(string $html): string {
   }
 
   /* ── STYLE 10: Soft Card Stack Service Dropdown Rows (/neworder) ── */
+  .la-order-page .la-pick.is-open {
+    z-index: 60 !important;
+  }
+  .la-order-page .la-pick-drop {
+    z-index: 65 !important;
+  }
   .la-order-page .la-pick-list {
     padding: 8px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
+    gap: 8px !important;
+    overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
   }
-  .la-order-page .la-pick-item {
+  .la-order-page .la-pick-item,
+  .la-order-page .la-pick-item.is-svc,
+  .la-order-page .la-pick-item.is-rec {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 12px !important;
-    padding: 10px 14px !important;
-    border-radius: 10px !important;
-    background: rgba(15, 23, 42, 0.72) !important;
-    border: 1px solid rgba(148, 163, 184, 0.16) !important;
-    border-left: 1px solid rgba(148, 163, 184, 0.16) !important;
-    transition: border-color .16s ease, background .16s ease, transform .14s ease, box-shadow .16s ease !important;
-    min-height: 48px !important;
+    padding: 11px 14px !important;
+    margin: 0 !important;
+    border-radius: 11px !important;
+    background: rgba(15, 23, 42, 0.78) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    box-shadow: none !important;
+    transition: border-color .16s ease, background .16s ease, box-shadow .16s ease !important;
+    min-height: 0 !important;
     height: auto !important;
     width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
     text-align: left !important;
   }
   .la-order-page .la-pick-item::before,
@@ -4192,6 +4206,8 @@ function la_patch_neworder_style01(string $html): string {
     gap: 10px !important;
     width: 100% !important;
     min-width: 0 !important;
+    white-space: normal !important;
+    overflow: visible !important;
   }
   .la-s10-left {
     display: flex !important;
@@ -4311,14 +4327,27 @@ function la_patch_neworder_style01(string $html): string {
   /* Mobile Responsive Fit (Clean 2-line wrap, generous touch target, zero overflow) */
   @media (max-width: 640px) {
     .la-order-page .la-pick-list {
-      padding: 6px !important;
-      gap: 6px !important;
+      padding: 8px !important;
+      gap: 8px !important;
     }
-    .la-order-page .la-pick-item {
-      padding: 10px 10px !important;
+    .la-order-page .la-pick-item,
+    .la-order-page .la-pick-item.is-svc,
+    .la-order-page .la-pick-item.is-rec {
+      flex: 0 0 auto !important;
+      flex-shrink: 0 !important;
+      padding: 11px 11px !important;
       gap: 8px !important;
       align-items: flex-start !important;
-      min-height: 52px !important;
+      min-height: 0 !important;
+      height: auto !important;
+    }
+    .la-order-page .la-pick-btn.is-svcbtn {
+      padding: 10px 10px !important;
+      height: auto !important;
+      align-items: center !important;
+    }
+    .la-order-page .la-pick-btn.is-svcbtn .la-pick-label {
+      align-items: flex-start !important;
     }
     .la-s10-left {
       gap: 7px !important;

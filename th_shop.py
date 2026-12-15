@@ -302,23 +302,43 @@ def _start_bit(facts, low):
     return "⌛ " + start
 
 
+_META_BRACKET_RE = re.compile(
+    r"\s*\[\s*(?:max|min|refill|start(?:\s*time)?|speed|รับประกัน[^:\]]*|เริ่มงาน|ความเร็ว|สูงสุด|ขั้นต่ำ)\s*:[^\]]*\]",
+    re.I,
+)
+
+
+def _service_title(item, catalog, stored):
+    """Build a specific, human-readable Thai service title preserving reactions/sub-types."""
+    src = (catalog or stored or "").strip()
+    if src:
+        # Remove only metadata brackets that are already shown as pills (Max/Refill/Start/Speed)
+        cleaned = _META_BRACKET_RE.sub("", src)
+        # Strip trailing decorative droplet/warning/recycle emojis that repeat pills
+        cleaned = re.sub(r"[\s💧⛔️⛔♻️♻⚡🔥]+$", "", cleaned).strip()
+        cleaned = th_text(cleaned)
+        if cleaned:
+            return cleaned
+    plat = (item.get("platform") or "").strip()
+    base = (item.get("category_th") or item.get("category") or item.get("name_short") or stored).split(" · ", 1)[0].strip()
+    return ("%s %s" % (base, plat)).strip() if plat and plat.lower() not in base.lower() else (base or "บริการ")
+
+
 def shop_card(item):
     catalog = item.get("catalog_name") or ""
     stored = item.get("name") or ""
     raw = "%s %s" % (catalog, stored)
     low = raw.lower()
     facts = _facts(raw)
-    plat = (item.get("platform") or "").strip()
-    base = (item.get("category_th") or item.get("category") or item.get("name_short") or stored).split(" · ", 1)[0].strip()
-    title = ("%s %s" % (base, plat)).strip() if plat and plat.lower() not in base.lower() else (base or "บริการ")
+    title = _service_title(item, catalog, stored)
     bits = []
     bits.append(_speed_bit(raw, facts, low))
     bits.append(_start_bit(facts, low))
     refill_raw = str(item.get("catalog_refill") or facts.get("refill") or facts.get("รับประกันเดิม") or facts.get("รับประกัน") or "")
     refill_low = refill_raw.lower()
-    has_refill = refill_low in {"1", "true", "yes"} or ("refill" in low and "no refill" not in low and "ไม่มีรับประกัน" not in stored)
+    has_refill = refill_low in {"1", "true", "yes"} or ("refill" in low and "no refill" not in low and "refill: no" not in low and "ไม่มีรับประกัน" not in stored)
     if has_refill:
-        days = re.search(r"(\d+)\s*(day|days|วัน)", low)
+        days = re.search(r"(\d+)\s*(?:day|days|d|วัน)\b", refill_low) or re.search(r"refill[^0-9\]]{0,10}(\d+)\s*(?:day|days|d|วัน)\b", low) or re.search(r"(\d+)\s*(?:day|days|วัน)", low)
         if days:
             bits.append("♻️ ประกัน %s วัน" % days.group(1))
         else:

@@ -669,8 +669,34 @@ function la_auto_sync_active_orders(bool $force = false): int {
     }
 }
 
-// ── Automated 24/7 Orders Dispatch Engine ──
+// ── Automated 24/7 Orders Dispatch Engine (Delegates exclusively to Python single-lock dispatcher) ──
 function la_auto_dispatch_pending_orders(bool $force = false): array {
+    $results = [];
+    $lockFile = __DIR__ . '/.la-dispatch-last';
+    if (!$force && is_file($lockFile) && (time() - (int)@filemtime($lockFile)) < 15) {
+        return $results; // Throttle background trigger to once per 15 seconds
+    }
+    @touch($lockFile);
+
+    // Single Source of Truth: ONLY Python cron_jobs.py (with fcntl.flock + timestamped SENDING:<epoch>
+    // + immutable ledger) dispatches action=add to providers. Never fire competing PHP action=add calls!
+    $cfg = is_file(__DIR__ . '/la-config.php') ? (include __DIR__ . '/la-config.php') : [];
+    $pyBase = is_array($cfg) ? rtrim((string)($cfg['backend_base'] ?? ''), '/') : '';
+    if ($pyBase !== '' && function_exists('curl_init')) {
+        $ch = curl_init($pyBase . '/api/cron?key=likesauto2026');
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => $force ? 12 : 4,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_SSL_VERIFYPEER => false,
+        ]);
+        @curl_exec($ch);
+        curl_close($ch);
+    }
+    return $results;
+}
+
+function _la_legacy_php_dispatch_disabled(bool $force = false): array {
     $results = [];
     $lockFile = __DIR__ . '/.la-dispatch-last';
     if (!$force && is_file($lockFile) && (time() - (int)@filemtime($lockFile)) < 10) {

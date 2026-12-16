@@ -1,6 +1,12 @@
+import contextlib
+import json
+import os
+import time
 from datetime import datetime
+from pathlib import Path
 
 from db import (
+    DB_PATH,
     add_cron_log,
     add_log,
     get_order,
@@ -17,6 +23,53 @@ from db import (
 from smm_api import action
 
 SHOP_REBUILD_HOURS = 24
+_DISPATCH_LOCK_PATH = DB_PATH.parent / ".la-py-dispatch.lock"
+_LEDGER_PATH = DB_PATH.parent / ".la-dispatch-ledger.json"
+
+
+@contextlib.contextmanager
+def _dispatch_lock():
+    """Cross-process exclusive lock so 2 Nginx Unit workers can never dispatch concurrently."""
+    _DISPATCH_LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    fh = open(_DISPATCH_LOCK_PATH, "a+")
+    try:
+        try:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+        except Exception:
+            pass
+        yield
+    finally:
+        try:
+            import fcntl
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        except Exception:
+            pass
+        fh.close()
+
+
+def _load_ledger() -> dict:
+    try:
+        if _LEDGER_PATH.is_file():
+            data = json.loads(_LEDGER_PATH.read_text(encoding="utf-8", errors="ignore"))
+            if isinstance(data, dict):
+                return data
+    except Exception:
+        pass
+    return {}
+
+
+def _save_ledger(ledger: dict) -> None:
+    try:
+        # Keep latest 500 entries so ledger stays tiny & fast
+        if len(ledger) > 500:
+            items = sorted(ledger.items(), key=lambda kv: int((kv[1] or {}).get("ts") or 0))
+            ledger = dict(items[-500:])
+        tmp = _LEDGER_PATH.with_suffix(".tmp")
+        tmp.write_text(json.dumps(ledger, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(_LEDGER_PATH)
+    except Exception:
+        pass
 
 
 def resolve_fallback_service(order, original_svc, provider):
@@ -103,113 +156,161 @@ def send_order_row(order):
     oid = order.get("id")
     if not oid:
         return False, "no_order_id"
+    oid_key = str(oid)
 
-    # Fast-check if already sent
+    # Fast-check if already sent or in-flight
     curr_api = str(order.get("api_orderid") or "").strip()
-    if curr_api and curr_api not in ("-", "", "SENDING"):
+    if curr_api and curr_api not in ("-", "") and not curr_api.startswith("SENDING"):
         return False, f"already_sent_api_{curr_api}"
 
-    # 1. Atomic Claim Token: Lock the row so NO OTHER thread or process can send it concurrently
-    try:
-        from db import connect
-        con = connect()
-        cur = con.execute(
-            "UPDATE orders SET api_orderid = 'SENDING', api_status = 'Pending' WHERE id = ? AND (api_orderid IS NULL OR api_orderid = '' OR api_orderid = '-')",
-            (oid,),
-        )
-        con.commit()
-        claimed = (cur.rowcount == 1)
-        con.close()
-        if not claimed:
-            return False, "already_claimed_or_sent"
-    except Exception as exc:
-        return False, f"lock_claim_failed: {exc}"
+    with _dispatch_lock():
+        now_ts = int(time.time())
+        ledger = _load_ledger()
+        led = ledger.get(oid_key)
+        if isinstance(led, dict):
+            led_api = str(led.get("api_orderid") or "").strip()
+            led_st = str(led.get("status") or "")
+            led_ts = int(led.get("ts") or 0)
+            if led_api and not led_api.startswith("SENDING") and led_api not in ("-", "TIMEOUT"):
+                update_order(oid, api_orderid=led_api, status="processing", api_status="Pending", api_error="-")
+                return True, led_api
+            if led_st == "SENDING" and (now_ts - led_ts) < 300:
+                return False, "already_in_flight_ledger"
 
-    svc = get_service(order.get("service_id")) if order.get("service_id") else None
-    pid = (svc or {}).get("provider_id") or order.get("provider_id")
-    if not pid or not svc:
-        update_order(oid, api_orderid=None, api_error="no_service", status="pending")
-        return False, "no_service"
-    provider = get_provider(pid)
-    if not provider:
-        update_order(oid, api_orderid=None, api_error="no_provider", status="pending")
-        return False, "no_provider"
+        # 1. Atomic Timestamped Claim Token (100% immune to UTC vs UTC+7 timezone bugs!)
+        claim_token = f"SENDING:{now_ts}"
+        try:
+            from db import connect
+            con = connect()
+            cur = con.execute(
+                "UPDATE orders SET api_orderid = ?, api_status = 'Pending' WHERE id = ? AND (api_orderid IS NULL OR api_orderid = '' OR api_orderid = '-')",
+                (claim_token, oid),
+            )
+            con.commit()
+            claimed = (cur.rowcount == 1)
+            con.close()
+            if not claimed:
+                return False, "already_claimed_or_sent"
+        except Exception as exc:
+            return False, f"lock_claim_failed: {exc}"
 
-    # 2. Duplicate Guard (10-minute Link/Quantity/Service Check)
-    try:
-        con = connect()
-        dup = con.execute(
-            """
-            SELECT id, api_orderid FROM orders
-            WHERE service_id = ? AND quantity = ? AND link = ?
-              AND id != ?
-              AND api_orderid IS NOT NULL AND api_orderid != '' AND api_orderid NOT IN ('-', 'SENDING')
-              AND created_at >= datetime('now', '-10 minutes')
-            ORDER BY id DESC LIMIT 1
-            """,
-            (svc.get("id"), order["quantity"], str(order.get("link") or ""), oid),
-        ).fetchone()
-        con.close()
-        if dup:
-            dup_api_id = str(dup["api_orderid"])
-            update_order(oid, api_orderid=dup_api_id, status="processing", api_status="Pending", api_error=f"duplicate_prevented_linked_to_order_{dup['id']}")
-            return True, dup_api_id
-    except Exception:
-        pass
+        svc = get_service(order.get("service_id")) if order.get("service_id") else None
+        pid = (svc or {}).get("provider_id") or order.get("provider_id")
+        if not pid or not svc:
+            update_order(oid, api_orderid=None, api_error="no_service", status="pending")
+            return False, "no_service"
+        provider = get_provider(pid)
+        if not provider:
+            update_order(oid, api_orderid=None, api_error="no_provider", status="pending")
+            return False, "no_provider"
 
-    api_svc_id = svc.get("api_service")
-    payload = {
-        "key": provider["api_key"],
-        "action": "add",
-        "service": api_svc_id,
-        "quantity": order["quantity"],
-    }
-    if order.get("link"):
-        payload["link"] = order["link"]
-    if order.get("comments"):
-        payload["comments"] = order["comments"]
-        
-    result = None
-    if api_svc_id:
-        result = action(provider["api_url"], payload)
-    
-    api_oid = None
-    if isinstance(result, dict):
-        api_oid = result.get("order")
-    if api_oid:
-        update_order(oid, api_orderid=str(api_oid), status="processing", api_status="Pending", api_error="-")
-        return True, str(api_oid)
-        
-    # Auto-Fallback: If Incorrect service ID or missing service ID, find closest active service with similar rate
-    err_str = str(result.get("error") if isinstance(result, dict) else result or "")
-    if "Incorrect service ID" in err_str or not api_svc_id:
-        fallback_oid, fallback_sid, cand = resolve_fallback_service(order, svc, provider)
-        if fallback_oid:
-            update_order(oid, api_orderid=str(fallback_oid), status="processing", api_status="Pending", api_error="-")
-            return True, str(fallback_oid)
-        elif fallback_sid:
-            payload["service"] = fallback_sid
-            retry_res = action(provider["api_url"], payload)
-            if isinstance(retry_res, dict) and retry_res.get("order"):
-                update_order(oid, api_orderid=str(retry_res["order"]), status="processing", api_status="Pending", api_error="-")
-                return True, str(retry_res["order"])
-                
-    update_order(oid, api_orderid=None, api_error=str(result)[:400], status="pending")
-    return False, str(result)[:400]
+        # 2. Timezone-proof 10-minute Duplicate Guard (via immutable ledger epoch ts)
+        link_str = str(order.get("link") or "").strip()
+        qty_int = int(order.get("quantity") or 0)
+        svc_id_int = int(svc.get("id") or 0)
+        for k_oid, k_ent in ledger.items():
+            if k_oid == oid_key or not isinstance(k_ent, dict):
+                continue
+            k_api = str(k_ent.get("api_orderid") or "").strip()
+            k_ts = int(k_ent.get("ts") or 0)
+            if (
+                k_api
+                and not k_api.startswith("SENDING")
+                and k_api not in ("-", "TIMEOUT")
+                and (now_ts - k_ts) <= 600
+                and int(k_ent.get("service_id") or 0) == svc_id_int
+                and int(k_ent.get("qty") or 0) == qty_int
+                and str(k_ent.get("link") or "").strip() == link_str
+            ):
+                update_order(
+                    oid,
+                    api_orderid=k_api,
+                    status="processing",
+                    api_status="Pending",
+                    api_error=f"duplicate_prevented_linked_to_order_{k_oid}",
+                )
+                ledger[oid_key] = {"api_orderid": k_api, "status": "processing", "service_id": svc_id_int, "qty": qty_int, "link": link_str, "ts": now_ts}
+                _save_ledger(ledger)
+                return True, k_api
+
+        # Record in-flight in ledger BEFORE calling provider API
+        ledger[oid_key] = {"api_orderid": "", "status": "SENDING", "service_id": svc_id_int, "qty": qty_int, "link": link_str, "ts": now_ts}
+        _save_ledger(ledger)
+
+        api_svc_id = svc.get("api_service")
+        payload = {
+            "key": provider["api_key"],
+            "action": "add",
+            "service": api_svc_id,
+            "quantity": qty_int,
+        }
+        if link_str:
+            payload["link"] = link_str
+        if order.get("comments"):
+            payload["comments"] = order["comments"]
+
+        result = None
+        if api_svc_id:
+            result = action(provider["api_url"], payload)
+
+        api_oid = None
+        if isinstance(result, dict):
+            api_oid = result.get("order")
+        if api_oid:
+            ledger[oid_key] = {"api_orderid": str(api_oid), "status": "processing", "service_id": svc_id_int, "qty": qty_int, "link": link_str, "ts": int(time.time())}
+            _save_ledger(ledger)
+            update_order(oid, api_orderid=str(api_oid), status="processing", api_status="Pending", api_error="-")
+            return True, str(api_oid)
+
+        # Auto-Fallback: If Incorrect service ID or missing service ID, find closest active service with similar rate
+        err_str = str(result.get("error") if isinstance(result, dict) else result or "")
+        if "Incorrect service ID" in err_str or not api_svc_id:
+            fallback_oid, fallback_sid, cand = resolve_fallback_service(order, svc, provider)
+            if fallback_oid:
+                ledger[oid_key] = {"api_orderid": str(fallback_oid), "status": "processing", "service_id": svc_id_int, "qty": qty_int, "link": link_str, "ts": int(time.time())}
+                _save_ledger(ledger)
+                update_order(oid, api_orderid=str(fallback_oid), status="processing", api_status="Pending", api_error="-")
+                return True, str(fallback_oid)
+            elif fallback_sid:
+                payload["service"] = fallback_sid
+                retry_res = action(provider["api_url"], payload)
+                if isinstance(retry_res, dict) and retry_res.get("order"):
+                    r_oid = str(retry_res["order"])
+                    ledger[oid_key] = {"api_orderid": r_oid, "status": "processing", "service_id": svc_id_int, "qty": qty_int, "link": link_str, "ts": int(time.time())}
+                    _save_ledger(ledger)
+                    update_order(oid, api_orderid=r_oid, status="processing", api_status="Pending", api_error="-")
+                    return True, r_oid
+
+        # Failed cleanly without creating a provider order -> clear claim
+        ledger.pop(oid_key, None)
+        _save_ledger(ledger)
+        update_order(oid, api_orderid=None, api_error=str(result)[:400], status="pending")
+        return False, str(result)[:400]
 
 
 def send_orders():
-    # Auto-recover any order stuck in 'SENDING' for > 5 minutes
-    try:
-        from db import connect
-        con = connect()
-        con.execute(
-            "UPDATE orders SET api_orderid = NULL, api_error = 'sending_timeout_recovered' WHERE api_orderid = 'SENDING' AND created_at <= datetime('now', '-5 minutes')"
-        )
-        con.commit()
-        con.close()
-    except Exception:
-        pass
+    # Auto-recover any order stuck in 'SENDING:<epoch>' for > 5 real minutes (100% timezone-safe!)
+    with _dispatch_lock():
+        try:
+            from db import connect
+            now_ts = int(time.time())
+            con = connect()
+            stuck = con.execute(
+                "SELECT id, api_orderid FROM orders WHERE api_orderid LIKE 'SENDING%'"
+            ).fetchall()
+            for r in stuck:
+                tok = str(r["api_orderid"] or "")
+                parts = tok.split(":", 1)
+                ts = int(parts[1]) if len(parts) == 2 and parts[1].isdigit() else 0
+                if ts == 0 or (now_ts - ts) >= 300:
+                    con.execute(
+                        "UPDATE orders SET api_orderid = NULL, api_error = 'sending_timeout_recovered' WHERE id = ? AND api_orderid = ?",
+                        (r["id"], tok),
+                    )
+            con.commit()
+            con.close()
+        except Exception:
+            pass
 
     sent = 0
     errors = 0

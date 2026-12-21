@@ -904,7 +904,7 @@ async def tickets(request: Request, status: str = "", q: str = ""):
     gate = require_admin(request)
     if gate:
         return gate
-    from store import all_ticket_replies, rows
+    from store import all_ticket_replies
     items = rows("tickets")
     
     # Calculate global counts across all tickets

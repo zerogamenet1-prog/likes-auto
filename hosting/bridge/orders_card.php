@@ -419,6 +419,7 @@ function la_patch_admin_orders(string $html): string {
                     </td>
 
                     <!-- Col 5: Status & Progress -->
+                    <?php $isRefunded = ((int)($ord['refunded'] ?? 0) === 1); ?>
                     <td class="om-s01-c-st" data-label="สถานะ API">
                       <div class="om-s01-stline">
                         <span class="om-status-pill <?= $stInfo[1] ?>">
@@ -427,6 +428,12 @@ function la_patch_admin_orders(string $html): string {
                         <span class="om-s01-pct"><?= $progPct ?>%</span>
                       </div>
                       <div class="om-s01-prog"><i class="<?= $st === 'completed' ? 'is-done' : ($st === 'canceled' ? 'is-can' : '') ?>" style="width: <?= $progPct ?>%;"></i></div>
+                      <?php if ($isRefunded): ?>
+                        <div class="om-refund-note" title="คืนเงินเข้ากระเป๋าลูกค้าเรียบร้อยแล้ว<?= $charge > 0 ? ' ฿' . number_format($charge, 2) : '' ?>">
+                          <i class="ri-refund-2-line"></i>
+                          <span>คืนเงินลูกค้าแล้ว<?= $charge > 0 ? ' ฿' . number_format($charge, 2) : '' ?></span>
+                        </div>
+                      <?php endif; ?>
                     </td>
 
                     <!-- Col 6: 1-Click Actions -->
@@ -922,6 +929,25 @@ function la_patch_admin_orders(string $html): string {
         .om-st-pending { background: rgba(245, 158, 11, 0.15) !important; color: #fbbf24 !important; }
         .om-st-queued { background: rgba(56, 189, 248, 0.14) !important; color: #7dd3fc !important; border: 1px solid rgba(56, 189, 248, 0.30) !important; }
         .om-st-sendfail { background: rgba(239, 68, 68, 0.22) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.50) !important; }
+        .om-refund-note {
+          display: inline-flex !important;
+          align-items: center !important;
+          gap: 4px !important;
+          margin-top: 5px !important;
+          padding: 2px 8px !important;
+          border-radius: 6px !important;
+          background: rgba(16, 185, 129, 0.14) !important;
+          border: 1px solid rgba(16, 185, 129, 0.34) !important;
+          color: #34d399 !important;
+          font-size: 11px !important;
+          font-weight: 600 !important;
+          line-height: 1.3 !important;
+          white-space: nowrap !important;
+        }
+        .om-refund-note i {
+          font-size: 12px !important;
+          line-height: 1 !important;
+        }
         .om-st-processing { background: rgba(14, 165, 233, 0.15) !important; color: #38bdf8 !important; }
         .om-st-completed { background: rgba(16, 185, 129, 0.15) !important; color: #34d399 !important; }
         .om-st-partial { background: rgba(168, 85, 247, 0.15) !important; color: #c084fc !important; }

@@ -281,7 +281,43 @@ def send_order_row(order):
                     update_order(oid, api_orderid=r_oid, status="processing", api_status="Pending", api_error="-")
                     return True, r_oid
 
-        # Failed cleanly without creating a provider order -> clear claim
+        # Failed cleanly without creating a provider order -> check if permanent rejection
+        err_low = err_str.lower()
+        permanent_markers = (
+            "missing username",
+            "missing link",
+            "incorrect link",
+            "invalid link",
+            "bad link",
+            "incorrect service id",
+            "quantity less than minimal",
+            "quantity more than maximal",
+            "not enough funds",
+            "active order with this link",
+            "disabled",
+            "incorrect order",
+            "invalid quantity",
+            "new order",
+            "multiple orders",
+        )
+        is_permanent = any(m in err_low for m in permanent_markers)
+        if is_permanent:
+            ledger[oid_key] = {
+                "api_orderid": "-",
+                "status": "canceled",
+                "service_id": svc_id_int,
+                "qty": qty_int,
+                "link": link_str,
+                "ts": int(time.time()),
+            }
+            _save_ledger(ledger)
+            update_order(oid, api_orderid=None, api_error=str(result)[:400], status="canceled", api_status="Canceled")
+            try:
+                refund_order(oid)
+            except Exception:
+                pass
+            return False, "auto_canceled_refunded: " + str(result)[:300]
+
         ledger.pop(oid_key, None)
         _save_ledger(ledger)
         update_order(oid, api_orderid=None, api_error=str(result)[:400], status="pending")

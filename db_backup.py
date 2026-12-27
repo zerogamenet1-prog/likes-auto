@@ -445,6 +445,11 @@ def backup_status() -> dict:
 
 def _fire():
     global _timer, _pending_reason
+    if os.environ.get("LA_LOCAL_DB_MODE") == "1":
+        with _lock:
+            _pending_reason = ""
+            _timer = None
+        return
     with _lock:
         reason = _pending_reason or "debounced"
         _pending_reason = ""
@@ -458,6 +463,8 @@ def _fire():
         schedule_backup(reason)
         return
     ok, msg = push_db_backup(reason=reason)
+    if msg == "local_shared_db" or msg == "skip_unchanged":
+        return
     try:
         from db import add_log
 
@@ -468,6 +475,8 @@ def _fire():
 
 def schedule_backup(reason: str = "change") -> None:
     """Debounced background push — call after any important DB write."""
+    if os.environ.get("LA_LOCAL_DB_MODE") == "1":
+        return
     global _timer, _pending_reason
     reason = reason or "change"
     delay = 0.25 if reason in CRITICAL_REASONS else DEBOUNCE_SEC
@@ -502,6 +511,8 @@ def flush_backup_now(reason: str = "flush") -> tuple[bool, str]:
 
 def flush_backup_async(reason: str = "flush") -> None:
     """Fire an immediate non-blocking DB sync to Visperhost."""
+    if os.environ.get("LA_LOCAL_DB_MODE") == "1":
+        return
     def _run():
         try:
             ok, msg = flush_backup_now(reason=reason)

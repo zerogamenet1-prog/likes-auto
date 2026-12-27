@@ -54,7 +54,7 @@ except Exception:
     pass
 
 _HOME_BUNDLE = {"t": 0.0, "data": None}
-_HOME_BUNDLE_TTL = 10.0
+_HOME_BUNDLE_TTL = 120.0
 _TICKER_JSON = json.dumps(LIVE_TICKER, ensure_ascii=False, separators=(",", ":"))
 
 app = FastAPI(title="LIKES AUTO")

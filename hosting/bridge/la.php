@@ -2152,6 +2152,12 @@ if ($path === '/shop/services.json') {
                 if ($sidKey !== '' && $sidKey !== $wantSid && isset($blockedMap[$sidKey])) {
                     continue;
                 }
+                // Hide Auto Services / Subscriptions that require provider-side username (prevents 'Missing username' errors)
+                $catLow = strtolower((string)($it['category'] ?? ''));
+                $nameLow = strtolower((string)($it['name'] ?? ''));
+                if ($sidKey !== $wantSid && (strpos($catLow, 'auto services') !== false || strpos($catLow, 'subscription') !== false || strpos($nameLow, 'auto views') !== false || strpos($nameLow, 'auto likes') !== false)) {
+                    continue;
+                }
                 if ($sidKey !== '' && isset($liveLimits[$sidKey])) {
                     $rMin = (int)$liveLimits[$sidKey][0];
                     $rMax = (int)$liveLimits[$sidKey][1];

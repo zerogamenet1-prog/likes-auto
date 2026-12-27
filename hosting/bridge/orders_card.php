@@ -128,12 +128,7 @@ function la_patch_admin_orders(string $html): string {
         LEFT JOIN providers p ON p.id = COALESCE(s.provider_id, o.provider_id, 1)
         LEFT JOIN clients c ON LOWER(c.username) = LOWER(o.client)
         {$whereSql}
-        ORDER BY CASE o.status
-            WHEN 'pending' THEN 0
-            WHEN 'processing' THEN 1
-            WHEN 'inprogress' THEN 1
-            WHEN 'partial' THEN 2
-            ELSE 3 END, o.id DESC
+        ORDER BY o.created_at DESC, o.id DESC
         LIMIT :limit OFFSET :offset
     ";
     $stmt = $db->prepare($orderSql);
@@ -356,21 +351,23 @@ function la_patch_admin_orders(string $html): string {
                 elseif ($st === 'canceled') $apiSt = 'Canceled';
               }
 
-              // Compact Status Pill for Stripe Table
-              if ($hasApi) {
+              // Compact Status Pill for Stripe Table (clearly distinguishes sent vs failed vs sending)
+              if ($st === 'canceled') {
+                $stInfo = ['ยกเลิก', 'om-st-canceled', 'ri-close-circle-line'];
+              } elseif ($hasApi) {
                 if ($st === 'completed') {
                   $stInfo = ['สำเร็จ', 'om-st-completed', 'ri-checkbox-circle-fill'];
                 } elseif ($st === 'processing') {
                   $stInfo = ['กำลังทำ', 'om-st-processing', 'ri-loader-4-line om-spin'];
                 } elseif ($st === 'pending') {
-                  $stInfo = ['ในคิว API', 'om-st-pending', 'ri-time-line'];
+                  $stInfo = ['ส่งแล้ว (รอต้นทาง)', 'om-st-queued', 'ri-send-plane-2-line'];
                 } elseif ($st === 'partial') {
                   $stInfo = ['บางส่วน', 'om-st-partial', 'ri-pie-chart-line'];
-                } elseif ($st === 'canceled') {
-                  $stInfo = ['ยกเลิก', 'om-st-canceled', 'ri-close-circle-line'];
                 } else {
                   $stInfo = [$st, 'om-st-pending', 'ri-information-line'];
                 }
+              } elseif ($hasErr) {
+                $stInfo = ['ส่งไม่ผ่าน', 'om-st-sendfail', 'ri-error-warning-fill'];
               } else {
                 $stInfo = ['กำลังส่งออโต้', 'om-st-pending om-pill-unsent', 'ri-send-plane-fill om-pulse'];
               }
@@ -923,6 +920,8 @@ function la_patch_admin_orders(string $html): string {
           font-weight: 600 !important;
         }
         .om-st-pending { background: rgba(245, 158, 11, 0.15) !important; color: #fbbf24 !important; }
+        .om-st-queued { background: rgba(56, 189, 248, 0.14) !important; color: #7dd3fc !important; border: 1px solid rgba(56, 189, 248, 0.30) !important; }
+        .om-st-sendfail { background: rgba(239, 68, 68, 0.22) !important; color: #fca5a5 !important; border: 1px solid rgba(239, 68, 68, 0.50) !important; }
         .om-st-processing { background: rgba(14, 165, 233, 0.15) !important; color: #38bdf8 !important; }
         .om-st-completed { background: rgba(16, 185, 129, 0.15) !important; color: #34d399 !important; }
         .om-st-partial { background: rgba(168, 85, 247, 0.15) !important; color: #c084fc !important; }

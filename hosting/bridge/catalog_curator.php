@@ -40,7 +40,7 @@ function la_load_curated_blocked(): array {
 
 function la_daily_catalog_curator(bool $force = false): array {
     $cacheFile = la_curated_cache_path();
-    $ttl = 86400; // Run automatically once every 24 hours
+    $ttl = 3600; // Run automatically every 1 hour via Visperhost cron (ping.php)
 
     if (!$force && is_file($cacheFile) && (time() - (int)@filemtime($cacheFile)) < $ttl) {
         $existing = json_decode((string)@file_get_contents($cacheFile), true);
@@ -209,7 +209,16 @@ function la_daily_catalog_curator(bool $force = false): array {
                 if ($candSid === $badSid || isset($blocked[(string)$candSid]) || !$cand['live']) continue;
                 if ($cand['platform'] !== $bad['platform'] || $cand['category'] !== $bad['category']) continue;
                 $nmLow = strtolower($cand['name']);
-                if (strpos($nmLow, 'high drop') !== false || strpos($nmLow, 'huge drop') !== false || strpos($nmLow, 'prank') !== false) continue;
+                $catLow = strtolower($cand['category']);
+                if (
+                    strpos($nmLow, 'high drop') !== false
+                    || strpos($nmLow, 'huge drop') !== false
+                    || strpos($nmLow, 'prank') !== false
+                    || strpos($catLow, 'auto services') !== false
+                    || strpos($catLow, 'subscription') !== false
+                    || strpos($nmLow, 'auto views') !== false
+                    || strpos($nmLow, 'auto likes') !== false
+                ) continue;
                 $diff = abs($cand['rate'] - $bad['rate']);
                 $hasRefill = (strpos($nmLow, 'refill') !== false && strpos($nmLow, 'no refill') === false && strpos($nmLow, 'refill: no') === false);
                 $score = $diff - ($hasRefill ? 1.5 : 0.0) + ($cand['status'] === 'active' ? 0.0 : 2.0);

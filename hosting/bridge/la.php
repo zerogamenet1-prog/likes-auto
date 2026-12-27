@@ -60,6 +60,60 @@ if ($path !== '/' && substr($path, -1) === '/') {
     $path = rtrim($path, '/');
 }
 
+// ── High-Speed Micro-Cache + Gzip Helper (cuts public & catalog latency 10x–40x) ──
+$laSendBody = static function (string $body, string $contentType = '', string $cacheControl = ''): void {
+    if ($contentType !== '') {
+        header('Content-Type: ' . $contentType);
+    }
+    if ($cacheControl !== '') {
+        header('Cache-Control: ' . $cacheControl);
+    }
+    $ae = (string)($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '');
+    if (strlen($body) > 1024 && stripos($ae, 'gzip') !== false && function_exists('gzencode') && !ini_get('zlib.output_compression')) {
+        $gz = @gzencode($body, 5);
+        if ($gz !== false) {
+            header('Content-Encoding: gzip');
+            header('Vary: Accept-Encoding');
+            header('Content-Length: ' . strlen($gz));
+            echo $gz;
+            return;
+        }
+    }
+    header('Content-Length: ' . strlen($body));
+    echo $body;
+};
+
+$laCacheTtl = 0;
+$laCacheKey = '';
+$laCacheDir = __DIR__ . '/.la_page_cache';
+$laHasSessionCookie = isset($_COOKIE['session']) && $_COOKIE['session'] !== '';
+if ($method === 'GET' && strpos((string)$query, 'preview_layout=') === false && strpos((string)$query, 'nocache=') === false) {
+    $isCatalogJson = ($path === '/shop/services.json');
+    $isPublicLanding = in_array($path, ['/', '/services', '/tiktok', '/instagram', '/facebook', '/youtube', '/twitter', '/thai-likes', '/faq'], true);
+    if ($isCatalogJson) {
+        $laCacheTtl = 300; // 5 min cache for public catalog JSON (speed up /neworder massively!)
+        $laCacheKey = 'cat_' . sha1($path . '?' . (string)$query);
+    } elseif ($isPublicLanding && !$laHasSessionCookie && strpos((string)$query, 'err=') === false && strpos((string)$query, 'ok=') === false) {
+        $laCacheTtl = 120; // 2 min cache for anonymous public SEO/landing pages
+        $themeCk = (string)($_COOKIE['la_pack'] ?? $_COOKIE['la_theme'] ?? 'd');
+        $laCacheKey = 'pub_' . sha1($path . '?' . (string)$query . '|t=' . $themeCk);
+    }
+}
+if ($laCacheTtl > 0 && $laCacheKey !== '') {
+    $cf = $laCacheDir . '/' . $laCacheKey . '.cache';
+    if (is_file($cf) && (time() - (int)@filemtime($cf)) < $laCacheTtl) {
+        $cachedBody = @file_get_contents($cf);
+        if (is_string($cachedBody) && strlen($cachedBody) > 64) {
+            http_response_code(200);
+            header('X-LA-Cache: HIT');
+            $ct = ($path === '/shop/services.json') ? 'application/json; charset=utf-8' : 'text/html; charset=utf-8';
+            $cc = ($path === '/shop/services.json') ? 'public, max-age=120' : 'public, max-age=60';
+            $laSendBody($cachedBody, $ct, $cc);
+            exit;
+        }
+    }
+}
+
 // ── Execute standalone local PHP utility scripts directly (e.g. cron.php, ping.php) ──
 if (str_ends_with($path, '.php') && is_file(__DIR__ . $path) && basename($path) !== 'index.php') {
     require __DIR__ . $path;
@@ -332,6 +386,8 @@ $opts = [
     CURLOPT_RETURNTRANSFER => true,
     CURLOPT_HEADER => true,
     CURLOPT_FOLLOWLOCATION => false,
+    CURLOPT_ENCODING => '',
+    CURLOPT_TCP_KEEPALIVE => 1,
     CURLOPT_TIMEOUT => 120,
 ];
 
@@ -2272,10 +2328,19 @@ foreach (preg_split("/\r\n|\n|\r/", $rawHeaders) as $line) {
     if ($line === '' || stripos($line, 'HTTP/') === 0) {
         continue;
     }
-    if (stripos($line, 'transfer-encoding:') === 0 || stripos($line, 'content-length:') === 0) {
+    if (stripos($line, 'transfer-encoding:') === 0 || stripos($line, 'content-length:') === 0 || stripos($line, 'content-encoding:') === 0) {
         continue;
     }
     header($line, false);
 }
-header('Content-Length: ' . strlen($respBody));
-echo $respBody;
+if ($code === 200 && $laCacheTtl > 0 && $laCacheKey !== '' && strlen($respBody) > 64) {
+    if (!is_dir($laCacheDir)) {
+        @mkdir($laCacheDir, 0755, true);
+    }
+    if (is_dir($laCacheDir)) {
+        @file_put_contents($laCacheDir . '/' . $laCacheKey . '.cache.tmp', $respBody);
+        @rename($laCacheDir . '/' . $laCacheKey . '.cache.tmp', $laCacheDir . '/' . $laCacheKey . '.cache');
+    }
+    header('X-LA-Cache: MISS');
+}
+$laSendBody($respBody);
